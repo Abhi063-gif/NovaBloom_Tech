@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx src/seed.ts",
-    "dev:memory": "tsx src/serverMemory.ts"
+    "dev:memory": "tsx src/serverMemory.ts",
+    "mail:test": "tsx src/mailTest.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

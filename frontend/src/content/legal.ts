@@ -8,7 +8,7 @@ export const legal: Record<"privacy-policy" | "terms" | "cookie-policy", LegalDo
       { h: "2. How we use it", p: "We use your information to respond to enquiries, deliver services, send requested updates and improve our website." },
       { h: "3. Cookies", p: "We use essential and analytics cookies. You can decline non-essential cookies in the banner at any time." },
       { h: "4. Your rights", p: "You can request access, correction or deletion of your personal data at any time by contacting us." },
-      { h: "5. Contact", p: "Questions about this policy? Email hello@novabloom.com." },
+      { h: "5. Contact", p: "Questions about this policy? Email admin@novabloomtech.in." },
     ],
   },
   terms: {
@@ -27,7 +27,7 @@ export const legal: Record<"privacy-policy" | "terms" | "cookie-policy", LegalDo
       { h: "1. What are cookies", p: "Small files stored on your device that help our site work and improve." },
       { h: "2. Cookies we use", p: "Essential cookies for the site to function, and analytics cookies to understand usage." },
       { h: "3. Your choices", p: "You can decline non-essential cookies in the banner or through your browser settings at any time." },
-      { h: "4. Contact", p: "Questions? Email hello@novabloom.com." },
+      { h: "4. Contact", p: "Questions? Email admin@novabloomtech.in." },
     ],
   },
 };

@@ -1,12 +1,12 @@
-// Placeholder contact details from Figma. Replace before launch (CLAUDE.md §9).
+// Contact details. Several phone numbers are separated with "; ". The admin Settings screen overrides these.
 export const site = {
   name: "NovaBloom",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   tagline: "Websites that work. Brands that bloom.",
   description: "NovaBloom is a digital marketing agency for growing businesses: web development, SEO & AEO and social media management in one accountable team.",
-  email: "hello@novabloom.com", // placeholder
-  phone: "+00 000 000 0000", // placeholder
-  whatsapp: "+00 000 000 0000", // placeholder
+  email: "admin@novabloomtech.in",
+  phone: "+91 628 453 3286; +91 708 718 5027",
+  whatsapp: "+91 628 453 3286; +91 708 718 5027",
   booking: "https://cal.com/novabloom", // placeholder
 } as const;
 

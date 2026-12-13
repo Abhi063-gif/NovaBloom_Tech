@@ -246,3 +246,20 @@ describe("CSV export", () => {
     expect(text).not.toMatch(/"[=+\-@\t]/);
   });
 });
+
+describe("audit trail", () => {
+  it("records logins, failed logins and admin changes without storing passwords", async () => {
+    await request(app).post("/api/auth/login").set(H).send({ email: "ada@test.example", password: "wrong-password-1" });
+    const admin = await login();
+    expect((await admin.post("/api/admin/faqs").set(H).send({ group_name: "General", question: "Q?", answer: "A." })).status).toBe(201);
+    const log = (await admin.get("/api/admin/log")).body as { action: string; resource: string; user_id: number | null }[];
+    const actions = log.map((r) => r.action);
+    expect(actions).toEqual(expect.arrayContaining(["LOGIN_FAILED", "LOGIN", "POST"]));
+    expect(log.find((r) => r.action === "POST")?.resource).toBe("/api/admin/faqs");
+    expect(JSON.stringify(log)).not.toContain("wrong-password-1");
+  });
+  it("only admins can read the audit trail", async () => {
+    expect((await request(app).get("/api/admin/log")).status).toBe(401);
+    expect((await (await login("ed@test.example")).get("/api/admin/log")).status).toBe(403);
+  });
+});

@@ -15,6 +15,7 @@ export const TABLES = {
   testimonials: ["client_name", "company", "rating", "visible", "review", "avatar"],
   blog_posts: ["title", "slug", "category", "status", "author", "meta_title", "excerpt", "content", "faq", "cover_image"],
   newsletter_subscribers: ["email", "confirmed", "token", "unsub_token", "status"],
+  admin_log: ["user_id", "action", "resource", "status_code", "ip"],
 } as const;
 export type Table = keyof typeof TABLES;
 

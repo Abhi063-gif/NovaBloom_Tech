@@ -67,7 +67,7 @@ const csvCell = (v: unknown) => { let t = v === null || v === undefined ? "" : S
 
 export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
   const app = express();
-  app.set("trust proxy", 1);
+  app.set("trust proxy", config.trustProxy);
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(express.json({ limit: "100kb" }));
@@ -79,6 +79,10 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     if (req.get("x-requested-with") !== "novabloom") return void res.status(403).json({ error: "Missing CSRF header" });
     next();
   });
+
+  // Audit trail: who changed what, when and from where. Never stores request bodies or passwords; a failed write never blocks the request.
+  const logAction = (user_id: number | null, action: string, resource: string, status_code: number, ip = "") =>
+    void store.create("admin_log", { user_id, action, resource: resource.slice(0, 190), status_code, ip: ip.slice(0, 64) }).catch(() => undefined);
 
   const formLimit = rateLimit({ windowMs: 60_000, limit: config.formRateLimit, standardHeaders: true, legacyHeaders: false, message: { error: "Too many requests. Try again shortly." } });
   const loginLimit = rateLimit({ windowMs: 15 * 60_000, limit: config.loginRateLimit, standardHeaders: true, legacyHeaders: false, message: { error: "Too many attempts. Try again later." } });
@@ -128,7 +132,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const { hp: _hp, ...data } = d;
     const lead = await store.create("leads", { ...data, status: "new" });
     const cfg = await store.getSettings();
-    if (cfg.notify_leads !== "0") notify({ to: config.adminEmail, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d) });
+    if (cfg.notify_leads !== "0") notify({ to: config.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d) });
     if (cfg.auto_reply !== "0") notify({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name) });
     res.status(201).json({ ok: true, id: lead.id });
   });
@@ -234,7 +238,11 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     if (!d) return;
     const user = await store.findBy("users", "email", d.email.toLowerCase());
     const ok = await bcrypt.compare(d.password, (user?.password_hash as string | undefined) ?? DUMMY_HASH);
-    if (!user || !ok || user.status !== "active") return void res.status(401).json({ error: "Email or password is incorrect." });
+    if (!user || !ok || user.status !== "active") {
+      logAction(null, "LOGIN_FAILED", d.email.toLowerCase(), 401, req.ip);
+      return void res.status(401).json({ error: "Email or password is incorrect." });
+    }
+    logAction(user.id as number, "LOGIN", "auth", 200, req.ip);
     res.cookie(COOKIE, sign({ id: user.id as number, role: user.role as Role }), { httpOnly: true, sameSite: "strict", secure: config.production, maxAge: 8 * 3600_000 });
     res.json({ ok: true, user: clean(user, USER_SECRETS) });
   });
@@ -275,6 +283,14 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
   // ---- Admin ----
   const admin = express.Router();
   admin.use(requireAuth);
+  admin.use((req: AuthedRequest, res, next) => {
+    if (req.method !== "GET") res.on("finish", () => logAction(req.auth?.id ?? null, req.method, req.originalUrl.split("?")[0] ?? "", res.statusCode, req.ip));
+    next();
+  });
+  admin.get("/log", async (req: AuthedRequest, res) => {
+    if (req.auth?.role !== "admin") return void res.status(403).json({ error: "Forbidden" });
+    res.json((await store.list("admin_log")).sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 500));
+  });
 
   admin.post("/uploads", express.raw({ type: UPLOAD_MIME, limit: MAX_UPLOAD_BYTES }), async (req: AuthedRequest, res) => {
     if (!Buffer.isBuffer(req.body)) return void res.status(415).json({ error: "Upload a PNG, JPG, WebP, AVIF or GIF image." });

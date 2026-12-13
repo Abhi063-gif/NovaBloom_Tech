@@ -83,5 +83,11 @@ export async function seedContent(store: Store): Promise<void> {
     if (q.answer === "TODO(copy)" && answer) await store.update("faqs", q.id as number, { answer, visible: 1 });
   }
   const s = await store.getSettings();
-  if (!Object.keys(s).length) await store.setSettings({ site_name: "NovaBloom", tagline: "Websites that work. Brands that bloom.", public_email: "hello@novabloom.com", phone: "+00 000 000 0000", whatsapp: "+00 000 000 0000", booking_link: "https://cal.com/novabloom", notify_leads: "1", notify_audits: "1", auto_reply: "1", maintenance_mode: "0" });
+  // Databases seeded before launch still hold the design placeholders: swap only those, never values an admin typed.
+  const fixes: Record<string, string> = {};
+  if (s.public_email === "hello@novabloom.com") fixes.public_email = "admin@novabloomtech.in";
+  if (s.phone === "+00 000 000 0000") fixes.phone = "+91 628 453 3286; +91 708 718 5027";
+  if (s.whatsapp === "+00 000 000 0000") fixes.whatsapp = "+91 628 453 3286; +91 708 718 5027";
+  if (Object.keys(fixes).length) await store.setSettings(fixes);
+  if (!Object.keys(s).length) await store.setSettings({ site_name: "NovaBloom", tagline: "Websites that work. Brands that bloom.", public_email: "admin@novabloomtech.in", phone: "+91 628 453 3286; +91 708 718 5027", whatsapp: "+91 628 453 3286; +91 708 718 5027", booking_link: "https://cal.com/novabloom", notify_leads: "1", notify_audits: "1", auto_reply: "1", maintenance_mode: "0" });
 }

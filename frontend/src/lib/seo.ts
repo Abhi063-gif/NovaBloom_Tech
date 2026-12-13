@@ -24,7 +24,8 @@ export const orgJsonLd = {
   logo: `${site.url}/brand/symbol-color.svg`,
   description: site.description,
   email: site.email,
-  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: site.email, availableLanguage: "en" }],
+  telephone: site.phone.split(";")[0]?.trim(),
+  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: site.email, telephone: site.phone.split(";")[0]?.trim(), availableLanguage: "en" }],
 };
 
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({

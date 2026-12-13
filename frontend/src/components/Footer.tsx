@@ -18,7 +18,7 @@ export async function Footer() {
           <p className="mt-4 max-w-[19.5rem] text-[0.9375rem] leading-6 text-bg">{footer.blurb}</p>
           <address className="mt-5 text-[0.9375rem] leading-6 not-italic text-bg">
             <a href={`mailto:${site.email}`} className="hover:text-bg">{site.email}</a><br />
-            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-bg">{site.phone}</a>
+            {site.phone.split(";").map((n) => n.trim()).filter(Boolean).map((n, i) => <span key={n}>{i > 0 && <br />}<a href={`tel:${n.replace(/\s/g, "")}`} className="hover:text-bg">{n}</a></span>)}
           </address>
         </div>
         <nav aria-label="Services"><h2 className={col}>Services</h2><ul className="space-y-2.5">{services.map((d) => <li key={d.slug}><Link className={link} href={`/services/${d.slug}`}>{d.name}</Link></li>)}<li><Link className={link} href="/services#bundles">Bundles</Link></li></ul></nav>
