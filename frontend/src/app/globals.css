@@ -93,7 +93,14 @@
 /* Scroll-reveal initial state is applied by JS only (see Motion), so content is visible without JS. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal], .js [data-hero] > *, .js [data-stagger] > * { opacity: 0; }
+  .js [data-reveal], .js [data-stagger] > * { opacity: 0; }
+  /* Hero text animates with plain CSS so it paints at once and never waits for JavaScript (keeps LCP fast). */
+  [data-hero] > * { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  [data-hero] > :nth-child(2) { animation-delay: 0.1s; }
+  [data-hero] > :nth-child(3) { animation-delay: 0.2s; }
+  [data-hero] > :nth-child(4) { animation-delay: 0.3s; }
+  [data-hero] > :nth-child(n + 5) { animation-delay: 0.4s; }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(24px); } }
 }
 
 [data-admin] h1, [data-admin] h2 { font-family: var(--font-sans), sans-serif; }

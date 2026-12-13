@@ -16,10 +16,8 @@ export function Motion() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     const start = () => {
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add("(prefers-reduced-motion: no-preference)", (ctx) => {
         const main = document.querySelector("main");
-        const hero = document.querySelectorAll("[data-hero] > *");
-        if (hero.length) gsap.timeline({ defaults: { ease } }).fromTo(hero, rise, { y: 0, opacity: 1, duration: 0.7, stagger: 0.1 });
 
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
           gsap.fromTo(el, rise, { y: 0, opacity: 1, duration: 0.6, ease, scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "restart none restart reset" } });
@@ -73,13 +71,16 @@ export function Motion() {
           });
         }
         gsap.utils.toArray<HTMLElement>("[data-float]").forEach((el, i) => gsap.to(el, { y: -10, duration: 3 + i * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+        // Site-wide automatic motion runs after first paint (idle) so it never delays the hero or the main thread at load.
+        const phone = window.matchMedia("(max-width: 767px)").matches;
+        const auto = () => {
         // Site-wide automatic motion so every page moves: rise-up blocks, left/right pans for two-column rows,
         // zoom-out images and a slow hero zoom. Skips anything already animated by data-* attributes.
         const skip = "[data-hero], [data-reveal], [data-stagger], [data-fly], [data-tilt]";
         const taken = new Set<Element>();
         const free = (el: Element) => !el.closest(skip) && ![...taken].some((t) => t.contains(el) || el.contains(t));
         const onScroll = (el: Element, start = "top 90%") => ({ trigger: el, start, toggleActions: "restart none restart reset" });
-        gsap.utils.toArray<HTMLElement>("main section [class*='grid-cols-']").forEach((row) => {
+        if (!phone) gsap.utils.toArray<HTMLElement>("main section [class*='grid-cols-']").forEach((row) => {
           const kids = [...row.children] as HTMLElement[];
           if (kids.length !== 2 || !free(row)) return;
           kids.forEach((k, i) => { taken.add(k); gsap.fromTo(k, { x: i ? 70 : -70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease, scrollTrigger: onScroll(row, "top 85%") }); });
@@ -89,7 +90,7 @@ export function Motion() {
           taken.add(el);
           gsap.fromTo(el, { y: 32, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease, scrollTrigger: onScroll(el) });
         });
-        gsap.utils.toArray<HTMLElement>("main img").forEach((im) => {
+        if (!phone) gsap.utils.toArray<HTMLElement>("main img").forEach((im) => {
           if (im.closest("[data-hero], [data-fly], section:has([data-hero])")) return;
           gsap.fromTo(im, { scale: 1.2 }, { scale: 1, duration: 1.1, ease, scrollTrigger: onScroll(im, "top 92%") });
         });
@@ -97,7 +98,12 @@ export function Motion() {
           gsap.fromTo(im, { scale: 1.14 }, { scale: 1, duration: 1.6, ease: "power2.out" });
         });
         gsap.utils.toArray<HTMLElement>("footer .container-nb > *").forEach((c, i) => gsap.fromTo(c, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease, delay: i * 0.08, scrollTrigger: onScroll(c, "top 98%") }));
+        ScrollTrigger.refresh();
+        };
+        const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+        const idle = ric(() => ctx.add(auto), { timeout: 1200 } as never) as number;
         if (main) gsap.fromTo(main, { opacity: 0.001 }, { opacity: 1, duration: 0.4, ease, clearProps: "opacity" });
+        return () => { if (window.cancelIdleCallback) window.cancelIdleCallback(idle); else window.clearTimeout(idle); };
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {

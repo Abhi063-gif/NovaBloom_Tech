@@ -20,7 +20,7 @@ export function Hero({ label, tags, display, title, text, image, home, actions =
       <Backdrop src={image} priority overlay={overlay} />
       <div className={`container-nb relative flex flex-col items-center text-center ${home ? "pb-14 pt-40 md:min-h-[936px]" : tall ? "min-h-[max(560px,100svh)] justify-center pb-20 pt-36" : compact ? "pb-20 pt-[164px] md:pb-24" : "pb-24 pt-[164px] md:pb-[110px] md:pt-[177px]"}`}>
         <div className={`flex flex-col items-center ${home ? "my-auto" : ""}`} data-hero>
-          {tags && tags.length > 0 && <ul className="mb-5 flex flex-wrap justify-center gap-3" aria-label="Services delivered">{tags.map((t) => <li key={t} className="glass-pill t-label">{t}</li>)}</ul>}
+          {tags && tags.length > 0 && <ul className="mb-5 flex flex-wrap justify-center gap-3" aria-label="Services delivered">{[...new Set(tags)].map((t) => <li key={t} className="glass-pill t-label">{t}</li>)}</ul>}
           {label && (home
             ? <p className="glass-pill mb-6 gap-3 !px-5 !py-2.5 text-sm font-medium"><span className="size-2 rounded-pill bg-coral" aria-hidden="true" />{label}</p>
             : <p className="glass-pill t-label mb-7">{label}</p>)}

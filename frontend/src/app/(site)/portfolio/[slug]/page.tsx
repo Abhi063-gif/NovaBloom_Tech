@@ -26,12 +26,15 @@ export default async function CaseStudy({ params }: Params) {
   const p = (await getProjects()).find((x) => x.slug === slug);
   if (!p) notFound();
   const path = `/portfolio/${p.slug}`;
+  // Projects with fewer than four results are filled with real facts about the project so the band is never half empty.
+  const facts = [{ value: p.industry, label: "Industry" }, { value: String(p.services.length), label: p.services.length === 1 ? "Service delivered" : "Services delivered" }, { value: p.client, label: "Client" }].filter((x) => x.value);
+  const stats = [...p.metrics.map((m) => ({ ...m, fact: false })), ...facts.map((x) => ({ ...x, fact: true }))].slice(0, 4);
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Portfolio", path: "/portfolio" }, { name: p.client, path }])} />
       <Hero tags={[p.industry, ...p.services]} title={accentTitle(p.title)} text={p.summary} image={p.cover} actions={false} compact />
       <Section tone="tint" label="Metrics" className="!py-16">
-        <div className="mx-auto grid max-w-[69.5rem] grid-cols-2 gap-6 lg:grid-cols-4" data-stagger>{p.metrics.map((m) => <div key={m.label} className="rounded-card bg-bg px-4 py-8"><Stat value={m.value} label={m.label} size="text-[2.75rem] font-bold leading-[3rem]" /></div>)}</div>
+        <div className="mx-auto grid max-w-[69.5rem] grid-cols-2 gap-6 lg:grid-cols-4" data-stagger>{stats.map((m) => <div key={m.label} className="flex flex-col justify-center rounded-card bg-bg px-4 py-8"><Stat value={m.value} label={m.label} size={m.fact && !/^\d+$/.test(m.value) ? "text-[1.75rem] font-bold leading-[3rem]" : "text-[2.75rem] font-bold leading-[3rem]"} /></div>)}</div>
       </Section>
       <Section label="Story" className="!py-[5.5rem]">
         <div className="mx-auto max-w-[72rem]">
