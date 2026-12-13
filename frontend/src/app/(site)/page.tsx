@@ -1,0 +1,191 @@
+import Image from "next/image";
+import Link from "next/link";
+import { CtaBand } from "@/components/CtaBand";
+import { Hero } from "@/components/Hero";
+import { Accent, SectionHeader } from "@/components/Heading";
+import { Icon } from "@/components/Icon";
+import { JsonLd } from "@/components/JsonLd";
+import { Section } from "@/components/Section";
+import { Showcase3D } from "@/components/Showcase3D";
+import { Testimonials } from "@/components/Testimonials";
+import { PostCard, ProjectCard } from "@/components/blocks";
+import { Button } from "@/components/Button";
+import { home } from "@/content/home";
+import { getList, getPosts, getProjects, getReviews, getServices, getSite, getStats } from "@/lib/cms";
+import { img } from "@/content/site";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "NovaBloom: Web Development, SEO & AEO and Social Media Agency",
+  description: "NovaBloom is a digital marketing agency: fast SEO-ready websites, SEO & AEO that gets you cited by AI, and social media that grows an audience. Book a free strategy call.",
+  path: "/",
+});
+
+const whyIcons = ["person", "sparkle", "chart", "bolt"];
+
+export default async function HomePage() {
+  const { hero } = home;
+  const [posts, projects, reviews, site, serviceList, stats, trusted, process, why] = await Promise.all([getPosts(), getProjects(), getReviews(), getSite(), getServices(), getStats("home"), getList("trusted"), getList("process"), getList("why")]);
+  const [mainService, ...sideServices] = serviceList;
+  const teaser = (key: string, fallback: { title: string; text: string }) => home.services.teasers[key] ?? { ...fallback, cta: "Explore", tag: key };
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description }} />
+      <Hero home label={hero.label} title={hero.title} text={hero.text} image={img.hero} chips={hero.chips}>
+        {stats.length > 0 && (
+          <ul className="mt-16 grid w-full grid-cols-2 gap-5 lg:grid-cols-4" data-stagger>
+            {stats.slice(0, 4).map((s) => (
+              <li key={s.label} className="glass flex h-[138px] flex-col items-center justify-center rounded-panel">
+                <p className="text-[3rem] font-bold leading-[3.5rem]" data-count>{s.value}</p>
+                <p className="mt-1 text-bg/90">{s.label}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Hero>
+
+      {trusted.length > 0 && (
+        <section aria-label="Trusted by" className="bg-bg pb-10 pt-11 text-navy">
+          <div className="container-nb">
+            <p className="t-label text-center text-muted" data-reveal>{home.trusted.label}</p>
+            <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-14 gap-y-4" data-stagger>
+              {trusted.map((n) => <li key={n.title} className="font-serif text-2xl font-bold leading-8 text-sky">{n.title}</li>)}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {mainService && (
+        <Section label="Services">
+          <SectionHeader pill bold label={home.services.label} title={home.services.title} text={home.services.text} />
+          <div className="mt-14 grid gap-6 lg:grid-cols-2" data-stagger>
+            {(() => { const t = teaser(mainService.key, mainService.hero); return (
+              <Link href={`/services/${mainService.slug}`} className="on-dark group relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-hero bg-navy p-9 text-bg lg:row-span-2 lg:min-h-[600px]">
+                <Image src={mainService.image} alt="" fill sizes="(min-width:1024px) 588px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/55 to-transparent" />
+                <div className="relative">
+                  <p className="glass-pill t-label mb-4 !py-1">01 · {t.tag}</p>
+                  <h3 className="max-w-md font-serif text-[2.5rem] font-bold leading-[3rem] text-balance"><Accent text={t.title} /></h3>
+                  <p className="mt-4 max-w-md text-bg/90">{t.text}</p>
+                  <span className="mt-5 inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-coral">{t.cta} <Icon name="arrow" size={16} /></span>
+                </div>
+              </Link>
+            ); })()}
+            {sideServices.slice(0, 2).map((s, i) => {
+              const t = teaser(s.key, s.hero);
+              return (
+                <Link key={s.slug} href={`/services/${s.slug}`} className={`on-dark group relative flex min-h-[288px] items-stretch overflow-hidden rounded-hero text-bg lg:h-[288px] ${i === 0 ? "bg-navy" : "bg-blue"}`}>
+                  <div className="flex flex-1 flex-col justify-center p-8">
+                    <p className="glass-pill t-label mb-4 self-start !py-1">0{i + 2} · {t.tag}</p>
+                    <h3 className="font-serif text-[1.625rem] font-semibold leading-8">{t.title}</h3>
+                    <p className="t-small mt-3 text-bg/90">{t.text}</p>
+                    <span className={`mt-4 inline-flex items-center gap-1 text-[0.9375rem] font-semibold ${i === 0 ? "text-coral" : "text-bg"}`}>{t.cta} <Icon name="arrow" size={16} /></span>
+                  </div>
+                  <div className="relative hidden w-[250px] shrink-0 bg-navy sm:block"><Image src={s.image} alt="" fill sizes="250px" className="object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
+                </Link>
+              );
+            })}
+          </div>
+        </Section>
+      )}
+
+      {sideServices.length > 1 && (
+        <Section tone="tint" label="Service showcase">
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div data-reveal>
+              <SectionHeader align="left" pill bold label="Bundled packages" title={"Launch\u00a0· Grow\u00a0· *Bloom\u00a0360*"} />
+              <ul className="mt-10 grid gap-3">
+                {serviceList.slice(0, 3).map((s, i) => {
+                  const t = teaser(s.key, s.hero);
+                  return (
+                    <li key={s.slug}>
+                      <Link href={`/services/${s.slug}`} className="card card-lift group flex items-center gap-4 !rounded-card !p-4">
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-input bg-navy text-lg font-bold text-bg">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="min-w-0 flex-1"><span className="t-label block text-blue">{t.tag}</span><span className="block font-semibold text-navy">{t.title.replace(/\*/g, "")}</span></span>
+                        <Icon name="arrow" size={20} className="shrink-0 text-blue transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <Showcase3D cards={serviceList.slice(0, 3).map((s) => ({ title: teaser(s.key, s.hero).title.replace(/\*/g, ""), tag: teaser(s.key, s.hero).tag, image: s.image ?? img.web, href: `/services/${s.slug}` }))} />
+          </div>
+        </Section>
+      )}
+
+      {stats.length > 0 && (
+        <Section tone="navy" label="Results" image={img.wave} overlay="bg-navy/85">
+          <SectionHeader pill bold dark label={home.results.label} title={home.results.title} text={home.results.text} />
+          <ul className="mt-14 grid grid-cols-2 lg:grid-cols-4" data-stagger>
+            {stats.slice(0, 4).map((s) => (
+              <li key={s.label} className="border-blue px-4 py-3 text-center lg:border-l lg:first:border-l-0">
+                <p className="t-stat-xl text-bg" data-count>{s.value}</p>
+                <p className="mt-4 text-bg/90">{s.label}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {projects.length > 0 && (
+        <Section tone="tint" label="Featured work">
+          <SectionHeader bold label={home.featured.label} title={home.featured.title} text={home.featured.text} />
+          <div className="mt-14 grid gap-6 md:grid-cols-3" data-stagger>{projects.slice(0, 3).map((p) => <ProjectCard key={p.slug} p={p} />)}</div>
+          <div className="mt-14 text-center"><Button href="/portfolio" variant="ghost">{home.featured.cta}</Button></div>
+        </Section>
+      )}
+
+      {process.length > 0 && (
+        <Section label="Process">
+          <SectionHeader pill bold label={home.process.label} title={home.process.title} />
+          <ol className="relative mt-14 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
+            <span className="absolute left-[10%] right-[10%] top-9 hidden h-0.5 bg-line lg:block" aria-hidden="true" />
+            {process.map((s, i) => (
+              <li key={s.title} className="relative px-2 text-center">
+                <span className={`relative mx-auto flex size-[72px] items-center justify-center rounded-pill text-2xl font-bold ${i === process.length - 1 ? "bg-coral text-navy" : "bg-navy text-bg"}`}>{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-4">{s.title}</h3>
+                <p className="t-small mx-auto mt-3 max-w-[13rem] text-muted">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+
+      <Section tone="tint" label="Why NovaBloom">
+        <div className="grid items-center gap-12 lg:grid-cols-[528px_1fr] lg:gap-[72px]">
+          <div className="relative aspect-square overflow-hidden rounded-hero" data-reveal>
+            <Image src={home.why.image} alt="The NovaBloom team at work" fill sizes="(min-width:1024px) 528px, 100vw" className="object-cover" loading="lazy" />
+          </div>
+          <div>
+            <p className="mb-4" data-reveal><span className="label-pill t-label">{home.why.label}</span></p>
+            <h2 className="t-h2 t-h2-bold"><Accent text={home.why.title} /></h2>
+            <ul className="mt-7 space-y-7" data-stagger>
+              {why.map((p, i) => (
+                <li key={p.title} className="flex items-start gap-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-input border border-line bg-bg text-sky"><Icon name={whyIcons[i % whyIcons.length]} size={22} /></span>
+                  <div><h3 className="leading-7">{p.title}</h3><p className="text-[0.9375rem] leading-6 text-muted">{p.text}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+      {reviews.length > 0 && (
+        <Section tone="navy" label="Testimonial" className="!py-32" image={img.wave} overlay="bg-navy/85">
+          <Testimonials items={reviews} />
+        </Section>
+      )}
+
+      {posts.length > 0 && (
+        <Section label="Latest insights">
+          <SectionHeader pill bold label={home.insights.label} title={home.insights.title} />
+          <div className="mt-14 grid gap-6 md:grid-cols-3" data-stagger>{posts.slice(0, 3).map((p) => <PostCard key={p.slug} p={p} home />)}</div>
+        </Section>
+      )}
+
+      <CtaBand large title={home.cta.title} text={home.cta.text} />
+    </>
+  );
+}

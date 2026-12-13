@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+.next/
+.next-e2e/
+dist/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: never commit real environment files (the .env.example files are safe)
+.env
+.env.*
+!.env.example
+
+# Local data, logs and test output
+uploads/
+*.log
+test-results/
+playwright-report/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,207 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const routes = ["/", "/services", "/services/web-development", "/services/seo-aeo", "/services/social-media", "/portfolio", "/portfolio/atlas-realty", "/pricing", "/free-audit", "/blog", "/blog/category/seo", "/blog/how-to-get-cited-in-ai-overviews", "/about", "/contact", "/faq", "/careers", "/privacy-policy", "/terms", "/cookie-policy", "/thank-you/contact", "/thank-you/audit"];
+
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("nb_consent", "essential")); });
+
+for (const path of routes) {
+  test(`SEO + structure: ${path}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    expect((await page.title()).length).toBeGreaterThan(10);
+    expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
+    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(path === "/" ? "localhost:3000" : path);
+    expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toBeTruthy();
+    for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) expect(() => JSON.parse(json)).not.toThrow();
+    await expect(page.locator("main")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test(`no horizontal overflow: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test("404 page", async ({ page }) => {
+  const res = await page.goto("/definitely-missing");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("404");
+  await expect(page.getByRole("heading", { level: 2 }).first()).toContainText("bloom");
+});
+
+test("sitemap and robots", async ({ request }) => {
+  const sm = await (await request.get("/sitemap.xml")).text();
+  expect(sm).toContain("/services/seo-aeo");
+  expect(sm).not.toContain("/thank-you");
+  expect(sm).toContain("/portfolio/verde-clinic");
+  expect(sm).not.toContain("/admin");
+  expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
+});
+
+test("accessibility (axe) on key pages", async ({ page }) => {
+  for (const path of ["/", "/contact", "/pricing", "/faq", "/services/seo-aeo"]) {
+    await page.goto(path);
+    await page.waitForTimeout(300);
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).disableRules(["color-contrast"]).analyze();
+    expect(r.violations.map((v) => `${path}: ${v.id} (${v.nodes.length})`)).toEqual([]);
+  }
+});
+
+test("colour contrast of body text", async ({ page }) => {
+  for (const path of ["/", "/about"]) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await page.waitForTimeout(300);
+    const r = await new AxeBuilder({ page }).withRules(["color-contrast"]).exclude(".accent").analyze();
+    expect(r.violations.flatMap((v) => v.nodes.map((n) => `${path}: ${n.html.slice(0, 80)}`))).toEqual([]);
+  }
+});
+
+test("navigation: desktop links or mobile menu", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) {
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("link", { name: "Pricing" }).click();
+  } else {
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" }).click();
+  }
+  await expect(page).toHaveURL(/\/pricing$/);
+  if (!isMobile) await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" })).toHaveAttribute("aria-current", "page");
+});
+
+test("mobile menu closes with Escape", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+});
+
+test("cookie banner remembers the choice and gates analytics", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto("/");
+  const banner = page.getByRole("region", { name: "Cookie consent" });
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: "Decline non-essential" }).click();
+  await expect(banner).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Cookie consent" })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("nb_consent"))).toBe("essential");
+  await ctx.close();
+});
+
+test("contact form: validation errors, then success redirect", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByLabel("Name")).toBeFocused(); // native required validation blocks empty submit
+  await page.getByLabel("Name").fill("Test Person");
+  await page.getByLabel("Email", { exact: true }).fill("test.person@example.com");
+  await page.getByLabel("Message").fill("I would like a new website.");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page).toHaveURL(/\/thank-you\/contact$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Thank you");
+  await expect(page.getByRole("heading", { level: 2 }).first()).toContainText("Message received");
+});
+
+test("free audit form: server rejects a bad URL, accepts a good one", async ({ page }) => {
+  await page.goto("/free-audit");
+  await page.getByLabel("Website URL").evaluate((el: HTMLInputElement) => { el.type = "text"; });
+  await page.getByLabel("Website URL").fill("not a url");
+  await page.getByLabel("Email", { exact: true }).fill("audit@example.com");
+  await page.getByLabel("Your name").fill("Audit Person");
+  await page.getByRole("button", { name: "Get my free audit" }).click();
+  await expect(page.getByRole("alert").first()).toBeVisible();
+  await page.getByLabel("Website URL").fill("https://example.com");
+  await page.getByRole("button", { name: "Get my free audit" }).click();
+  await expect(page).toHaveURL(/\/thank-you\/audit$/);
+});
+
+test("newsletter subscribe shows confirmation message", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await footer.getByLabel("Your email").fill(`news${Date.now()}@example.com`);
+  await footer.getByRole("button", { name: "Subscribe" }).click();
+  await expect(footer.getByRole("status")).toContainText("Check your inbox");
+});
+
+test("honeypot submissions are silently dropped", async ({ request }) => {
+  const res = await request.post("/api/leads", { headers: { "X-Requested-With": "novabloom" }, data: { name: "Bot", email: "bot@example.com", message: "spam", hp: "x" } });
+  expect(res.status()).toBe(201);
+});
+
+test("FAQ accordion: one open at a time", async ({ page }) => {
+  await page.goto("/faq");
+  const group = page.locator("main .space-y-10 > div").filter({ has: page.getByRole("button").nth(1) }).first();
+  await group.getByRole("button", { expanded: false }).first().click();
+  await expect(group.getByRole("button", { expanded: true })).toHaveCount(1);
+  await group.getByRole("button", { expanded: false }).first().click();
+  await expect(group.getByRole("button", { expanded: true })).toHaveCount(1);
+});
+
+test("portfolio filter narrows the grid", async ({ page }) => {
+  await page.goto("/portfolio");
+  await expect(page.getByRole("list", { name: "" }).locator("li").first()).toBeVisible();
+  await page.getByRole("button", { name: "Healthcare" }).click();
+  await expect(page.getByRole("link", { name: /#1 local pack/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /\+212%/ })).toHaveCount(0);
+});
+
+test("services selector cards link to the matching service", async ({ page }) => {
+  await page.goto("/services");
+  await page.getByRole("link", { name: /Rankings/ }).first().click();
+  await expect(page).toHaveURL(/\/services\/seo-aeo$/);
+});
+
+test("home shows the 3D service showcase and rotating reviews", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Service showcase" }).getByRole("link")).not.toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Show review 2/ })).toBeVisible();
+});
+
+test("pricing tabs switch tiers", async ({ page }) => {
+  await page.goto("/pricing");
+  await page.getByRole("tab", { name: "Social" }).click();
+  await expect(page.getByText("3 posts / week")).toBeVisible();
+});
+
+test("scroll reveal animations complete and count-up reaches its target", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } });
+  await page.waitForTimeout(2200);
+  const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal],[data-stagger]>*,[data-hero]>*")].filter((e) => Number(getComputedStyle(e).opacity) < 0.99).length);
+  expect(hidden).toBe(0);
+  const counts = await page.locator("[data-count]").allTextContents();
+  expect(counts.slice(0, 4)).toEqual(["6", "0", "0", "0"]);
+});
+
+test("reduced motion shows all content immediately", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => localStorage.setItem("nb_consent", "essential"));
+  await page.goto("/");
+  await page.waitForTimeout(300);
+  const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal],[data-stagger]>*,[data-hero]>*")].filter((e) => Number(getComputedStyle(e).opacity) < 0.99).length);
+  expect(hidden).toBe(0);
+  await ctx.close();
+});
+
+test("visual snapshots for review", async ({ page }, info) => {
+  const ctx = page.context();
+  await ctx.addInitScript(() => localStorage.setItem("nb_consent", "essential"));
+  for (const [name, path] of [["home", "/"], ["services", "/services"], ["seo", "/services/seo-aeo"], ["contact", "/contact"], ["pricing", "/pricing"]] as const) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/shots/${info.project.name}-${name}.png`, fullPage: true });
+  }
+});

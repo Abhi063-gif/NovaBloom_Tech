@@ -1,0 +1,36 @@
+import Image from "next/image";
+import Link from "next/link";
+import { footer } from "@/content/site";
+import { getServices, getSite } from "@/lib/cms";
+import { CookieSettings } from "./CookieSettings";
+import { NewsletterForm } from "./forms";
+
+const col = "t-label mb-4 font-sans text-sky";
+const link = "text-[0.9375rem] leading-6 text-bg hover:text-coral";
+
+export async function Footer() {
+  const [site, services] = await Promise.all([getSite(), getServices()]);
+  return (
+    <footer className="on-dark bg-navy text-bg">
+      <div className="container-nb grid gap-12 pb-12 pt-[72px] md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_minmax(17rem,1.15fr)] lg:gap-x-8 lg:pb-12">
+        <div>
+          <Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={258} height={44} className="h-9 w-auto" />
+          <p className="mt-4 max-w-[19.5rem] text-[0.9375rem] leading-6 text-bg">{footer.blurb}</p>
+          <address className="mt-5 text-[0.9375rem] leading-6 not-italic text-bg">
+            <a href={`mailto:${site.email}`} className="hover:text-bg">{site.email}</a><br />
+            <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:text-bg">{site.phone}</a>
+          </address>
+        </div>
+        <nav aria-label="Services"><h2 className={col}>Services</h2><ul className="space-y-2.5">{services.map((d) => <li key={d.slug}><Link className={link} href={`/services/${d.slug}`}>{d.name}</Link></li>)}<li><Link className={link} href="/services#bundles">Bundles</Link></li></ul></nav>
+        <nav aria-label="Quick links"><h2 className={col}>Quick links</h2><ul className="space-y-2.5">{footer.links.map((l) => <li key={l.label}><Link className={link} href={l.href}>{l.label}</Link></li>)}</ul></nav>
+        <div id="newsletter" className="min-w-0"><h2 className={col}>Newsletter</h2><p className="mb-4 text-[0.9375rem] leading-6 text-bg">Monthly growth tips, straight to your inbox.</p><NewsletterForm dark /></div>
+      </div>
+      <div className="container-nb"><div className="border-t border-blue/60">
+        <div className="flex flex-col gap-3 pb-8 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="t-small text-sky">© NovaBloom. All rights reserved.</p>
+          <ul className="flex flex-wrap items-center gap-y-2">{footer.legal.map((l) => <li key={l.label} className="after:mx-2.5 after:text-sky after:content-['·']"><Link className="t-small text-sky hover:text-bg" href={l.href}>{l.label}</Link></li>)}<li><CookieSettings /></li></ul>
+        </div>
+      </div></div>
+    </footer>
+  );
+}

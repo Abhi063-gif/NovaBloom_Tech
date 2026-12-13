@@ -1,0 +1,71 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
+import { Field } from "@/components/Field";
+import { ApiError, adminFetch } from "@/admin/api";
+import { useMe } from "@/admin/AdminShell";
+
+const fields = [["site_name", "Site name"], ["tagline", "Tagline"], ["public_email", "Public email"], ["phone", "Phone"], ["whatsapp", "WhatsApp number"], ["booking_link", "Booking link"]] as const;
+const toggles = [
+  ["notify_leads", "Email me when a new lead arrives"], ["notify_audits", "Email me when an audit is requested"],
+  ["auto_reply", "Send visitors an automatic reply after the contact form"], ["maintenance_mode", "Maintenance mode: show a “back soon” page on the public website"],
+] as const;
+
+export default function SettingsPage() {
+  const me = useMe();
+  const [values, setValues] = useState<Record<string, string> | null>(null);
+  const [mailOk, setMailOk] = useState<boolean | null>(null);
+  const [msg, setMsg] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
+  const [pwErr, setPwErr] = useState<Record<string, string>>({});
+  useEffect(() => {
+    void adminFetch<Record<string, string>>("/admin/settings").then(setValues).catch(() => setValues({}));
+    void adminFetch<{ mailConfigured: boolean }>("/admin/stats").then((s) => setMailOk(s.mailConfigured)).catch(() => setMailOk(null));
+  }, []);
+
+  const save = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const body: Record<string, string> = {};
+    for (const [k] of fields) body[k] = String(fd.get(k) ?? "");
+    for (const [k] of toggles) body[k] = fd.get(k) ? "1" : "0";
+    try { await adminFetch("/admin/settings", { method: "PUT", body }); setMsg("Settings saved. The public site updates within a minute."); } catch (err) { setMsg(err instanceof Error ? err.message : "Could not save."); }
+  };
+  const changePassword = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    setPwMsg(""); setPwErr({});
+    try { await adminFetch("/auth/password", { method: "POST", body: { current: fd.get("current"), next: fd.get("next") } }); setPwMsg("Password changed."); form.reset(); }
+    catch (err) { if (err instanceof ApiError) { setPwErr(err.fields); setPwMsg(Object.keys(err.fields).length ? "" : err.message); } }
+  };
+
+  if (!values) return <p className="text-muted" role="status">Loading…</p>;
+  const readOnly = me.role !== "admin";
+  return (
+    <div>
+      <h1 className="text-3xl font-bold">Settings</h1>
+      <form onSubmit={save} className="card mt-8 max-w-2xl !p-8" aria-label="Site and contact details">
+        <h2 className="text-lg font-semibold">Site & contact details</h2>
+        <fieldset disabled={readOnly} className="mt-6 grid gap-5 sm:grid-cols-2">
+          {fields.map(([k, l]) => <Field key={k} label={l} name={k} defaultValue={values[k] ?? ""} />)}
+        </fieldset>
+        <h2 className="mt-8 text-lg font-semibold">Notifications & site status</h2>
+        <fieldset disabled={readOnly} className="mt-4 grid gap-4">
+          {toggles.map(([k, l]) => <label key={k} className="flex items-start gap-3"><input type="checkbox" name={k} defaultChecked={k === "maintenance_mode" ? values[k] === "1" : values[k] !== "0"} className="mt-1 size-5 accent-blue" /><span>{l}</span></label>)}
+        </fieldset>
+        <p className="t-small mt-4 text-muted">{mailOk === null ? "" : mailOk ? "Email sending is configured on the server." : "Email is not configured on the server, so no emails are sent yet. Add SMTP details to backend/.env."} Passwords and API keys belong in server environment variables, never in this panel.</p>
+        {!readOnly && <div className="mt-6 flex items-center gap-4"><Button type="submit">Save settings</Button>{msg && <p role="status" className="t-small">{msg}</p>}</div>}
+      </form>
+
+      <form onSubmit={changePassword} className="card mt-8 max-w-2xl !p-8" aria-label="Change password">
+        <h2 className="text-lg font-semibold">Change your password</h2>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <Field label="Current password" name="current" type="password" autoComplete="current-password" required error={pwErr.current} />
+          <Field label="New password (10+ characters)" name="next" type="password" autoComplete="new-password" required minLength={10} error={pwErr.next} />
+        </div>
+        <div className="mt-6 flex items-center gap-4"><Button type="submit">Update password</Button>{pwMsg && <p role="status" className="t-small">{pwMsg}</p>}</div>
+      </form>
+    </div>
+  );
+}

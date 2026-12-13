@@ -1,0 +1,8 @@
+node_modules
+.next
+.next-e2e
+dist
+.env
+*.log
+test-results
+playwright-report
