@@ -15,6 +15,8 @@ export default function SettingsPage() {
   const me = useMe();
   const [values, setValues] = useState<Record<string, string> | null>(null);
   const [mailOk, setMailOk] = useState<boolean | null>(null);
+  const [mailMsg, setMailMsg] = useState("");
+  const [testingMail, setTestingMail] = useState(false);
   const [msg, setMsg] = useState("");
   const [pwMsg, setPwMsg] = useState("");
   const [pwErr, setPwErr] = useState<Record<string, string>>({});
@@ -40,6 +42,18 @@ export default function SettingsPage() {
     catch (err) { if (err instanceof ApiError) { setPwErr(err.fields); setPwMsg(Object.keys(err.fields).length ? "" : err.message); } }
   };
 
+  const sendTestMail = async () => {
+    setTestingMail(true); setMailMsg("");
+    try {
+      const r = await adminFetch<{ ok: boolean; to: string }>("/admin/mail/test", { method: "POST" });
+      setMailMsg(`Test email sent to ${r.to}.`);
+    } catch (err) {
+      setMailMsg(err instanceof Error ? err.message : "Failed to send test email.");
+    } finally {
+      setTestingMail(false);
+    }
+  };
+
   if (!values) return <p className="text-muted" role="status">Loading…</p>;
   const readOnly = me.role !== "admin";
   return (
@@ -55,7 +69,14 @@ export default function SettingsPage() {
           {toggles.map(([k, l]) => <label key={k} className="flex items-start gap-3"><input type="checkbox" name={k} defaultChecked={k === "maintenance_mode" ? values[k] === "1" : values[k] !== "0"} className="mt-1 size-5 accent-blue" /><span>{l}</span></label>)}
         </fieldset>
         <p className="t-small mt-4 text-muted">{mailOk === null ? "" : mailOk ? "Email sending is configured on the server." : "Email is not configured on the server, so no emails are sent yet. Add SMTP details to backend/.env."} Passwords and API keys belong in server environment variables, never in this panel.</p>
-        {!readOnly && <div className="mt-6 flex items-center gap-4"><Button type="submit">Save settings</Button>{msg && <p role="status" className="t-small">{msg}</p>}</div>}
+        {!readOnly && (
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <Button type="submit">Save settings</Button>
+            {mailOk && <Button variant="ghost" onClick={() => void sendTestMail()} disabled={testingMail}>{testingMail ? "Sending test…" : "Send test email"}</Button>}
+            {msg && <p role="status" className="t-small">{msg}</p>}
+            {mailMsg && <p role="status" className="t-small font-semibold">{mailMsg}</p>}
+          </div>
+        )}
       </form>
 
       <form onSubmit={changePassword} className="card mt-8 max-w-2xl !p-8" aria-label="Change password">

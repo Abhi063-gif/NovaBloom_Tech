@@ -297,5 +297,26 @@ describe("workerApp (Cloudflare Worker API)", () => {
       method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ email: "repeat@example.com" }),
     }))).status).toBe(201);
     expect(mail).toHaveBeenCalledTimes(2);
+
+    // Test email endpoint surfaces SMTP/Resend errors directly
+    const failMail = vi.fn().mockRejectedValueOnce(new Error("SMTP AUTH failed (535)"));
+    const adminStore = createMemoryStore();
+    const failWorker = createWorkerApiApp(adminStore, {
+      put: async () => undefined, get: async () => null, list: async () => [], remove: async () => false,
+    }, failMail, {
+      jwtSecret: SECRET, siteUrl: "https://novabloom-tech.novabloomtech6.workers.dev", adminEmail: "admin@novabloomtech.in",
+      mailConfigured: true, production: true, formRateLimit: 10, loginRateLimit: 10,
+      seedAdminEmail: "admin@novabloom.example", seedAdminPassword: "Bootstrap-Password-123",
+    });
+    const admLogin = await failWorker.fetch(new Request("https://novabloom.workers.dev/api/auth/login", {
+      method: "POST", headers: { ...H, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "admin@novabloom.example", password: "Bootstrap-Password-123" }),
+    }));
+    const admCookie = (admLogin.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    const testMailRes = await failWorker.fetch(new Request("https://novabloom.workers.dev/api/admin/mail/test", {
+      method: "POST", headers: { ...H, Cookie: admCookie },
+    }));
+    expect(testMailRes.status).toBe(502);
+    expect(await testMailRes.json()).toEqual({ error: "SMTP AUTH failed (535)" });
   });
 });

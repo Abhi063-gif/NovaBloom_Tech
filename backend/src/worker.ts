@@ -1,3 +1,4 @@
+import { connect } from "cloudflare:sockets";
 import { checkD1RateLimit, createD1Store, d1Uploads, type D1Like } from "./d1Store.js";
 import { createResendMailer } from "./resendMailer.js";
 import { createWorkerApiApp, type WorkerContextLike } from "./workerApp.js";
@@ -91,7 +92,7 @@ export default {
       const mailer = env.RESEND_API_KEY
         ? createResendMailer(env.RESEND_API_KEY, mailFrom)
         : smtpReady
-          ? createWorkerSmtpMailer({ host: env.SMTP_HOST!, port: smtpPort, user: env.SMTP_USER!, pass: env.SMTP_PASS!, mailFrom })
+          ? createWorkerSmtpMailer({ host: env.SMTP_HOST!, port: smtpPort, user: env.SMTP_USER!, pass: env.SMTP_PASS!, mailFrom, connectFn: connect })
           : async () => undefined;
       const app = createWorkerApiApp(store, uploads, mailer, {
         jwtSecret: env.JWT_SECRET,

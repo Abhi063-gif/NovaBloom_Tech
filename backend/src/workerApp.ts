@@ -509,6 +509,23 @@ export function createWorkerApiApp(
           return json({ leads: leads.length, leadsByStatus: byStatus, audits: audits.length, subscribers: subs.length, posts: posts.length, mailConfigured: cfg.mailConfigured });
         }
 
+        if (method === "POST" && pathname === "/api/admin/mail/test") {
+          if (auth.role !== "admin") return json({ error: "Forbidden" }, 403);
+          if (!cfg.mailConfigured) return json({ error: "Mail is not configured on the server." }, 400);
+          const me = await store.get("users", auth.id);
+          const to = String(me?.email || cfg.adminEmail);
+          try {
+            await mail({
+              to,
+              subject: "NovaBloom test email",
+              text: `This is a test email from ${cfg.siteUrl} confirming your mail configuration works.`,
+            });
+            return json({ ok: true, to });
+          } catch (e) {
+            return json({ error: e instanceof Error ? e.message : "Failed to send test email." }, 502);
+          }
+        }
+
         if (method === "GET" && pathname === "/api/admin/analytics") {
           const days = Math.min(90, Math.max(7, Number(url.searchParams.get("days")) || 28));
           const [views, leads, audits, subs] = await Promise.all([store.viewStats(days), store.list("leads"), store.list("audit_requests"), store.list("newsletter_subscribers")]);

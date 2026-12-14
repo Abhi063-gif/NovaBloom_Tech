@@ -319,6 +319,19 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     res.json({ leads: leads.length, leadsByStatus: byStatus, audits: audits.length, subscribers: subs.length, posts: posts.length, mailConfigured: Boolean(config.smtp.host) });
   });
 
+  admin.post("/mail/test", async (req: AuthedRequest, res) => {
+    if (req.auth?.role !== "admin") return void res.status(403).json({ error: "Forbidden" });
+    if (!config.smtp.host) return void res.status(400).json({ error: "Mail is not configured on the server." });
+    const me = await store.get("users", req.auth.id);
+    const to = String(me?.email || config.adminEmail);
+    try {
+      await mail({ to, subject: "NovaBloom test email", text: `This is a test email from ${config.siteUrl} confirming your mail configuration works.` });
+      res.json({ ok: true, to });
+    } catch (e) {
+      res.status(502).json({ error: e instanceof Error ? e.message : "Failed to send test email." });
+    }
+  });
+
   const day = (v: unknown) => { const t = new Date(v as string).getTime(); return Number.isNaN(t) ? "" : new Date(t).toISOString().slice(0, 10); };
   admin.get("/analytics", async (req, res) => {
     const days = Math.min(90, Math.max(7, Number(req.query.days) || 28));
