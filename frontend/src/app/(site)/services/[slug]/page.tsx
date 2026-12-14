@@ -136,10 +136,24 @@ export default async function ServicePage({ params }: Params) {
       )}
 
       {d.stats.items.length > 0 && (
-        <Section tone="navy" image={img.wave} label="Results">
-          <SectionHeader dark label={d.stats.label} title={d.stats.title} />
-          <div className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4" data-stagger>{d.stats.items.map((s) => <Stat key={s.label} value={s.value} label={s.label} dark size="t-stat-xl" />)}</div>
-        </Section>
+        d.key === "seo" ? (
+          <Section tone="bg" label="Results">
+            <SectionHeader pill bold label={d.stats.label} title={d.stats.title} />
+            <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4" data-stagger>
+              {d.stats.items.map((s) => (
+                <div key={s.label} className="card card-lift bg-tint/60 p-8! text-center">
+                  <span className="mx-auto mb-4 block h-1 w-10 rounded-pill bg-blue" aria-hidden="true" />
+                  <Stat value={s.value} label={s.label} size="t-stat-xl" />
+                </div>
+              ))}
+            </div>
+          </Section>
+        ) : (
+          <Section tone="navy" image={img.wave} label="Results">
+            <SectionHeader dark label={d.stats.label} title={d.stats.title} />
+            <div className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4" data-stagger>{d.stats.items.map((s) => <Stat key={s.label} value={s.value} label={s.label} dark size="t-stat-xl" />)}</div>
+          </Section>
+        )
       )}
 
       <Section tone="tint" label="FAQ">
