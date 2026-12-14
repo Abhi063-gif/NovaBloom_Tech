@@ -16,6 +16,7 @@ export function Motion() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     const start = () => {
+      document.documentElement.dataset.motion = "1"; // tells the page-level safety net that motion is running
       mm.add("(prefers-reduced-motion: no-preference)", (ctx) => {
         const main = document.querySelector("main");
 
@@ -113,6 +114,15 @@ export function Motion() {
 
     };
 
+    // Late images, fonts and layout shifts move sections after the scroll triggers were measured: re-measure so nothing stays hidden.
+    let refreshTimer = 0;
+    const refresh = () => { window.clearTimeout(refreshTimer); refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 150); };
+    const root = document.querySelector("main");
+    const ro = root && "ResizeObserver" in window ? new ResizeObserver(refresh) : null;
+    if (root) ro?.observe(root);
+    if (document.readyState === "complete") refresh(); else window.addEventListener("load", refresh);
+    void document.fonts?.ready.then(refresh);
+
     // Wait until React has hydrated the page: animating server HTML before that causes hydration mismatches.
     let raf = 0;
     let cancelled = false;
@@ -125,7 +135,7 @@ export function Motion() {
     };
     tick();
 
-    return () => { cancelled = true; cancelAnimationFrame(raf); mm.revert(); };
+    return () => { cancelled = true; cancelAnimationFrame(raf); mm.revert(); ro?.disconnect(); window.removeEventListener("load", refresh); window.clearTimeout(refreshTimer); };
   }, { dependencies: [pathname], revertOnUpdate: true });
 
   return null;

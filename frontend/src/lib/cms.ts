@@ -20,14 +20,18 @@ const placeholder = (t: string) => !t || t.includes("TODO(copy)");
 const KEYS: Record<string, ServiceKey> = { "web-development": "web", "seo-aeo": "seo", "social-media": "social" };
 
 /** Everything the admin panel manages. All site content is read from the API; nothing here is bundled demo data. */
+// The last good copy, so a slow or briefly unreachable API shows slightly old content instead of empty sections.
+let lastGood: Content | null = null;
+
 const load = cache(async (): Promise<Content | null> => {
   try {
     const res = await fetch(`${API}/api/public/content`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) });
-    return res.ok ? ((await res.json()) as Content) : null;
+    if (res.ok) lastGood = (await res.json()) as Content;
+    return lastGood;
   } catch (err) {
     // A build with the API down would bake empty pages into the site, so fail loudly instead.
     if (process.env.NEXT_PHASE === "phase-production-build") throw new Error(`Cannot build: the API at ${API} is not reachable. Start the backend first.`, { cause: err });
-    return null;
+    return lastGood;
   }
 });
 

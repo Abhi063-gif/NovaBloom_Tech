@@ -24,7 +24,7 @@ export const viewport: Viewport = { themeColor: "#01214D", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN"data-scroll-behavior="smooth" className={`${sora.variable} ${fraunces.variable}`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');setTimeout(function(){var d=document.documentElement;if(!d.dataset.motion)d.classList.remove('js')},6000)" }} /></head>
       <body>
         <JsonLd data={orgJsonLd} />
         {children}

@@ -1,0 +1,1036 @@
+{
+ "services": [
+  {
+   "name": "Web Development",
+   "slug": "web-development",
+   "tagline": "Websites built to convert",
+   "starting_price": "From ₹5,000",
+   "billing": "One-time",
+   "icon": "browser",
+   "visible": 1,
+   "display_order": 1,
+   "image": "/assets/service-web.webp",
+   "best_for": "New or outdated site",
+   "timeline": "3–8 weeks",
+   "meta_title": "Web development agency: fast, SEO-ready websites",
+   "meta_description": "NovaBloom builds fast, accessible, SEO-ready business websites, landing pages, e-commerce and custom apps on React and Next.js. Get a scoped quote.",
+   "description": "Fast, accessible, SEO-ready sites on a modern React and Next.js stack.",
+   "cta_title": "Let’s build something that blooms",
+   "cta_text": "Tell us about your project and get a scoped quote.",
+   "includes": "Business websites: Clear, credible sites that turn visitors into leads. | browser\nLanding pages: Campaign pages tuned for conversion. | target\nE-commerce: Stores built to sell and scale. | cart\nCustom web apps: React and Node apps for your workflow. | code\nCMS sites: Edit content yourself, no developer needed. | edit\nWebsite redesign: Refresh outdated sites without losing rankings. | layers\nMaintenance & hosting: Updates, backups and uptime monitoring. | wrench"
+  },
+  {
+   "name": "SEO & AEO",
+   "slug": "seo-aeo",
+   "tagline": "Found in search. Cited by AI.",
+   "starting_price": "From ₹5,000 / mo",
+   "billing": "Monthly",
+   "icon": "search",
+   "visible": 1,
+   "display_order": 2,
+   "image": "/assets/service-seo.webp",
+   "best_for": "More organic leads",
+   "timeline": "3–6 months",
+   "meta_title": "SEO & AEO agency: rank in Google, get cited by AI",
+   "meta_description": "Technical SEO, local SEO, schema and Answer Engine Optimization (AEO) so you rank in Google and get cited in AI Overviews, ChatGPT and Perplexity.",
+   "description": "Rank in results and become the answer in Google AI Overviews, ChatGPT and Perplexity.",
+   "cta_title": "Get found — and cited",
+   "cta_text": "Start with a free SEO & AEO audit.",
+   "includes": "Technical SEO audit: Crawl, speed and indexing fixes. | search\nOn-page SEO: Titles, headings and content structure. | edit\nLocal SEO & GBP: Google Business Profile and local pack. | pin\nContent strategy: Topics that match search intent. | layers\nLink building: Authority links from relevant sites. | link\nSchema markup: Rich results and entity clarity. | schema\nAEO: FAQ/HowTo, entities, conversational content. | chat\nMonthly reporting: Clear rankings, traffic and leads. | chart"
+  },
+  {
+   "name": "Social Media Management",
+   "slug": "social-media",
+   "tagline": "Content that connects",
+   "starting_price": "From ₹5,000 / mo",
+   "billing": "Monthly",
+   "icon": "megaphone",
+   "visible": 1,
+   "display_order": 3,
+   "image": "/assets/service-social.webp",
+   "best_for": "Brand awareness",
+   "timeline": "Ongoing",
+   "meta_title": "Social media management: strategy, reels & community",
+   "meta_description": "NovaBloom plans, creates and manages your social media: content calendars, reels, carousels, community management and paid social that grow an engaged audience.",
+   "description": "Strategy, creative and community across every platform that matters.",
+   "cta_title": "Grow an audience that cares",
+   "cta_text": "Let’s plan your first 30 days of content.",
+   "includes": "Strategy & calendars: Plans built around your goals. | calendar\nReels & short video: Scroll-stopping short-form video. | video\nCarousels & posts: Designed static and carousel content. | image\nCommunity management: Replies, DMs and moderation. | users\nPaid social ads: Targeted campaigns that convert. | megaphone\nInfluencer collaboration: Partnerships with the right voices. | heart\nAnalytics: Monthly performance insights. | chart"
+  }
+ ],
+ "packages": [
+  {
+   "group_name": "Web Development",
+   "name": "Essential",
+   "slug": "web-development-essential",
+   "price": "₹5,000",
+   "period": "One-time",
+   "points": "Up to 3 pages\nResponsive design\nBasic SEO setup\nContact form and WhatsApp button",
+   "cta": "Choose Essential",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 1
+  },
+  {
+   "group_name": "Web Development",
+   "name": "Professional",
+   "slug": "web-development-professional",
+   "price": "₹9,000",
+   "period": "One-time",
+   "points": "Up to 7 pages\nCMS & blog\nAdvanced SEO + schema\nAnalytics & conversion tracking",
+   "cta": "Choose Professional",
+   "featured": 1,
+   "visible": 1,
+   "display_order": 2
+  },
+  {
+   "group_name": "Web Development",
+   "name": "Enterprise",
+   "slug": "web-development-enterprise",
+   "price": "₹15,000",
+   "period": "One-time",
+   "points": "Up to 13 pages\nEverything in Professional\nPriority support for 3 months\nCustom apps and e-commerce quoted separately",
+   "cta": "Choose Enterprise",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 3
+  },
+  {
+   "group_name": "SEO & AEO",
+   "name": "Starter",
+   "slug": "seo-aeo-starter",
+   "price": "₹5,000",
+   "period": "Per month",
+   "points": "Technical SEO audit\nOn-page SEO for 5 pages\nGoogle Business Profile setup\nMonthly reporting",
+   "cta": "Choose Starter",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 4
+  },
+  {
+   "group_name": "SEO & AEO",
+   "name": "Growth",
+   "slug": "seo-aeo-growth",
+   "price": "₹10,000",
+   "period": "Per month",
+   "points": "Content strategy and 2 articles a month\nLink building\nSchema markup\nAEO: FAQ and entity content",
+   "cta": "Choose Growth",
+   "featured": 1,
+   "visible": 1,
+   "display_order": 5
+  },
+  {
+   "group_name": "SEO & AEO",
+   "name": "Scale",
+   "slug": "seo-aeo-scale",
+   "price": "₹15,000",
+   "period": "Per month",
+   "points": "Local SEO for up to 3 locations\n4 articles a month\nAEO across AI answers\nPriority support",
+   "cta": "Choose Scale",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 6
+  },
+  {
+   "group_name": "Social Media Management",
+   "name": "Starter",
+   "slug": "social-media-management-starter",
+   "price": "₹5,000",
+   "period": "Per month",
+   "points": "3 posts / week\n1 platform\nMonthly report\nAd spend billed separately",
+   "cta": "Choose Starter",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 7
+  },
+  {
+   "group_name": "Social Media Management",
+   "name": "Growth",
+   "slug": "social-media-management-growth",
+   "price": "₹10,000",
+   "period": "Per month",
+   "points": "5 posts / week\n2 platforms\nCommunity care\nMonthly strategy call",
+   "cta": "Choose Growth",
+   "featured": 1,
+   "visible": 1,
+   "display_order": 8
+  },
+  {
+   "group_name": "Social Media Management",
+   "name": "Scale",
+   "slug": "social-media-management-scale",
+   "price": "₹15,000",
+   "period": "Per month",
+   "points": "Daily content and 8 reels\n3 platforms\nPaid social management\nPriority support",
+   "cta": "Choose Scale",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 9
+  },
+  {
+   "group_name": "Bundles",
+   "name": "Launch",
+   "slug": "bundles-launch",
+   "price": "₹12,000",
+   "period": "One-time",
+   "points": "Up to 7 pages\nOn-page SEO setup\nAnalytics & tracking\n30 days of post-launch support",
+   "cta": "Get this bundle",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 10
+  },
+  {
+   "group_name": "Bundles",
+   "name": "Grow",
+   "slug": "bundles-grow",
+   "price": "₹12,000",
+   "period": "Per month",
+   "points": "SEO & AEO Growth\nMonthly content\nLink building\nMonthly reporting",
+   "cta": "Get this bundle",
+   "featured": 1,
+   "visible": 1,
+   "display_order": 11
+  },
+  {
+   "group_name": "Bundles",
+   "name": "Bloom 360",
+   "slug": "bundles-bloom-360",
+   "price": "₹18,000",
+   "period": "Per month",
+   "points": "Everything in Grow\nSocial management, 2 platforms\nQuarterly strategy\nOne accountable team",
+   "cta": "Get this bundle",
+   "featured": 0,
+   "visible": 1,
+   "display_order": 12
+  }
+ ],
+ "portfolio": [
+  {
+   "title": "Atlas Realty — lead engine",
+   "slug": "atlas-realty",
+   "client": "Atlas Realty",
+   "industry": "Real estate",
+   "services_delivered": "Web, SEO & AEO",
+   "challenge": "Atlas Realty had a dated site, no local visibility and enquiries that depended entirely on paid portals.",
+   "strategy": "We rebuilt the site for speed and conversion, restructured service pages, added schema and a local SEO programme.",
+   "headline_result": "+212% organic leads in 6 months",
+   "cover_image": "/assets/project-atlas.webp",
+   "published": 1,
+   "summary": "How a rebuilt site and local SEO tripled qualified enquiries in six months.",
+   "metrics": "+212% | organic leads\n#1 | local pack ranking\n3.4x | enquiry conversion\n6 mo | time to results",
+   "quote": "NovaBloom rebuilt our site and our leads doubled in three months.",
+   "quote_author": "Meera Joshi · Atlas Realty"
+  },
+  {
+   "title": "Verde Clinic — local search",
+   "slug": "verde-clinic",
+   "client": "Verde Clinic",
+   "industry": "Healthcare",
+   "services_delivered": "SEO & AEO",
+   "challenge": "Verde Clinic was invisible in map results for the treatments patients actually search for.",
+   "strategy": "We rebuilt its Google Business Profile, wrote a page per treatment with FAQ schema and earned local citations.",
+   "headline_result": "#1 local pack ranking",
+   "cover_image": "/assets/project-verde.webp",
+   "published": 1,
+   "metrics": "#1 | local pack ranking\n+86% | calls from search\n24 | treatment pages\n4 mo | time to results",
+   "summary": "Local SEO and answer-led pages that put Verde Clinic first in the local pack.",
+   "quote": "We went from page two to the top of the map in a season.",
+   "quote_author": "Dr. Anil Verde · Verde Clinic"
+  },
+  {
+   "title": "Nova Foods — social growth",
+   "slug": "nova-foods",
+   "client": "Nova Foods",
+   "industry": "Restaurant",
+   "services_delivered": "Social",
+   "challenge": "Nova Foods posted when it had time, with no plan, no video and no way to see what worked.",
+   "strategy": "We set a weekly calendar, shot short-form reels around signature dishes and reported monthly on what to repeat.",
+   "headline_result": "4.1x social engagement",
+   "cover_image": "/assets/project-nova.webp",
+   "published": 1,
+   "metrics": "4.1x | social engagement\n+22k | followers\n9 | reels over 100k views\n3 mo | time to results",
+   "summary": "A consistent content calendar of reels and carousels that doubled engagement.",
+   "quote": "Every week there is something worth posting, and people actually show up.",
+   "quote_author": "Sana Qureshi · Nova Foods"
+  },
+  {
+   "title": "Lumen Dental — new patient bookings",
+   "slug": "lumen-dental",
+   "client": "Lumen Dental",
+   "industry": "Healthcare",
+   "services_delivered": "Web, SEO & AEO",
+   "challenge": "Lumen Dental's site was slow on phones and buried its booking form, so most visitors called or left.",
+   "strategy": "We rebuilt the site mobile-first, put online booking one tap from every page, and added local schema and service pages for each treatment.",
+   "headline_result": "+48% online bookings",
+   "cover_image": "/assets/service-web.webp",
+   "published": 1,
+   "summary": "A faster mobile site with one-tap booking and treatment pages that rank locally.",
+   "metrics": "+48% | online bookings\n1.1s | mobile load time\n96 | Lighthouse score\n4 mo | time to results",
+   "quote": "Patients now book themselves, and our front desk finally gets a quiet morning.",
+   "quote_author": "Dr. Kavya Rao · Lumen Dental"
+  },
+  {
+   "title": "Harbor & Co. — freight enquiries",
+   "slug": "harbor-and-co",
+   "client": "Harbor & Co.",
+   "industry": "Logistics",
+   "services_delivered": "Web, SEO & AEO",
+   "challenge": "Harbor & Co. ranked for its brand name only, and quote requests arrived as unstructured emails.",
+   "strategy": "We built lane and service landing pages, added a structured quote form and published answer-led guides that AI assistants quote.",
+   "headline_result": "3.2x qualified quote requests",
+   "cover_image": "/assets/service-seo.webp",
+   "published": 1,
+   "summary": "Lane pages and a structured quote form turned search traffic into qualified requests.",
+   "metrics": "3.2x | quote requests\n+140% | organic traffic\n12 | pages cited in AI answers\n5 mo | time to results",
+   "quote": "We stopped chasing vague emails. Requests now arrive with the details we need.",
+   "quote_author": "Rohan Desai · Harbor & Co."
+  },
+  {
+   "title": "Northwind Retail — store relaunch",
+   "slug": "northwind-retail",
+   "client": "Northwind Retail",
+   "industry": "E-commerce",
+   "services_delivered": "Web, Social",
+   "challenge": "Northwind's store looked dated, checkout lost shoppers, and social posts were irregular and unmeasured.",
+   "strategy": "We relaunched the store with a simpler checkout and ran a steady content calendar of reels and carousels tied to product drops.",
+   "headline_result": "+37% checkout completion",
+   "cover_image": "/assets/service-social.webp",
+   "published": 1,
+   "summary": "A simpler checkout and a steady social calendar lifted completed orders.",
+   "metrics": "+37% | checkout completion\n2.6x | social reach\n18k | new followers\n3 mo | time to results",
+   "quote": "The new store feels like us, and our product drops finally get noticed.",
+   "quote_author": "Isha Kulkarni · Northwind Retail"
+  }
+ ],
+ "faqs": [
+  {
+   "group_name": "Working with us",
+   "question": "How long does a website take?",
+   "answer": "Most business websites launch in 4–6 weeks. Larger e-commerce or custom builds take 8–12 weeks, and we agree a timeline before we start.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 1
+  },
+  {
+   "group_name": "Working with us",
+   "question": "Do I own my website?",
+   "answer": "Yes. Once the final invoice is paid, the design, code and content built for you are yours, and we hand over every login.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 2
+  },
+  {
+   "group_name": "Working with us",
+   "question": "Do you offer ongoing support?",
+   "answer": "Yes. Maintenance plans cover updates, backups, uptime monitoring and small changes, and you can add or stop them any time.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 3
+  },
+  {
+   "group_name": "SEO & AEO",
+   "question": "What is AEO?",
+   "answer": "Answer Engine Optimization: FAQ/HowTo content, entities and schema so AI and featured snippets quote you.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 4
+  },
+  {
+   "group_name": "SEO & AEO",
+   "question": "How long until SEO shows results?",
+   "answer": "Technical fixes can show within weeks, but most sites see steady ranking and lead gains in three to six months, depending on competition.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 5
+  },
+  {
+   "group_name": "Pricing & contracts",
+   "question": "Are there lock-in contracts?",
+   "answer": "Web projects are one-time. Monthly SEO and social plans run on a three-month minimum, then roll month to month.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 6
+  },
+  {
+   "group_name": "Pricing & contracts",
+   "question": "Can I mix services?",
+   "answer": "Yes. Every service plugs into the others, and the Launch, Grow and Bloom 360 bundles combine them.",
+   "quick": 0,
+   "visible": 1,
+   "display_order": 7
+  },
+  {
+   "group_name": "Quick answers",
+   "question": "How long does a project take?",
+   "answer": "Most business websites ship in 3–6 weeks depending on scope.",
+   "quick": 1,
+   "visible": 1,
+   "display_order": 8
+  },
+  {
+   "group_name": "Quick answers",
+   "question": "Do you offer monthly plans?",
+   "answer": "SEO & AEO and social media are monthly; web projects are one-time with optional maintenance.",
+   "quick": 1,
+   "visible": 1,
+   "display_order": 9
+  },
+  {
+   "group_name": "Quick answers",
+   "question": "How is pricing decided?",
+   "answer": "Final quotes depend on scope. Use the cost estimator for a range.",
+   "quick": 1,
+   "visible": 1,
+   "display_order": 10
+  }
+ ],
+ "stats": [
+  {
+   "group_name": "home",
+   "value": "auto",
+   "label": "Projects delivered",
+   "visible": 1,
+   "display_order": 1
+  },
+  {
+   "group_name": "home",
+   "value": "0",
+   "label": "Average organic traffic",
+   "visible": 1,
+   "display_order": 2
+  },
+  {
+   "group_name": "home",
+   "value": "0",
+   "label": "Lighthouse performance",
+   "visible": 1,
+   "display_order": 3
+  },
+  {
+   "group_name": "home",
+   "value": "0",
+   "label": "Client retention",
+   "visible": 1,
+   "display_order": 4
+  },
+  {
+   "group_name": "web-development",
+   "value": "0",
+   "label": "Conversion lift",
+   "visible": 1,
+   "display_order": 5
+  },
+  {
+   "group_name": "web-development",
+   "value": "0",
+   "label": "Average load time",
+   "visible": 1,
+   "display_order": 6
+  },
+  {
+   "group_name": "web-development",
+   "value": "0",
+   "label": "Lighthouse score",
+   "visible": 1,
+   "display_order": 7
+  },
+  {
+   "group_name": "web-development",
+   "value": "0",
+   "label": "Weeks to launch",
+   "visible": 1,
+   "display_order": 8
+  },
+  {
+   "group_name": "seo-aeo",
+   "value": "0",
+   "label": "Organic traffic",
+   "visible": 1,
+   "display_order": 9
+  },
+  {
+   "group_name": "seo-aeo",
+   "value": "0",
+   "label": "Local pack",
+   "visible": 1,
+   "display_order": 10
+  },
+  {
+   "group_name": "seo-aeo",
+   "value": "0",
+   "label": "Qualified leads",
+   "visible": 1,
+   "display_order": 11
+  },
+  {
+   "group_name": "seo-aeo",
+   "value": "0",
+   "label": "Answers citing clients",
+   "visible": 1,
+   "display_order": 12
+  }
+ ],
+ "team_members": [
+  {
+   "name": "Aarav Mehta",
+   "role": "Founder & Strategy Lead",
+   "visible": 1,
+   "display_order": 1
+  },
+  {
+   "name": "Priya Nair",
+   "role": "Head of SEO & AEO",
+   "visible": 1,
+   "display_order": 2
+  },
+  {
+   "name": "Kabir Shah",
+   "role": "Lead Web Developer",
+   "visible": 1,
+   "display_order": 3
+  },
+  {
+   "name": "Diya Menon",
+   "role": "Social Media Manager",
+   "visible": 1,
+   "display_order": 4
+  }
+ ],
+ "jobs": [
+  {
+   "title": "Senior Web Developer",
+   "details": "Remote · Full-time",
+   "visible": 1,
+   "display_order": 1
+  },
+  {
+   "title": "SEO & AEO Strategist",
+   "details": "Remote · Full-time",
+   "visible": 1,
+   "display_order": 2
+  },
+  {
+   "title": "Social Media Manager",
+   "details": "Hybrid · Full-time",
+   "visible": 1,
+   "display_order": 3
+  },
+  {
+   "title": "Content Writer",
+   "details": "Remote · Contract",
+   "visible": 1,
+   "display_order": 4
+  }
+ ],
+ "list_items": [
+  {
+   "group_name": "trusted",
+   "title": "Northwind",
+   "text": "",
+   "visible": 1,
+   "display_order": 1
+  },
+  {
+   "group_name": "trusted",
+   "title": "Lumen",
+   "text": "",
+   "visible": 1,
+   "display_order": 2
+  },
+  {
+   "group_name": "trusted",
+   "title": "Harbor & Co.",
+   "text": "",
+   "visible": 1,
+   "display_order": 3
+  },
+  {
+   "group_name": "trusted",
+   "title": "Verde Clinic",
+   "text": "",
+   "visible": 1,
+   "display_order": 4
+  },
+  {
+   "group_name": "trusted",
+   "title": "Atlas Realty",
+   "text": "",
+   "visible": 1,
+   "display_order": 5
+  },
+  {
+   "group_name": "trusted",
+   "title": "Nova Foods",
+   "text": "",
+   "visible": 1,
+   "display_order": 6
+  },
+  {
+   "group_name": "stack",
+   "title": "React",
+   "text": "",
+   "visible": 1,
+   "display_order": 7
+  },
+  {
+   "group_name": "stack",
+   "title": "Next.js",
+   "text": "",
+   "visible": 1,
+   "display_order": 8
+  },
+  {
+   "group_name": "stack",
+   "title": "Node.js",
+   "text": "",
+   "visible": 1,
+   "display_order": 9
+  },
+  {
+   "group_name": "stack",
+   "title": "MySQL",
+   "text": "",
+   "visible": 1,
+   "display_order": 10
+  },
+  {
+   "group_name": "stack",
+   "title": "Tailwind",
+   "text": "",
+   "visible": 1,
+   "display_order": 11
+  },
+  {
+   "group_name": "stack",
+   "title": "Prisma",
+   "text": "",
+   "visible": 1,
+   "display_order": 12
+  },
+  {
+   "group_name": "stack",
+   "title": "Redis",
+   "text": "",
+   "visible": 1,
+   "display_order": 13
+  },
+  {
+   "group_name": "stack",
+   "title": "Cloudflare",
+   "text": "",
+   "visible": 1,
+   "display_order": 14
+  },
+  {
+   "group_name": "timeline",
+   "title": "Week 1–2",
+   "text": "Discovery & design",
+   "visible": 1,
+   "display_order": 15
+  },
+  {
+   "group_name": "timeline",
+   "title": "Week 3–5",
+   "text": "Frontend build",
+   "visible": 1,
+   "display_order": 16
+  },
+  {
+   "group_name": "timeline",
+   "title": "Week 4–6",
+   "text": "Backend & data",
+   "visible": 1,
+   "display_order": 17
+  },
+  {
+   "group_name": "timeline",
+   "title": "Week 8–9",
+   "text": "QA & SEO",
+   "visible": 1,
+   "display_order": 18
+  },
+  {
+   "group_name": "timeline",
+   "title": "Week 10",
+   "text": "Launch & grow",
+   "visible": 1,
+   "display_order": 19
+  },
+  {
+   "group_name": "platforms",
+   "title": "Instagram",
+   "text": "",
+   "visible": 1,
+   "display_order": 20
+  },
+  {
+   "group_name": "platforms",
+   "title": "Facebook",
+   "text": "",
+   "visible": 1,
+   "display_order": 21
+  },
+  {
+   "group_name": "platforms",
+   "title": "LinkedIn",
+   "text": "",
+   "visible": 1,
+   "display_order": 22
+  },
+  {
+   "group_name": "platforms",
+   "title": "YouTube",
+   "text": "",
+   "visible": 1,
+   "display_order": 23
+  },
+  {
+   "group_name": "platforms",
+   "title": "X",
+   "text": "",
+   "visible": 1,
+   "display_order": 24
+  },
+  {
+   "group_name": "calendar",
+   "title": "MON",
+   "text": "Reel",
+   "visible": 1,
+   "display_order": 25
+  },
+  {
+   "group_name": "calendar",
+   "title": "TUE",
+   "text": "Carousel",
+   "visible": 1,
+   "display_order": 26
+  },
+  {
+   "group_name": "calendar",
+   "title": "WED",
+   "text": "Story poll",
+   "visible": 1,
+   "display_order": 27
+  },
+  {
+   "group_name": "calendar",
+   "title": "THU",
+   "text": "Static post",
+   "visible": 1,
+   "display_order": 28
+  },
+  {
+   "group_name": "calendar",
+   "title": "FRI",
+   "text": "Live Q&A",
+   "visible": 1,
+   "display_order": 29
+  },
+  {
+   "group_name": "process",
+   "title": "Discover",
+   "text": "We learn your market, audience and goals.",
+   "visible": 1,
+   "display_order": 30
+  },
+  {
+   "group_name": "process",
+   "title": "Strategy",
+   "text": "A clear roadmap across web, search and social.",
+   "visible": 1,
+   "display_order": 31
+  },
+  {
+   "group_name": "process",
+   "title": "Build",
+   "text": "Design and development, in weekly sprints.",
+   "visible": 1,
+   "display_order": 32
+  },
+  {
+   "group_name": "process",
+   "title": "Launch",
+   "text": "QA, SEO checks and a confident go-live.",
+   "visible": 1,
+   "display_order": 33
+  },
+  {
+   "group_name": "process",
+   "title": "Grow",
+   "text": "Reporting, testing and continuous gains.",
+   "visible": 1,
+   "display_order": 34
+  },
+  {
+   "group_name": "why",
+   "title": "Full-stack + marketing",
+   "text": "Developers and strategists under one roof.",
+   "visible": 1,
+   "display_order": 35
+  },
+  {
+   "group_name": "why",
+   "title": "AI-ready SEO",
+   "text": "Content structured to be cited by AI answers.",
+   "visible": 1,
+   "display_order": 36
+  },
+  {
+   "group_name": "why",
+   "title": "Transparent reporting",
+   "text": "Clear monthly numbers tied to revenue.",
+   "visible": 1,
+   "display_order": 37
+  },
+  {
+   "group_name": "why",
+   "title": "Fast delivery",
+   "text": "Weeks, not quarters — without cutting corners.",
+   "visible": 1,
+   "display_order": 38
+  },
+  {
+   "group_name": "about-values",
+   "title": "Clarity",
+   "text": "Plain-language plans and transparent reporting.",
+   "visible": 1,
+   "display_order": 39
+  },
+  {
+   "group_name": "about-values",
+   "title": "Craft",
+   "text": "Detail-obsessed design and engineering.",
+   "visible": 1,
+   "display_order": 40
+  },
+  {
+   "group_name": "about-values",
+   "title": "Care",
+   "text": "We treat your brand like our own.",
+   "visible": 1,
+   "display_order": 41
+  },
+  {
+   "group_name": "about-values",
+   "title": "Results",
+   "text": "We measure what matters: leads and revenue.",
+   "visible": 1,
+   "display_order": 42
+  },
+  {
+   "group_name": "careers-values",
+   "title": "Craft first",
+   "text": "We sweat the details and ship work we are proud of.",
+   "visible": 1,
+   "display_order": 43
+  },
+  {
+   "group_name": "careers-values",
+   "title": "Remote-friendly",
+   "text": "Flexible hours and a team across time zones.",
+   "visible": 1,
+   "display_order": 44
+  },
+  {
+   "group_name": "careers-values",
+   "title": "Always learning",
+   "text": "Learning budget and time to experiment.",
+   "visible": 1,
+   "display_order": 45
+  },
+  {
+   "group_name": "careers-values",
+   "title": "Real ownership",
+   "text": "Small teams, real clients, visible impact.",
+   "visible": 1,
+   "display_order": 46
+  },
+  {
+   "group_name": "tools",
+   "title": "Google Partner",
+   "text": "",
+   "visible": 1,
+   "display_order": 47
+  },
+  {
+   "group_name": "tools",
+   "title": "Meta Business",
+   "text": "",
+   "visible": 1,
+   "display_order": 48
+  },
+  {
+   "group_name": "tools",
+   "title": "GA4",
+   "text": "",
+   "visible": 1,
+   "display_order": 49
+  },
+  {
+   "group_name": "tools",
+   "title": "Search Console",
+   "text": "",
+   "visible": 1,
+   "display_order": 50
+  },
+  {
+   "group_name": "tools",
+   "title": "Figma",
+   "text": "",
+   "visible": 1,
+   "display_order": 51
+  }
+ ],
+ "testimonials": [
+  {
+   "client_name": "Meera Joshi",
+   "company": "Atlas Realty",
+   "rating": 5,
+   "visible": 1,
+   "review": "NovaBloom rebuilt our site and our leads doubled in three months."
+  },
+  {
+   "client_name": "Dr. Kavya Rao",
+   "company": "Lumen Dental",
+   "rating": 5,
+   "visible": 1,
+   "review": "Bookings went up within weeks and the site finally loads instantly on phones."
+  },
+  {
+   "client_name": "Rohan Desai",
+   "company": "Harbor & Co.",
+   "rating": 5,
+   "visible": 1,
+   "review": "Clear plan, honest reporting and quote requests that are actually qualified."
+  },
+  {
+   "client_name": "Isha Kulkarni",
+   "company": "Northwind Retail",
+   "rating": 4,
+   "visible": 1,
+   "review": "Our store and our social finally look like one brand, and sales followed."
+  }
+ ],
+ "blog_posts": [
+  {
+   "title": "How to get cited in AI Overviews",
+   "slug": "how-to-get-cited-in-ai-overviews",
+   "category": "AEO",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "How to get cited in AI Overviews",
+   "excerpt": "AI assistants and Google AI Overviews increasingly answer questions directly. Being the source they quote is the new first page of search.",
+   "content": "AI assistants and Google AI Overviews increasingly answer questions directly. Being the source they quote is the new first page of search.\n\n## Answer the question first\n\nLead each page with a clear, concise answer, then support it with depth. Engines extract short, self-contained passages.\n\n> Write for the question, structure for the machine.\n\n## Structure with schema and FAQs\n\n- Add FAQ and Article schema to key pages\n- Name entities consistently across your site and profiles\n- Cite sources and keep facts up to date",
+   "faq": "Q: What is AEO?\nA: Answer Engine Optimization: FAQ/HowTo content, entities and schema so AI and featured snippets quote you.",
+   "cover_image": "/assets/service-seo.webp"
+  },
+  {
+   "title": "Why Core Web Vitals matter for rankings",
+   "slug": "why-core-web-vitals-matter-for-rankings",
+   "category": "Web Dev",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "Why Core Web Vitals matter for rankings",
+   "excerpt": "Core Web Vitals measure how fast a page loads, responds and stays stable. Here is what they are and how to improve them.",
+   "content": "Core Web Vitals are three measurements Google uses to describe real-world page experience: how quickly the main content loads, how quickly the page responds, and how stable the layout is while it loads.\n\n## The three metrics\n\n- Largest Contentful Paint (LCP): how fast the main content appears. Aim for 2.5 seconds or less.\n- Interaction to Next Paint (INP): how fast the page reacts to taps and clicks. Aim for 200 milliseconds or less.\n- Cumulative Layout Shift (CLS): how much the layout jumps around. Aim for 0.1 or less.\n\n## Do they affect rankings?\n\nPage experience is one of many signals Google uses. Great content still matters most, but a slow or unstable page loses visitors before they read it, and that costs leads whatever your position.\n\n## How to improve them\n\n- Compress images and serve modern formats such as WebP or AVIF\n- Set width and height on images so the layout does not jump\n- Load only the JavaScript a page needs\n- Use caching and a CDN to cut server response time\n\n> Fast is a feature your visitors notice even when they cannot name it.\n\n## Measure before you change anything\n\nTest key pages with PageSpeed Insights and the Core Web Vitals report in Google Search Console, fix the biggest issue first, then measure again.",
+   "faq": "Q: What is a good LCP score?\nA: Google considers 2.5 seconds or less good.\n\nQ: Where can I check my Core Web Vitals?\nA: PageSpeed Insights and the Core Web Vitals report in Google Search Console.",
+   "cover_image": "/assets/project-nova.webp"
+  },
+  {
+   "title": "Local SEO checklist for service businesses",
+   "slug": "local-seo-checklist-for-service-businesses",
+   "category": "SEO",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "Local SEO checklist for service businesses",
+   "excerpt": "A practical checklist to help a service business show up when nearby customers search.",
+   "content": "When someone searches for a service near them, Google shows a map pack first. This checklist covers the basics that help a service business appear there.\n\n## Claim and complete your Google Business Profile\n\n- Claim the profile and verify it\n- Choose the most accurate primary category\n- Add services, opening hours, photos and a clear description\n\n## Keep your details consistent\n\n- Use the same business name, address and phone number everywhere\n- Fix or remove old listings that show outdated details\n\n## Earn and answer reviews\n\n- Ask happy customers to leave a review after each job\n- Reply to every review, good or bad, politely and promptly\n\n## Build pages that match local searches\n\n- Create one page per service and, where relevant, per area you serve\n- Put your service, location and a clear call to action in the headings\n- Add LocalBusiness schema so search engines understand your details\n\n> Local SEO rewards businesses that are accurate, active and easy to trust.\n\n## Track what matters\n\nWatch calls, direction requests and form leads from your profile and your site, not just rankings.",
+   "faq": "Q: How long does local SEO take?\nA: Most businesses see movement over a few months, depending on competition and how complete the profile and site are.",
+   "cover_image": "/assets/project-verde.webp"
+  },
+  {
+   "title": "Schema markup: a practical starter guide",
+   "slug": "schema-markup-starter-guide",
+   "category": "SEO",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "Schema markup: a practical starter guide",
+   "excerpt": "Schema tells search engines what your page is about. Here is where to start and what to skip.",
+   "content": "Schema markup is a small block of structured data that tells search engines and AI assistants exactly what a page is: a business, a service, a question and its answer.\n\n## Start with these four types\n\n- Organization: your name, logo and contact details\n- LocalBusiness: address, hours and service area\n- Service: what you sell and where\n- FAQPage: real questions with short answers\n\n## Keep it honest\n\nOnly mark up what is visible on the page. Mismatched schema can lose rich results rather than win them.\n\n> Structured data should describe the page, not decorate it.\n\n## Test before you ship\n\nUse Google's Rich Results Test and fix every error before publishing.",
+   "cover_image": "/assets/project-verde.webp",
+   "faq": "Q: Does schema improve rankings directly?\nA: Not directly, but it earns rich results and makes your content easier for search and AI engines to understand."
+  },
+  {
+   "title": "A website launch checklist that prevents rework",
+   "slug": "website-launch-checklist",
+   "category": "Web Dev",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "A website launch checklist that prevents rework",
+   "excerpt": "Most launch problems are found in the last week. This checklist moves them to the first.",
+   "content": "A launch goes smoothly when the boring checks are done early. This is the list we use on every project.\n\n## Before you build\n\n- Agree the sitemap, page goals and one clear call to action per page\n- Collect real copy and images, not placeholders\n\n## Before you launch\n\n- Test every form and confirm where submissions land\n- Check titles, descriptions and canonical tags on every page\n- Redirect old URLs to new ones\n- Run Lighthouse on mobile and fix anything under 90\n\n## After you launch\n\nWatch Search Console for crawl errors in the first week and keep the old site's redirects for at least a year.",
+   "cover_image": "/assets/service-web.webp",
+   "faq": "Q: How early should SEO start on a new site?\nA: Before design. URL structure and page goals are SEO decisions."
+  },
+  {
+   "title": "What a month of social media management looks like",
+   "slug": "month-of-social-media-management",
+   "category": "Social",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "What a month of social media management looks like",
+   "excerpt": "A look inside a typical month: planning, shooting, posting and the report that closes the loop.",
+   "content": "People often ask what they actually get from social media management. Here is a typical month.\n\n## Week one: plan\n\nWe review last month's numbers, pick themes and fill the calendar with formats that suit each platform.\n\n## Weeks two and three: create and publish\n\n- Reels and short video for reach\n- Carousels for saves and shares\n- Stories and polls for community\n\n## Throughout: community\n\nWe reply to comments and messages quickly, because responsiveness is part of how platforms rank you.\n\n## Week four: report\n\nA one-page report shows what worked, what did not and what we will repeat next month.",
+   "cover_image": "/assets/service-social.webp",
+   "faq": "Q: How many platforms should we start with?\nA: One or two. Do them well before adding more."
+  },
+  {
+   "title": "From traffic to leads: five conversion fixes",
+   "slug": "traffic-to-leads-conversion-fixes",
+   "category": "Case Insights",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "From traffic to leads: five conversion fixes",
+   "excerpt": "Traffic is only useful if it turns into enquiries. These five fixes did the most for our clients.",
+   "content": "Across recent projects, the same handful of changes lifted enquiries more than any redesign.\n\n## The five fixes\n\n- Put the main call to action above the fold on every page\n- Cut form fields to the minimum you need to reply\n- Show proof near the button: a review, a number, a logo\n- Make phone numbers tap-to-call on mobile\n- Load the page in under two seconds\n\n## Measure, then repeat\n\nChange one thing at a time and watch the conversion rate for two weeks before the next change.\n\n> Small, measured changes beat big, unmeasured ones.",
+   "cover_image": "/assets/project-atlas.webp",
+   "faq": "Q: What is a good conversion rate?\nA: It varies by industry; focus on improving your own baseline month over month."
+  },
+  {
+   "title": "Answer engines vs search engines: what changes",
+   "slug": "answer-engines-vs-search-engines",
+   "category": "AEO",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "Answer engines vs search engines: what changes",
+   "excerpt": "Search engines rank pages. Answer engines quote sources. The difference changes how you write.",
+   "content": "A search engine returns a list of pages. An answer engine reads many pages and writes one answer, citing a few sources. Winning in the second world needs a different habit.\n\n## Write the answer first\n\nOpen each page with a direct, two-sentence answer to the question it targets, then add depth underneath.\n\n## Be specific and checkable\n\n- Use numbers, dates and names\n- Cite your own data where you have it\n- Keep one idea per section with a clear heading\n\n## Make it machine-readable\n\nFAQ and Service schema, clean headings and fast pages all make your content easier to extract and trust.",
+   "cover_image": "/assets/service-seo.webp",
+   "faq": "Q: Do I still need traditional SEO?\nA: Yes. Answer engines draw on pages that already rank and load well."
+  },
+  {
+   "title": "Choosing a CMS for a small business site",
+   "slug": "choosing-a-cms-for-a-small-business-site",
+   "category": "Web Dev",
+   "status": "published",
+   "author": "NovaBloom Team",
+   "meta_title": "Choosing a CMS for a small business site",
+   "excerpt": "You should be able to change your own content. Here is how to pick a CMS without overbuying.",
+   "content": "A good CMS lets you edit text, images and pages without calling a developer. The right choice depends on how often you change things.\n\n## Questions to ask\n\n- Who will edit content, and how often?\n- Do you need a blog, a shop or both?\n- How fast does the site need to be?\n\n## Our default\n\nFor most small businesses we build a fast Next.js front end with a simple admin panel, so editors change content without touching code and visitors still get a quick site.\n\n## Avoid\n\nHeavy plugin stacks that slow the site and add security work you will pay for later.",
+   "cover_image": "/assets/hero-flower.webp",
+   "faq": "Q: Can I switch CMS later?\nA: Yes, but it is easier to choose well now. Keep your content exportable."
+  }
+ ],
+ "settings": {
+  "site_name": "NovaBloom",
+  "tagline": "Websites that work. Brands that bloom.",
+  "public_email": "admin@novabloomtech.in",
+  "phone": "+91 628 453 3286; +91 708 718 5027",
+  "whatsapp": "+91 628 453 3286; +91 708 718 5027",
+  "booking_link": "https://cal.com/novabloom",
+  "notify_leads": "1",
+  "notify_audits": "1",
+  "auto_reply": "1",
+  "maintenance_mode": "0"
+ }
+}

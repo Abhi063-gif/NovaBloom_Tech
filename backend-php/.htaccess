@@ -1,0 +1,12 @@
+# NovaBloom API: every request goes through index.php, so no other file here can be opened or run directly.
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^index\.php$ - [L]
+  RewriteRule ^ index.php [L]
+</IfModule>
+# Defence in depth: never serve secrets, source, data or logs even if rewriting is off.
+<FilesMatch "(^\.|\.(env|sql|json|md|log|txt)$)">
+  Require all denied
+</FilesMatch>
