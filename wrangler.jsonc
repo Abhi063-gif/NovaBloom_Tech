@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "novabloom-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "1472ee1e-bd00-4886-af47-cb590ba870e6"
     }
   ],
   "vars": {
