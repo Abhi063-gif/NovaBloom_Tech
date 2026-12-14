@@ -60,6 +60,7 @@ const ADDED_COLUMNS: [string, string, string][] = [
   ["audit_requests", "finished_at", "TIMESTAMP NULL"],
   ["users", "reset_token", "VARCHAR(100) NULL"],
   ["users", "reset_expires", "BIGINT NULL"],
+  ["users", "is_main", "TINYINT(1) NOT NULL DEFAULT 0"],
   ["newsletter_subscribers", "unsub_token", "VARCHAR(64)"], ["audit_requests", "report_token", "VARCHAR(64) NULL"],
   ["blog_posts", "cover_image", "VARCHAR(255)"], ["team_members", "photo", "VARCHAR(255)"], ["testimonials", "avatar", "VARCHAR(255)"],
   ["services", "image", "VARCHAR(255)"], ["services", "meta_title", "VARCHAR(160)"], ["services", "meta_description", "VARCHAR(320)"], ["services", "best_for", "VARCHAR(160)"],

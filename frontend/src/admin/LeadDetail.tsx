@@ -4,7 +4,7 @@ import type { Row } from "./api";
 const FIELDS: [string, string][] = [["email", "Email"], ["phone", "Phone"], ["company", "Company"], ["service", "Service"], ["budget", "Budget"], ["source", "Source"]];
 
 /** Everything about one lead, with one-tap actions to reply and to move it along the pipeline. */
-export function LeadDetail({ lead, onStatus, busy }: { lead: Row; onStatus: (s: string) => void; busy: boolean }) {
+export function LeadDetail({ lead, onStatus, busy, readOnly = false }: { lead: Row; onStatus: (s: string) => void; busy: boolean; readOnly?: boolean }) {
   const status = String(lead.status);
   return (
     <div>
@@ -18,8 +18,12 @@ export function LeadDetail({ lead, onStatus, busy }: { lead: Row; onStatus: (s: 
         <a className="btn btn-primary" href={`mailto:${String(lead.email)}?subject=${encodeURIComponent("Re: your NovaBloom enquiry")}`}>Reply by email</a>
         {lead.phone ? <a className="btn btn-ghost" href={`tel:${String(lead.phone)}`}>Call</a> : null}
       </div>
-      <h3 className="mt-8 text-base font-semibold">Move to</h3>
-      <div className="mt-2 flex flex-wrap gap-2">{["new", "contacted", "won", "lost"].map((s) => <button key={s} type="button" className="chip" aria-pressed={status === s} disabled={busy || status === s} onClick={() => onStatus(s)}>{s}</button>)}</div>
+      {!readOnly && (
+        <>
+          <h3 className="mt-8 text-base font-semibold">Move to</h3>
+          <div className="mt-2 flex flex-wrap gap-2">{["new", "contacted", "won", "lost"].map((s) => <button key={s} type="button" className="chip" aria-pressed={status === s} disabled={busy || status === s} onClick={() => onStatus(s)}>{s}</button>)}</div>
+        </>
+      )}
     </div>
   );
 }

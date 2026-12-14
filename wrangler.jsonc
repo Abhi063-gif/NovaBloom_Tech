@@ -18,11 +18,17 @@
       "migrations_table": "cf_migrations"
     }
   ],
-  // SEED_ADMIN_EMAIL is intentionally NOT set here: it lives in the Cloudflare dashboard
-  // (per-account), where it can be edited freely, and dashboard values override config vars.
+  // Keep non-secret Worker vars in sync with Cloudflare Dashboard.
+  // Secrets (JWT_SECRET, SEED_ADMIN_PASSWORD, SMTP_PASS, RESEND_API_KEY) and SEED_ADMIN_EMAIL live in the Cloudflare dashboard only.
   "vars": {
     "NODE_ENV": "production",
     "ADMIN_ALERT_EMAIL": "admin@novabloomtech.in",
-    "MAIL_FROM": "admin@novabloomtech.in"
+    "MAIL_FROM": "admin@novabloomtech.in",
+    "SMTP_HOST": "smtp.hostinger.com",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "admin@novabloomtech.in",
+    "SITE_URL": "https://novabloom-tech.novabloomtech6.workers.dev",
+    "FORM_RATE_LIMIT": "8",
+    "LOGIN_RATE_LIMIT": "10"
   }
 }

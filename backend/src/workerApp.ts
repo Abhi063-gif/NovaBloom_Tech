@@ -7,8 +7,8 @@ import type { Row, Store, Table } from "./store.js";
 import { hashPassword, randomBase64Url, randomHex, sha256Hex, signJwt, verifyJwt, verifyPassword } from "./workerCrypto.js";
 import { WORKER_MAX_UPLOAD_BYTES, WORKER_UPLOAD_MIME, WORKER_UPLOAD_NAME, saveWorkerImage, workerMimeFor } from "./workerUploads.js";
 
-type Role = "admin" | "editor";
-type Auth = { id: number; role: Role };
+type Role = "admin" | "editor" | "viewer";
+type Auth = { id: number; role: Role; is_main: boolean };
 export interface WorkerContextLike {
   waitUntil(promise: Promise<unknown>): void;
 }
@@ -30,18 +30,18 @@ const passwordSchema = z.string().min(10, "Use at least 10 characters").max(200)
 const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1).max(200) });
 
 const RESOURCES: Record<string, { table: Table; write: Role[]; read: Role[]; hidden?: string[]; status?: readonly string[] }> = {
-  leads: { table: "leads", read: ["admin", "editor"], write: ["admin"], status: ["new", "contacted", "won", "lost"] },
-  audits: { table: "audit_requests", read: ["admin", "editor"], write: ["admin"], status: ["queued", "done", "failed"] },
-  services: { table: "services", read: ["admin", "editor"], write: ["admin", "editor"] },
-  faqs: { table: "faqs", read: ["admin", "editor"], write: ["admin", "editor"] },
-  numbers: { table: "stats", read: ["admin", "editor"], write: ["admin", "editor"] },
-  team: { table: "team_members", read: ["admin", "editor"], write: ["admin", "editor"] },
-  jobs: { table: "jobs", read: ["admin", "editor"], write: ["admin", "editor"] },
-  lists: { table: "list_items", read: ["admin", "editor"], write: ["admin", "editor"] },
-  packages: { table: "packages", read: ["admin", "editor"], write: ["admin", "editor"] },
-  projects: { table: "portfolio", read: ["admin", "editor"], write: ["admin", "editor"] },
-  reviews: { table: "testimonials", read: ["admin", "editor"], write: ["admin", "editor"] },
-  posts: { table: "blog_posts", read: ["admin", "editor"], write: ["admin", "editor"], status: ["published", "draft", "hidden"] },
+  leads: { table: "leads", read: ["admin", "editor", "viewer"], write: ["admin"], status: ["new", "contacted", "won", "lost"] },
+  audits: { table: "audit_requests", read: ["admin", "editor", "viewer"], write: ["admin"], status: ["queued", "done", "failed"] },
+  services: { table: "services", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  faqs: { table: "faqs", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  numbers: { table: "stats", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  team: { table: "team_members", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  jobs: { table: "jobs", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  lists: { table: "list_items", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  packages: { table: "packages", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  projects: { table: "portfolio", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  reviews: { table: "testimonials", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  posts: { table: "blog_posts", read: ["admin", "editor", "viewer"], write: ["admin", "editor"], status: ["published", "draft", "hidden"] },
   subscribers: { table: "newsletter_subscribers", read: ["admin"], write: ["admin"], hidden: ["token"] },
   users: { table: "users", read: ["admin"], write: ["admin"], hidden: ["password_hash", "reset_token", "reset_expires"], status: ["active", "hidden"] },
 };
@@ -184,7 +184,7 @@ export function createWorkerApiApp(
     if (!payload || typeof payload.id !== "number") return { ok: false, res: json({ error: "Not signed in" }, 401) };
     const user = await store.get("users", payload.id);
     if (!user || user.status !== "active") return { ok: false, res: json({ error: "Not signed in" }, 401) };
-    return { ok: true, auth: { id: payload.id, role: user.role as Role } };
+    return { ok: true, auth: { id: payload.id, role: user.role as Role, is_main: Boolean(Number(user.is_main)) } };
   };
 
   const day = (v: unknown) => {
@@ -276,6 +276,11 @@ export function createWorkerApiApp(
       if (!existing) {
         const token = randomHex(24);
         await store.create("newsletter_subscribers", { email, confirmed: 0, token, unsub_token: randomHex(24), status: "active" });
+        const confirmUrl = `${cfg.siteUrl}/subscribe/confirm?token=${token}`;
+        schedule(ctx, mail({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) }));
+      } else if (Number(existing.confirmed) === 0) {
+        const token = randomHex(24);
+        await store.update("newsletter_subscribers", existing.id as number, { token });
         const confirmUrl = `${cfg.siteUrl}/subscribe/confirm?token=${token}`;
         schedule(ctx, mail({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) }));
       }
@@ -383,6 +388,7 @@ export function createWorkerApiApp(
             password_hash: await hashPassword(cfg.seedAdminPassword),
             role: "admin",
             status: "active",
+            is_main: 1,
           });
         }
       }
@@ -393,7 +399,7 @@ export function createWorkerApiApp(
         return json({ error: "Email or password is incorrect." }, 401);
       }
       logAction(ctx, req, user.id as number, "LOGIN", "auth", 200);
-      const token = await signJwt({ id: user.id as number, role: user.role as Role }, cfg.jwtSecret, 8 * 3600);
+      const token = await signJwt({ id: user.id as number, role: user.role as Role, is_main: Boolean(Number(user.is_main)) }, cfg.jwtSecret, 8 * 3600);
       return json(
         { ok: true, user: clean(user, USER_SECRETS) },
         200,
@@ -475,6 +481,7 @@ export function createWorkerApiApp(
         }
 
         if (method === "POST" && pathname === "/api/admin/uploads") {
+          if (auth.role === "viewer") return json({ error: "Forbidden" }, 403);
           const ct = (req.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
           if (!WORKER_UPLOAD_MIME.includes(ct)) return json({ error: "Upload a PNG, JPG, WebP, AVIF or GIF image." }, 415);
           const buf = new Uint8Array(await req.arrayBuffer());
@@ -489,6 +496,7 @@ export function createWorkerApiApp(
         }
 
         if (method === "DELETE" && pathname.startsWith("/api/admin/uploads/")) {
+          if (auth.role === "viewer") return json({ error: "Forbidden" }, 403);
           const name = decodeURIComponent(pathname.slice("/api/admin/uploads/".length));
           if (!(await uploads.remove(name))) return json({ error: "Not found" }, 404);
           return json({ ok: true });
@@ -591,14 +599,31 @@ export function createWorkerApiApp(
           if (!j.ok) return j.res;
           const data = (typeof j.data === "object" && j.data ? { ...(j.data as Row) } : {}) as Row;
           if (def.table === "users") {
-            const full = z.object({ full_name: str(120).min(1), email: z.string().trim().email(), role: z.enum(["admin", "editor"]) });
+            if (!auth.is_main) return json({ error: "Only the main admin can manage users." }, 403);
+            if (data.password === "") delete data.password;
+            const full = z.object({
+              full_name: str(120).min(1),
+              email: z.string().trim().email().max(190),
+              role: z.enum(["admin", "editor", "viewer"]),
+              password: passwordSchema.optional(),
+            });
             const p = parse(full, data);
             if (!p.ok) return p.res;
             const d = p.data;
-            if (await store.findBy("users", "email", d.email.toLowerCase())) return json({ error: "A user with this email already exists." }, 409);
-            const temp = randomBase64Url(9);
-            const row = await store.create("users", { ...d, email: d.email.toLowerCase(), password_hash: await hashPassword(temp), status: "active" });
-            schedule(ctx, mail({ to: d.email, subject: "You are invited to NovaBloom admin", text: `Sign in at ${cfg.siteUrl}/admin/login with temporary password: ${temp}` }));
+            const email = d.email.toLowerCase();
+            if (await store.findBy("users", "email", email)) return json({ error: "A user with this email already exists." }, 409);
+            const rawPassword = d.password ?? randomBase64Url(9);
+            const row = await store.create("users", {
+              full_name: d.full_name,
+              email,
+              role: d.role,
+              password_hash: await hashPassword(rawPassword),
+              status: "active",
+              is_main: 0,
+            });
+            if (!d.password) {
+              schedule(ctx, mail({ to: email, subject: "You are invited to NovaBloom admin", text: `Sign in at ${cfg.siteUrl}/admin/login with temporary password: ${rawPassword}` }));
+            }
             return json(clean(row, def.hidden), 201);
           }
           if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) {
@@ -608,24 +633,66 @@ export function createWorkerApiApp(
         }
 
         if (method === "PATCH" && segs.length === 2) {
+          const id = Number(segs[1]);
           const j = await readJson(req);
           if (!j.ok) return j.res;
           const data = (typeof j.data === "object" && j.data ? { ...(j.data as Row) } : {}) as Row;
+          if (def.table === "users") {
+            if (!auth.is_main) return json({ error: "Only the main admin can manage users." }, 403);
+            const target = await store.get("users", id);
+            if (!target) return json({ error: "Not found" }, 404);
+            if (data.password === "") delete data.password;
+            const patchSchema = z.object({
+              full_name: str(120).min(1).optional(),
+              email: z.string().trim().email().max(190).optional(),
+              role: z.enum(["admin", "editor", "viewer"]).optional(),
+              status: z.enum(["active", "hidden"]).optional(),
+              password: passwordSchema.optional(),
+            });
+            const p = parse(patchSchema, data);
+            if (!p.ok) return p.res;
+            const d = p.data;
+            if (Number(target.is_main) === 1) {
+              if (d.role && d.role !== "admin") return json({ error: "Cannot change the main admin's role." }, 409);
+              if (d.status && d.status !== "active") return json({ error: "Cannot deactivate the main admin account." }, 409);
+            }
+            const patch: Row = {};
+            if (d.full_name !== undefined) patch.full_name = d.full_name;
+            if (d.email !== undefined) {
+              const nextEmail = d.email.toLowerCase();
+              const existing = await store.findBy("users", "email", nextEmail);
+              if (existing && Number(existing.id) !== id) return json({ error: "A user with this email already exists." }, 409);
+              patch.email = nextEmail;
+            }
+            if (d.role !== undefined) patch.role = d.role;
+            if (d.status !== undefined) patch.status = d.status;
+            if (d.password !== undefined) patch.password_hash = await hashPassword(d.password);
+            const row = await store.update("users", id, patch);
+            if (!row) return json({ error: "Not found" }, 404);
+            return json(clean(row, def.hidden));
+          }
           delete data.password_hash;
           delete data.token;
           delete data.reset_token;
           delete data.reset_expires;
+          delete data.is_main;
           if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) {
             return json({ error: "Invalid status", fields: { status: "Invalid status" } }, 422);
           }
-          const row = await store.update(def.table, Number(segs[1]), data);
+          const row = await store.update(def.table, id, data);
           if (!row) return json({ error: "Not found" }, 404);
           return json(clean(row, def.hidden));
         }
 
         if (method === "DELETE" && segs.length === 2) {
           const id = Number(segs[1]);
-          if (def.table === "users" && id === auth.id) return json({ error: "You cannot delete your own account." }, 409);
+          if (def.table === "users") {
+            if (!auth.is_main) return json({ error: "Only the main admin can manage users." }, 403);
+            if (id === auth.id) return json({ error: "You cannot delete your own account." }, 409);
+            const target = await store.get("users", id);
+            if (!target) return json({ error: "Not found" }, 404);
+            if (Number(target.is_main) === 1) return json({ error: "Cannot delete the main admin account." }, 409);
+          }
           if (!(await store.remove(def.table, id))) return json({ error: "Not found" }, 404);
           return json({ ok: true });
         }

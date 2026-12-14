@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY, full_name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE,
-  password_hash VARCHAR(100) NOT NULL, role ENUM('admin','editor') NOT NULL DEFAULT 'editor',
-  status ENUM('active','hidden') NOT NULL DEFAULT 'active', reset_token VARCHAR(100) NULL, reset_expires BIGINT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+  password_hash VARCHAR(100) NOT NULL, role ENUM('admin','editor','viewer') NOT NULL DEFAULT 'editor',
+  status ENUM('active','hidden') NOT NULL DEFAULT 'active', reset_token VARCHAR(100) NULL, reset_expires BIGINT NULL, is_main TINYINT(1) NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS leads (
   id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL, phone VARCHAR(40),
   company VARCHAR(120), service VARCHAR(80), budget VARCHAR(80), message TEXT, source VARCHAR(190),

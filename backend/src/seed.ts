@@ -13,7 +13,12 @@ const pool = mysql.createPool({ ...config.db, multipleStatements: true });
 await migrate(pool, readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
 const store = createMysqlStore(pool);
 if (!(await store.findBy("users", "email", adminEmail))) {
-  await store.create("users", { full_name: "Demo Admin", email: adminEmail, password_hash: await bcrypt.hash(password, 12), role: "admin", status: "active" });
+  await store.create("users", { full_name: "Demo Admin", email: adminEmail, password_hash: await bcrypt.hash(password, 12), role: "admin", status: "active", is_main: 1 });
+}
+const allUsers = await store.list("users");
+if (!allUsers.some((u) => Number(u.is_main) === 1)) {
+  const firstAdmin = allUsers.filter((u) => u.role === "admin").sort((a, b) => Number(a.id) - Number(b.id))[0];
+  if (firstAdmin?.id) await store.update("users", Number(firstAdmin.id), { is_main: 1 });
 }
 await seedContent(store);
 await pool.end();

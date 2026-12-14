@@ -4,10 +4,11 @@ CREATE TABLE IF NOT EXISTS users (
   full_name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'editor' CHECK(role IN ('admin','editor')),
+  role TEXT NOT NULL DEFAULT 'editor' CHECK(role IN ('admin','editor','viewer')),
   status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','hidden')),
   reset_token TEXT NULL,
   reset_expires INTEGER NULL,
+  is_main INTEGER NOT NULL DEFAULT 0,
   created_at TEXT DEFAULT (datetime('now'))
 );
 

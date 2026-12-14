@@ -26,5 +26,5 @@ export function Field({ label, name, error, as = "input", children, ...rest }: P
 
 /** Honeypot: hidden from people and assistive tech; bots fill it. */
 export function Honeypot() {
-  return <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Leave empty<input name="hp" tabIndex={-1} autoComplete="off" /></label></div>;
+  return <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden"><label>Leave empty<input name="hp" tabIndex={-1} autoComplete="off" /></label></div>;
 }

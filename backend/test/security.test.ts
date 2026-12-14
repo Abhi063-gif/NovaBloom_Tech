@@ -24,8 +24,8 @@ beforeEach(async () => {
   store = createMemoryStore();
   mail = vi.fn().mockResolvedValue(undefined);
   app = createApp(store, mail, { fetcher: quiet });
-  await store.create("users", { full_name: "Ada", email: "ada@test.example", password_hash: await bcrypt.hash(PW, 4), role: "admin", status: "active" });
-  await store.create("users", { full_name: "Ed", email: "ed@test.example", password_hash: await bcrypt.hash(PW, 4), role: "editor", status: "active" });
+  await store.create("users", { full_name: "Ada", email: "ada@test.example", password_hash: await bcrypt.hash(PW, 4), role: "admin", status: "active", is_main: 1 });
+  await store.create("users", { full_name: "Ed", email: "ed@test.example", password_hash: await bcrypt.hash(PW, 4), role: "editor", status: "active", is_main: 0 });
 });
 
 describe("injection", () => {

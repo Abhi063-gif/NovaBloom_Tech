@@ -1,8 +1,8 @@
-export type FieldDef = { name: string; label: string; type?: "text" | "email" | "url" | "textarea" | "select" | "checkbox" | "number" | "image"; options?: readonly string[]; required?: boolean; placeholder?: string };
+export type FieldDef = { name: string; label: string; type?: "text" | "email" | "url" | "textarea" | "select" | "checkbox" | "number" | "image" | "password"; options?: readonly string[]; required?: boolean; placeholder?: string };
 export type ColDef = { key: string; label: string; kind?: "pill" | "date" | "bool" | "text" | "sub" };
 export type ResourceDef = {
   key: string; title: string; singular: string; intro?: string; cols: ColDef[]; createFields: FieldDef[]; editFields: FieldDef[];
-  write: readonly ("admin" | "editor")[]; statusFilter?: readonly string[]; canCreate?: boolean; searchKeys: string[];
+  write: readonly ("admin" | "editor" | "viewer")[]; statusFilter?: readonly string[]; canCreate?: boolean; searchKeys: string[];
 };
 
 const leadStatus = ["new", "contacted", "won", "lost"] as const;
@@ -125,10 +125,20 @@ export const resources: Record<string, ResourceDef> = {
   },
   users: {
     key: "users", title: "Users & roles", singular: "user", write: ["admin"], searchKeys: ["full_name", "email"],
-    intro: "Admins can manage everything. Editors can manage content only.",
+    intro: "Only the main admin can add, edit or remove users. Admins manage everything, editors manage content, and viewers are read-only.",
     cols: [{ key: "full_name", label: "User", kind: "sub" }, { key: "role", label: "Role", kind: "pill" }, { key: "status", label: "Status", kind: "pill" }],
-    createFields: [{ name: "full_name", label: "Full name", required: true }, { name: "email", label: "Email", type: "email", required: true }, { name: "role", label: "Role", type: "select", options: ["editor", "admin"] }],
-    editFields: [{ name: "full_name", label: "Full name", required: true }, { name: "role", label: "Role", type: "select", options: ["editor", "admin"] }, { name: "status", label: "Status", type: "select", options: ["active", "hidden"] }],
+    createFields: [
+      { name: "full_name", label: "Full name", required: true },
+      { name: "email", label: "Email", type: "email", required: true },
+      { name: "role", label: "Role", type: "select", options: ["viewer", "editor", "admin"] },
+      { name: "password", label: "Password (10+ characters)", type: "password", required: true },
+    ],
+    editFields: [
+      { name: "full_name", label: "Full name", required: true },
+      { name: "role", label: "Role", type: "select", options: ["viewer", "editor", "admin"] },
+      { name: "status", label: "Status", type: "select", options: ["active", "hidden"] },
+      { name: "password", label: "New password (leave blank to keep)", type: "password" },
+    ],
   },
 };
 // Resources without a separate edit form reuse the create form for editing.

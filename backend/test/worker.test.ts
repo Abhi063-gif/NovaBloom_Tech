@@ -3,6 +3,7 @@ import { createWorkerSafeFetcher, isPublicIpLiteral, type Fetcher } from "../src
 import { checkD1RateLimit, createD1Store, d1Uploads, type D1Like, type D1Prepared } from "../src/d1Store.js";
 import { createWorkerApiApp } from "../src/workerApp.js";
 import { hashPassword, signJwt, verifyJwt, verifyPassword } from "../src/workerCrypto.js";
+import { createWorkerSmtpMailer } from "../src/workerSmtpMailer.js";
 
 const H = { "X-Requested-With": "novabloom" };
 const SECRET = "test-jwt-secret-that-is-32-characters-long";
@@ -112,6 +113,77 @@ describe("workerApp (Cloudflare Worker API)", () => {
     const getImg = await worker.fetch(new Request(`https://novabloom.workers.dev${imgUrl}`));
     expect(getImg.status).toBe(200);
     expect(getImg.headers.get("content-type")).toBe("image/png");
+
+    // First-admin bootstrap sets is_main = 1
+    const meMain = await worker.fetch(new Request("https://novabloom.workers.dev/api/auth/me", { headers: { Cookie: sessionCookie } }));
+    const meMainJson = (await meMain.json()) as { user: { id: number; is_main: number } };
+    expect(Number(meMainJson.user.is_main)).toBe(1);
+
+    // Main admin creates secondary admin and read-only viewer with explicit passwords
+    const createSub = await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/users", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "application/json", Cookie: sessionCookie },
+      body: JSON.stringify({ full_name: "Sub Admin", email: "sub@novabloom.example", role: "admin", password: "SubAdmin-Password-123" }),
+    }));
+    expect(createSub.status).toBe(201);
+    const subUser = (await createSub.json()) as { id: number; is_main: number };
+    expect(Number(subUser.is_main)).toBe(0);
+
+    const createViewer = await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/users", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "application/json", Cookie: sessionCookie },
+      body: JSON.stringify({ full_name: "Viewer", email: "viewer@novabloom.example", role: "viewer", password: "Viewer-Password-123" }),
+    }));
+    expect(createViewer.status).toBe(201);
+
+    // Main admin cannot be deleted, demoted, or deactivated
+    expect((await worker.fetch(new Request(`https://novabloom.workers.dev/api/admin/users/${meMainJson.user.id}`, {
+      method: "PATCH",
+      headers: { ...H, "Content-Type": "application/json", Cookie: sessionCookie },
+      body: JSON.stringify({ role: "editor" }),
+    }))).status).toBe(409);
+
+    // Secondary admin can list users & edit content, but gets 403 trying to manage users
+    const subLogin = await worker.fetch(new Request("https://novabloom.workers.dev/api/auth/login", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "sub@novabloom.example", password: "SubAdmin-Password-123" }),
+    }));
+    expect(subLogin.status).toBe(200);
+    const subCookie = (subLogin.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/users", { headers: { Cookie: subCookie } }))).status).toBe(200);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/users", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "application/json", Cookie: subCookie },
+      body: JSON.stringify({ full_name: "Other", email: "other@novabloom.example", role: "viewer", password: "Other-Password-123" }),
+    }))).status).toBe(403);
+    expect((await worker.fetch(new Request(`https://novabloom.workers.dev/api/admin/users/${meMainJson.user.id}`, {
+      method: "DELETE",
+      headers: { ...H, Cookie: subCookie },
+    }))).status).toBe(403);
+
+    // Viewer can read leads/services/stats/settings, cannot write, upload, or read users/logs
+    const viewerLogin = await worker.fetch(new Request("https://novabloom.workers.dev/api/auth/login", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "viewer@novabloom.example", password: "Viewer-Password-123" }),
+    }));
+    expect(viewerLogin.status).toBe(200);
+    const viewerCookie = (viewerLogin.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/leads", { headers: { Cookie: viewerCookie } }))).status).toBe(200);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/services", { headers: { Cookie: viewerCookie } }))).status).toBe(200);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/services", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "application/json", Cookie: viewerCookie },
+      body: JSON.stringify({ name: "Blocked", slug: "blocked" }),
+    }))).status).toBe(403);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/uploads", {
+      method: "POST",
+      headers: { ...H, "Content-Type": "image/png", Cookie: viewerCookie },
+      body: png,
+    }))).status).toBe(403);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/users", { headers: { Cookie: viewerCookie } }))).status).toBe(403);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/admin/log", { headers: { Cookie: viewerCookie } }))).status).toBe(403);
   });
 
   it("handles D1 SQL store and chunked uploads cleanly", async () => {
@@ -143,5 +215,87 @@ describe("workerApp (Cloudflare Worker API)", () => {
 
     const allowed = await checkD1RateLimit(db, "form:1.2.3.4", 5, 60_000);
     expect(allowed).toBe(true);
+  });
+
+  it("sends SMTP mail over implicit TLS (port 465) and resends unconfirmed newsletter confirmations", async () => {
+    const sent: string[] = [];
+    const responses = [
+      "220 smtp.hostinger.com ESMTP ready.\r\n",
+      "250-smtp.hostinger.com\r\n250-AUTH PLAIN LOGIN\r\n250 PIPELINING\r\n",
+      "235 2.7.0 Authentication successful\r\n",
+      "250 2.1.0 Ok\r\n",
+      "250 2.1.5 Ok\r\n",
+      "354 End data with <CR><LF>.<CR><LF>\r\n",
+      "250 2.0.0 Ok: queued\r\n",
+    ];
+    let idx = 0;
+    let closeCalls = 0;
+    const dec = new TextDecoder();
+
+    const mockConnect = ((_addr: unknown, opts: { secureTransport?: string }) => {
+      expect(opts.secureTransport).toBe("on");
+      const readable = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          const next = responses[idx++];
+          if (next) controller.enqueue(new TextEncoder().encode(next));
+          else controller.close();
+        },
+      });
+      const writable = new WritableStream<Uint8Array>({
+        write(chunk) { sent.push(dec.decode(chunk)); },
+      });
+      return {
+        readable,
+        writable,
+        opened: Promise.resolve(),
+        closed: Promise.resolve(),
+        async close() { closeCalls += 1; },
+        startTls() { throw new Error("not expected on 465"); },
+      };
+    }) as never;
+
+    const smtpMail = createWorkerSmtpMailer({
+      host: "smtp.hostinger.com",
+      port: 465,
+      user: "admin@novabloomtech.in",
+      pass: "test-pass",
+      mailFrom: "admin@novabloomtech.in",
+      connectFn: mockConnect,
+    });
+
+    await smtpMail({
+      to: "user@example.com",
+      subject: "Confirm your NovaBloom subscription",
+      text: "Confirm here: https://novabloomtech.in/subscribe/confirm?token=abc",
+      html: "<p>Confirm</p>",
+    });
+
+    const wire = sent.join("");
+    expect(wire).toContain("EHLO novabloomtech.in\r\n");
+    expect(wire).toContain("AUTH PLAIN ");
+    expect(wire).toContain("MAIL FROM:<admin@novabloomtech.in>\r\n");
+    expect(wire).toContain("RCPT TO:<user@example.com>\r\n");
+    expect(wire).toContain("DATA\r\n");
+    expect(wire).toContain("Content-Type: multipart/alternative");
+    expect(closeCalls).toBe(1);
+
+    // Also verify unconfirmed subscribers get a fresh confirmation mail if they re-submit
+    const { createMemoryStore } = await import("../src/store.js");
+    const store = createMemoryStore();
+    const mail = vi.fn().mockResolvedValue(undefined);
+    const worker = createWorkerApiApp(store, {
+      put: async () => undefined, get: async () => null, list: async () => [], remove: async () => false,
+    }, mail, {
+      jwtSecret: SECRET, siteUrl: "https://novabloom-tech.novabloomtech6.workers.dev", adminEmail: "admin@novabloomtech.in",
+      mailConfigured: true, production: true, formRateLimit: 10, loginRateLimit: 10,
+    });
+
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/subscribers", {
+      method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ email: "repeat@example.com" }),
+    }))).status).toBe(201);
+    expect((await worker.fetch(new Request("https://novabloom.workers.dev/api/subscribers", {
+      method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ email: "repeat@example.com" }),
+    }))).status).toBe(201);
+    expect(mail).toHaveBeenCalledTimes(2);
   });
 });

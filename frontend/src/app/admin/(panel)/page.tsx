@@ -37,7 +37,7 @@ export default function Dashboard() {
   return (
     <div>
       <h1 className="text-3xl font-bold">Dashboard</h1>
-      <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">{kpis.map((k) => <li key={k.l} className="card !p-5"><p className="text-4xl font-bold">{k.v}</p><p className="t-small mt-1 text-muted">{k.l}</p></li>)}</ul>
+      <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">{kpis.map((k) => <li key={k.l} className="card p-5!"><p className="text-4xl font-bold">{k.v}</p><p className="t-small mt-1 text-muted">{k.l}</p></li>)}</ul>
       <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <section className="card" aria-label="Leads last 7 days">
           <h2 className="text-lg font-semibold">Leads — last 7 days</h2>
@@ -50,7 +50,7 @@ export default function Dashboard() {
         </section>
       </div>
       <Counters projectsPublished={count(d.projects, (p) => Boolean(Number(p.published)))} />
-      <section className="card mt-6 !p-0 overflow-hidden" aria-label="Latest leads">
+      <section className="card mt-6 p-0! overflow-hidden" aria-label="Latest leads">
         <h2 className="p-6 pb-2 text-lg font-semibold">Latest leads</h2>
         <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left"><thead><tr className="border-b border-line">{["Lead", "Service", "Status", "Received"].map((h) => <th key={h} scope="col" className="t-label p-4 text-blue">{h}</th>)}</tr></thead>
           <tbody>{d.leads.slice(0, 5).map((l) => <tr key={l.id} className="border-b border-line last:border-0"><td className="p-4"><span className="block font-semibold">{String(l.name)}</span><span className="t-small text-muted">{String(l.email)}</span></td><td className="p-4">{String(l.service ?? "—")}</td><td className="p-4"><span className={`pill pill-${String(l.status)}`}>{String(l.status)}</span></td><td className="p-4">{new Date(String(l.created_at)).toLocaleDateString("en-GB")}</td></tr>)}

@@ -1,5 +1,5 @@
 export type Row = Record<string, unknown> & { id: number };
-export type Me = { id: number; full_name: string; email: string; role: "admin" | "editor" };
+export type Me = { id: number; full_name: string; email: string; role: "admin" | "editor" | "viewer"; is_main?: number | boolean };
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public fields: Record<string, string> = {}) { super(message); }

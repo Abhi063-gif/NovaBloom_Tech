@@ -17,11 +17,22 @@ function ensureDeps(dir, label) {
   if (res.status !== 0) process.exit(res.status ?? 1);
 }
 
+function readWranglerSiteUrl() {
+  try {
+    const raw = fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8");
+    const m = raw.match(/"SITE_URL"\s*:\s*"([^"]+)"/);
+    return m?.[1]?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
 export async function buildSite() {
   ensureDeps(backendDir, "backend");
   ensureDeps(frontendDir, "frontend");
 
   const apiUrl = process.env.API_URL ? process.env.API_URL.trim() : "";
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || readWranglerSiteUrl()).trim();
   const tempContentFile = path.join(frontendDir, ".next-build-content.json");
 
   if (!apiUrl) {
@@ -33,6 +44,7 @@ export async function buildSite() {
     if (exp.status !== 0) process.exit(exp.status ?? 1);
   }
 
+  let buildStatus = 0;
   try {
     const res = spawnSync(npmCmd, ["run", "build:cf"], {
       cwd: frontendDir,
@@ -41,13 +53,15 @@ export async function buildSite() {
       env: {
         ...process.env,
         NEXT_OUTPUT: "export",
+        ...(siteUrl ? { NEXT_PUBLIC_SITE_URL: siteUrl } : {}),
         ...(apiUrl ? { API_URL: apiUrl } : { CMS_BUILD_FILE: tempContentFile }),
       },
     });
-    if (res.status !== 0) process.exit(res.status ?? 1);
+    buildStatus = res.status ?? 1;
   } finally {
     if (fs.existsSync(tempContentFile)) fs.unlinkSync(tempContentFile);
   }
+  if (buildStatus !== 0) process.exit(buildStatus);
 
   const outIndex = path.join(frontendDir, "out", "index.html");
   if (!fs.existsSync(outIndex)) {

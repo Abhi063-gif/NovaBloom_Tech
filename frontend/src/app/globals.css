@@ -77,9 +77,9 @@
 
   .pill { display: inline-flex; align-items: center; padding: 0.125rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: 1.5rem; text-transform: capitalize; }
   .pill-new, .pill-queued { background: var(--color-coral); color: var(--color-navy); }
-  .pill-contacted, .pill-published, .pill-active, .pill-done { background: var(--color-blue); color: var(--color-bg); }
-  .pill-won { background: var(--color-navy); color: var(--color-bg); }
-  .pill-hidden, .pill-draft, .pill-lost, .pill-failed { background: var(--color-line); color: var(--color-muted); }
+  .pill-contacted, .pill-published, .pill-active, .pill-done, .pill-editor { background: var(--color-blue); color: var(--color-bg); }
+  .pill-won, .pill-admin { background: var(--color-navy); color: var(--color-bg); }
+  .pill-hidden, .pill-draft, .pill-lost, .pill-failed, .pill-viewer { background: var(--color-line); color: var(--color-muted); }
 
   .glass { background: color-mix(in srgb, var(--color-bg) 10%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid color-mix(in srgb, var(--color-bg) 26%, transparent); }
   .glass-scrolled { background: color-mix(in srgb, var(--color-navy) 82%, transparent); }

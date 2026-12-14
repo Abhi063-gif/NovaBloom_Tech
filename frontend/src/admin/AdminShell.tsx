@@ -59,7 +59,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <button type="button" aria-label="Open menu" onClick={() => setMenuFor(pathname)} className="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill lg:hidden"><Icon name="menu" /></button>
           <p className="t-small hidden text-muted lg:block">Signed in as {me.full_name} · <span className="capitalize">{me.role}</span></p>
           <p className="font-semibold lg:hidden">NovaBloom Admin</p>
-          <button type="button" onClick={logout} className="btn btn-ghost !min-h-10 !px-5">Sign out</button>
+          <button type="button" onClick={logout} className="btn btn-ghost min-h-10! px-5!">Sign out</button>
         </header>
 
         <main className="mx-auto max-w-[1192px] px-4 py-8 pb-28 lg:px-10 lg:pb-12">{children}</main>
@@ -70,7 +70,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
 
         {menu && (
-          <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="fixed inset-0 z-70 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" aria-label="Close menu" className="absolute inset-0 cursor-default bg-navy/60" onClick={() => setMenuFor(null)} />
             <div className="on-dark absolute inset-y-0 left-0 flex w-[280px] flex-col bg-navy text-bg">
               <div className="flex h-[76px] items-center justify-between px-6"><Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={164} height={28} className="h-7 w-auto" /><button type="button" aria-label="Close menu" onClick={() => setMenuFor(null)} className="cursor-pointer"><Icon name="close" /></button></div>

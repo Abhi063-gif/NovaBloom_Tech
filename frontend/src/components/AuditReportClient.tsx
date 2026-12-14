@@ -89,7 +89,7 @@ export function AuditReportClient({ initialToken }: { initialToken?: string }) {
           <div data-reveal>
             <SectionHeader label="Quick wins" title="Start with these" />
             <ol className="mt-8 space-y-3">
-              {report.quickWins.length ? report.quickWins.map((q, i) => <li key={q} className="card flex gap-4 !p-5"><span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-coral font-bold text-navy">{i + 1}</span><span>{q}</span></li>) : <li className="card !p-5">Nothing urgent. Nicely done.</li>}
+              {report.quickWins.length ? report.quickWins.map((q, i) => <li key={q} className="card flex gap-4 p-5!"><span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-coral font-bold text-navy">{i + 1}</span><span>{q}</span></li>) : <li className="card p-5!">Nothing urgent. Nicely done.</li>}
             </ol>
           </div>
         </div>
@@ -98,7 +98,7 @@ export function AuditReportClient({ initialToken }: { initialToken?: string }) {
         <SectionHeader label="Detail" title="Every check we ran" />
         <ul className="mt-12 grid gap-4 md:grid-cols-2" data-stagger>
           {report.checks.map((c) => (
-            <li key={c.id} className="card card-lift !p-6">
+            <li key={c.id} className="card card-lift p-6!">
               <div className="flex items-center justify-between gap-3"><h3>{c.label}</h3><span className={`pill ${pill[c.status]}`}>{label[c.status]}</span></div>
               <p className="t-small mt-2 text-muted">{c.detail}</p>
               {c.status !== "pass" && c.fix && <p className="t-small mt-3 font-semibold">How to fix: <span className="font-normal text-muted">{c.fix}</span></p>}

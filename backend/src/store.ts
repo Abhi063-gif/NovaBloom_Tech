@@ -1,7 +1,7 @@
 export type Row = Record<string, unknown> & { id?: number };
 
 export const TABLES = {
-  users: ["full_name", "email", "password_hash", "role", "status", "reset_token", "reset_expires"],
+  users: ["full_name", "email", "password_hash", "role", "status", "reset_token", "reset_expires", "is_main"],
   leads: ["name", "email", "phone", "company", "service", "budget", "message", "source", "status"],
   audit_requests: ["website_url", "email", "name", "status", "score", "report", "report_token", "finished_at"],
   services: ["name", "slug", "tagline", "starting_price", "includes", "description", "billing", "icon", "image", "meta_title", "meta_description", "best_for", "timeline", "cta_title", "cta_text", "visible", "display_order"],

@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { adminFetch } from "@/admin/api";
+import { useMe } from "@/admin/AdminShell";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 
@@ -9,6 +10,8 @@ type File = { name: string; url: string; size: number; uploaded_at: string };
 const kb = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 export default function MediaPage() {
+  const me = useMe();
+  const canWrite = me.role !== "viewer";
   const [files, setFiles] = useState<File[] | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,8 +35,8 @@ export default function MediaPage() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">Media</h1>
-        <label className="btn btn-primary cursor-pointer">{busy ? "Uploading…" : "+ Upload images"}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/gif" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} /></label>
+        <div><h1 className="text-3xl font-bold">Media</h1>{!canWrite && <p className="t-small mt-1 text-muted">View only for your role.</p>}</div>
+        {canWrite && <label className="btn btn-primary cursor-pointer">{busy ? "Uploading…" : "+ Upload images"}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/gif" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} /></label>}
       </div>
       <p className="t-small mt-2 text-muted">Every image you uploaded from a form lives here. Deleting a file removes it from the server, so check it is not used on a page first.</p>
       <p role="status" className="t-small mt-3 font-semibold">{msg}</p>
@@ -44,7 +47,7 @@ export default function MediaPage() {
           <li key={f.name} className="card overflow-hidden !p-0">
             <div className="relative aspect-[4/3] bg-tint"><Image src={f.url} alt="" fill sizes="280px" className="object-cover" /></div>
             <div className="p-4"><p className="t-small truncate font-semibold">{f.name}</p><p className="t-small text-muted">{kb(f.size)} · {new Date(f.uploaded_at).toLocaleDateString("en-GB")}</p>
-              <div className="mt-3 flex gap-4 text-[0.9375rem] font-semibold"><button type="button" className="cursor-pointer text-blue underline" onClick={() => void copy(f)}>Copy link</button><button type="button" className="cursor-pointer text-navy underline" onClick={() => setDeleting(f)}>Delete</button></div></div>
+              <div className="mt-3 flex gap-4 text-[0.9375rem] font-semibold"><button type="button" className="cursor-pointer text-blue underline" onClick={() => void copy(f)}>Copy link</button>{canWrite && <button type="button" className="cursor-pointer text-navy underline" onClick={() => setDeleting(f)}>Delete</button>}</div></div>
           </li>
         ))}
       </ul>

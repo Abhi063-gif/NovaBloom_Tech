@@ -15,8 +15,8 @@ import { auditReportEmail, leadAlertEmail, leadReplyEmail, subscribeConfirmEmail
 import { MAX_UPLOAD_BYTES, UPLOAD_MIME, UPLOAD_NAME, folderUploads, mimeFor, saveImage, type Uploads } from "./uploads.js";
 import type { Row, Store, Table } from "./store.js";
 
-type Role = "admin" | "editor";
-type Auth = { id: number; role: Role };
+type Role = "admin" | "editor" | "viewer";
+type Auth = { id: number; role: Role; is_main: boolean };
 type AuthedRequest = Request & { auth?: Auth };
 
 const COOKIE = "nb_session";
@@ -39,18 +39,18 @@ const loginSchema = z.object({ email: z.string().trim().email(), password: z.str
 
 /** Admin resources: URL segment -> table, who may write. Editors manage content only. */
 const RESOURCES: Record<string, { table: Table; write: Role[]; read: Role[]; hidden?: string[]; status?: readonly string[] }> = {
-  leads: { table: "leads", read: ["admin", "editor"], write: ["admin"], status: ["new", "contacted", "won", "lost"] },
-  audits: { table: "audit_requests", read: ["admin", "editor"], write: ["admin"], status: ["queued", "done", "failed"] },
-  services: { table: "services", read: ["admin", "editor"], write: ["admin", "editor"] },
-  faqs: { table: "faqs", read: ["admin", "editor"], write: ["admin", "editor"] },
-  numbers: { table: "stats", read: ["admin", "editor"], write: ["admin", "editor"] },
-  team: { table: "team_members", read: ["admin", "editor"], write: ["admin", "editor"] },
-  jobs: { table: "jobs", read: ["admin", "editor"], write: ["admin", "editor"] },
-  lists: { table: "list_items", read: ["admin", "editor"], write: ["admin", "editor"] },
-  packages: { table: "packages", read: ["admin", "editor"], write: ["admin", "editor"] },
-  projects: { table: "portfolio", read: ["admin", "editor"], write: ["admin", "editor"] },
-  reviews: { table: "testimonials", read: ["admin", "editor"], write: ["admin", "editor"] },
-  posts: { table: "blog_posts", read: ["admin", "editor"], write: ["admin", "editor"], status: ["published", "draft", "hidden"] },
+  leads: { table: "leads", read: ["admin", "editor", "viewer"], write: ["admin"], status: ["new", "contacted", "won", "lost"] },
+  audits: { table: "audit_requests", read: ["admin", "editor", "viewer"], write: ["admin"], status: ["queued", "done", "failed"] },
+  services: { table: "services", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  faqs: { table: "faqs", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  numbers: { table: "stats", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  team: { table: "team_members", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  jobs: { table: "jobs", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  lists: { table: "list_items", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  packages: { table: "packages", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  projects: { table: "portfolio", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  reviews: { table: "testimonials", read: ["admin", "editor", "viewer"], write: ["admin", "editor"] },
+  posts: { table: "blog_posts", read: ["admin", "editor", "viewer"], write: ["admin", "editor"], status: ["published", "draft", "hidden"] },
   subscribers: { table: "newsletter_subscribers", read: ["admin"], write: ["admin"], hidden: ["token"] },
   users: { table: "users", read: ["admin"], write: ["admin"], hidden: ["password_hash", "reset_token", "reset_expires"], status: ["active", "hidden"] },
 };
@@ -160,6 +160,11 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
       await store.create("newsletter_subscribers", { email, confirmed: 0, token, unsub_token: crypto.randomBytes(24).toString("hex"), status: "active" });
       const confirmUrl = `${config.siteUrl}/subscribe/confirm?token=${token}`;
       notify({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) });
+    } else if (Number(existing.confirmed) === 0) {
+      const token = crypto.randomBytes(24).toString("hex");
+      await store.update("newsletter_subscribers", existing.id as number, { token });
+      const confirmUrl = `${config.siteUrl}/subscribe/confirm?token=${token}`;
+      notify({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) });
     }
     res.status(201).json({ ok: true });
   });
@@ -226,7 +231,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
       const payload = jwt.verify(req.cookies?.[COOKIE] ?? "", config.jwtSecret) as Auth;
       const user = await store.get("users", payload.id);
       if (!user || user.status !== "active") throw new Error("inactive");
-      req.auth = { id: payload.id, role: user.role as Role };
+      req.auth = { id: payload.id, role: user.role as Role, is_main: Boolean(Number(user.is_main)) };
       next();
     } catch {
       res.status(401).json({ error: "Not signed in" });
@@ -243,7 +248,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
       return void res.status(401).json({ error: "Email or password is incorrect." });
     }
     logAction(user.id as number, "LOGIN", "auth", 200, req.ip);
-    res.cookie(COOKIE, sign({ id: user.id as number, role: user.role as Role }), { httpOnly: true, sameSite: "strict", secure: config.production, maxAge: 8 * 3600_000 });
+    res.cookie(COOKIE, sign({ id: user.id as number, role: user.role as Role, is_main: Boolean(Number(user.is_main)) }), { httpOnly: true, sameSite: "strict", secure: config.production, maxAge: 8 * 3600_000 });
     res.json({ ok: true, user: clean(user, USER_SECRETS) });
   });
   app.post("/api/auth/forgot", loginLimit, async (req, res) => {
@@ -293,6 +298,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
   });
 
   admin.post("/uploads", express.raw({ type: UPLOAD_MIME, limit: MAX_UPLOAD_BYTES }), async (req: AuthedRequest, res) => {
+    if (req.auth?.role === "viewer") return void res.status(403).json({ error: "Forbidden" });
     if (!Buffer.isBuffer(req.body)) return void res.status(415).json({ error: "Upload a PNG, JPG, WebP, AVIF or GIF image." });
     const saved = await saveImage(uploads, req.body);
     if (!saved) return void res.status(422).json({ error: "That file is not a valid image under 5 MB." });
@@ -301,7 +307,8 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
   admin.get("/uploads", async (_req, res) => {
     res.json((await uploads.list()).map((f) => ({ ...f, url: `/api/uploads/${f.name}` })).sort((x, y) => y.uploaded_at.localeCompare(x.uploaded_at)));
   });
-  admin.delete("/uploads/:name", async (req, res) => {
+  admin.delete("/uploads/:name", async (req: AuthedRequest, res) => {
+    if (req.auth?.role === "viewer") return void res.status(403).json({ error: "Forbidden" });
     if (!(await uploads.remove(String(req.params.name)))) return void res.status(404).json({ error: "Not found" });
     res.json({ ok: true });
   });
@@ -372,38 +379,76 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const def = res.locals.def as (typeof RESOURCES)[string];
     res.json((await store.list(def.table)).map((r) => clean(r, def.hidden)));
   });
-  admin.post("/:resource", async (req, res) => {
+  admin.post("/:resource", async (req: AuthedRequest, res) => {
     const def = res.locals.def as (typeof RESOURCES)[string];
     const data = body(req);
     if (def.table === "users") {
-      const full = z.object({ full_name: str(120).min(1), email: z.string().trim().email(), role: z.enum(["admin", "editor"]) });
+      if (!req.auth?.is_main) return void res.status(403).json({ error: "Only the main admin can manage users." });
+      if (data.password === "") delete data.password;
+      const full = z.object({ full_name: str(120).min(1), email: z.string().trim().email().max(190), role: z.enum(["admin", "editor", "viewer"]), password: passwordSchema.optional() });
       const d = parse(full, data, res);
       if (!d) return;
-      if (await store.findBy("users", "email", d.email.toLowerCase())) return void res.status(409).json({ error: "A user with this email already exists." });
-      const temp = crypto.randomBytes(9).toString("base64url");
-      const row = await store.create("users", { ...d, email: d.email.toLowerCase(), password_hash: await bcrypt.hash(temp, 10), status: "active" });
-      notify({ to: d.email, subject: "You are invited to NovaBloom admin", text: `Sign in at ${config.siteUrl}/admin/login with temporary password: ${temp}` });
+      const email = d.email.toLowerCase();
+      if (await store.findBy("users", "email", email)) return void res.status(409).json({ error: "A user with this email already exists." });
+      const rawPassword = d.password ?? crypto.randomBytes(9).toString("base64url");
+      const row = await store.create("users", { full_name: d.full_name, email, role: d.role, password_hash: await bcrypt.hash(rawPassword, 10), status: "active", is_main: 0 });
+      if (!d.password) notify({ to: email, subject: "You are invited to NovaBloom admin", text: `Sign in at ${config.siteUrl}/admin/login with temporary password: ${rawPassword}` });
       return void res.status(201).json(clean(row, def.hidden));
     }
     if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) return void res.status(422).json({ error: "Invalid status", fields: { status: "Invalid status" } });
     res.status(201).json(clean(await store.create(def.table, data), def.hidden));
   });
-  admin.patch("/:resource/:id", async (req, res) => {
+  admin.patch("/:resource/:id", async (req: AuthedRequest, res) => {
     const def = res.locals.def as (typeof RESOURCES)[string];
     const data = body(req);
+    const id = Number(req.params.id);
+    if (def.table === "users") {
+      if (!req.auth?.is_main) return void res.status(403).json({ error: "Only the main admin can manage users." });
+      const target = await store.get("users", id);
+      if (!target) return void res.status(404).json({ error: "Not found" });
+      if (data.password === "") delete data.password;
+      const patchSchema = z.object({ full_name: str(120).min(1).optional(), email: z.string().trim().email().max(190).optional(), role: z.enum(["admin", "editor", "viewer"]).optional(), status: z.enum(["active", "hidden"]).optional(), password: passwordSchema.optional() });
+      const d = parse(patchSchema, data, res);
+      if (!d) return;
+      if (Number(target.is_main) === 1) {
+        if (d.role && d.role !== "admin") return void res.status(409).json({ error: "Cannot change the main admin's role." });
+        if (d.status && d.status !== "active") return void res.status(409).json({ error: "Cannot deactivate the main admin account." });
+      }
+      const patch: Row = {};
+      if (d.full_name !== undefined) patch.full_name = d.full_name;
+      if (d.email !== undefined) {
+        const nextEmail = d.email.toLowerCase();
+        const existing = await store.findBy("users", "email", nextEmail);
+        if (existing && Number(existing.id) !== id) return void res.status(409).json({ error: "A user with this email already exists." });
+        patch.email = nextEmail;
+      }
+      if (d.role !== undefined) patch.role = d.role;
+      if (d.status !== undefined) patch.status = d.status;
+      if (d.password !== undefined) patch.password_hash = await bcrypt.hash(d.password, 10);
+      const row = await store.update("users", id, patch);
+      if (!row) return void res.status(404).json({ error: "Not found" });
+      return void res.json(clean(row, def.hidden));
+    }
     delete data.password_hash;
     delete data.token;
     delete data.reset_token;
     delete data.reset_expires;
+    delete data.is_main;
     if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) return void res.status(422).json({ error: "Invalid status", fields: { status: "Invalid status" } });
-    const row = await store.update(def.table, Number(req.params.id), data);
+    const row = await store.update(def.table, id, data);
     if (!row) return void res.status(404).json({ error: "Not found" });
     res.json(clean(row, def.hidden));
   });
   admin.delete("/:resource/:id", async (req: AuthedRequest, res) => {
     const def = res.locals.def as (typeof RESOURCES)[string];
     const id = Number(req.params.id);
-    if (def.table === "users" && id === req.auth?.id) return void res.status(409).json({ error: "You cannot delete your own account." });
+    if (def.table === "users") {
+      if (!req.auth?.is_main) return void res.status(403).json({ error: "Only the main admin can manage users." });
+      if (id === req.auth?.id) return void res.status(409).json({ error: "You cannot delete your own account." });
+      const target = await store.get("users", id);
+      if (!target) return void res.status(404).json({ error: "Not found" });
+      if (Number(target.is_main) === 1) return void res.status(409).json({ error: "Cannot delete the main admin account." });
+    }
     if (!(await store.remove(def.table, id))) return void res.status(404).json({ error: "Not found" });
     res.json({ ok: true });
   });

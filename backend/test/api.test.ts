@@ -27,8 +27,8 @@ beforeEach(async () => {
   store = createMemoryStore();
   mail = vi.fn().mockResolvedValue(undefined);
   app = createApp(store, mail, { fetcher, uploadDir: fs.mkdtempSync(path.join(os.tmpdir(), "nb-up-")) });
-  await store.create("users", { full_name: "Ada Admin", email: "ada@test.example", password_hash: await bcrypt.hash("correct-horse-battery", 4), role: "admin", status: "active" });
-  await store.create("users", { full_name: "Ed Editor", email: "ed@test.example", password_hash: await bcrypt.hash("correct-horse-battery", 4), role: "editor", status: "active" });
+  await store.create("users", { full_name: "Ada Admin", email: "ada@test.example", password_hash: await bcrypt.hash("correct-horse-battery", 4), role: "admin", status: "active", is_main: 1 });
+  await store.create("users", { full_name: "Ed Editor", email: "ed@test.example", password_hash: await bcrypt.hash("correct-horse-battery", 4), role: "editor", status: "active", is_main: 0 });
 });
 
 describe("contact form", () => {
@@ -124,6 +124,23 @@ describe("admin permissions and CRUD", () => {
     expect(res.body.password_hash).toBeUndefined();
     expect(mail).toHaveBeenCalled();
     expect((await agent.get("/api/admin/users")).body.every((u: Record<string, unknown>) => !("password_hash" in u))).toBe(true);
+  });
+  it("restricts user management to the main admin and enforces read-only viewer access", async () => {
+    const { agent: mainAgent } = await login("ada@test.example", "correct-horse-battery");
+    const subRes = await mainAgent.post("/api/admin/users").set(H).send({ full_name: "Sub Admin", email: "sub@test.example", role: "admin", password: "sub-admin-pass-123" });
+    expect(subRes.status).toBe(201);
+    const viewRes = await mainAgent.post("/api/admin/users").set(H).send({ full_name: "View User", email: "view@test.example", role: "viewer", password: "viewer-pass-123" });
+    expect(viewRes.status).toBe(201);
+
+    const { agent: subAgent } = await login("sub@test.example", "sub-admin-pass-123");
+    expect((await subAgent.get("/api/admin/users")).status).toBe(200);
+    expect((await subAgent.post("/api/admin/users").set(H).send({ full_name: "Blocked", email: "blk@test.example", role: "viewer", password: "blocked-pass-123" })).status).toBe(403);
+
+    const { agent: viewAgent } = await login("view@test.example", "viewer-pass-123");
+    expect((await viewAgent.get("/api/admin/leads")).status).toBe(200);
+    expect((await viewAgent.get("/api/admin/services")).status).toBe(200);
+    expect((await viewAgent.post("/api/admin/services").set(H).send({ name: "Nope", slug: "nope" })).status).toBe(403);
+    expect((await viewAgent.get("/api/admin/users")).status).toBe(403);
   });
   it("reports dashboard stats", async () => {
     await store.create("leads", { name: "L", email: "l@example.com", status: "new" });

@@ -1,6 +1,7 @@
 import { checkD1RateLimit, createD1Store, d1Uploads, type D1Like } from "./d1Store.js";
 import { createResendMailer } from "./resendMailer.js";
 import { createWorkerApiApp, type WorkerContextLike } from "./workerApp.js";
+import { createWorkerSmtpMailer } from "./workerSmtpMailer.js";
 
 export interface Env {
   DB: D1Like;
@@ -10,6 +11,10 @@ export interface Env {
   ADMIN_ALERT_EMAIL?: string;
   MAIL_FROM?: string;
   RESEND_API_KEY?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
   SEED_ADMIN_EMAIL?: string;
   SEED_ADMIN_PASSWORD?: string;
   FORM_RATE_LIMIT?: string;
@@ -80,12 +85,19 @@ export default {
       }
       const store = createD1Store(env.DB);
       const uploads = d1Uploads(env.DB);
-      const mailer = createResendMailer(env.RESEND_API_KEY, env.MAIL_FROM ?? "admin@novabloomtech.in");
+      const mailFrom = env.MAIL_FROM ?? "admin@novabloomtech.in";
+      const smtpPort = Number(env.SMTP_PORT ?? 465);
+      const smtpReady = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && smtpPort !== 25);
+      const mailer = env.RESEND_API_KEY
+        ? createResendMailer(env.RESEND_API_KEY, mailFrom)
+        : smtpReady
+          ? createWorkerSmtpMailer({ host: env.SMTP_HOST!, port: smtpPort, user: env.SMTP_USER!, pass: env.SMTP_PASS!, mailFrom })
+          : async () => undefined;
       const app = createWorkerApiApp(store, uploads, mailer, {
         jwtSecret: env.JWT_SECRET,
         siteUrl: (env.SITE_URL ?? url.origin).replace(/\/$/, ""),
         adminEmail: env.ADMIN_ALERT_EMAIL ?? "admin@novabloomtech.in",
-        mailConfigured: Boolean(env.RESEND_API_KEY),
+        mailConfigured: Boolean(env.RESEND_API_KEY || smtpReady),
         production: url.protocol === "https:" || env.NODE_ENV === "production",
         formRateLimit: Number(env.FORM_RATE_LIMIT ?? 8),
         loginRateLimit: Number(env.LOGIN_RATE_LIMIT ?? 10),
