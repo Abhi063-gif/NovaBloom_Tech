@@ -1,0 +1,9 @@
+{
+  "name": "novabloom",
+  "private": true,
+  "scripts": {
+    "cf:install": "npm --prefix backend ci && npm --prefix frontend ci",
+    "cf:build": "node scripts/cf-build.mjs",
+    "cf:deploy": "npx wrangler deploy"
+  }
+}

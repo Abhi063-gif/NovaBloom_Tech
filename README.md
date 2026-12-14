@@ -29,6 +29,28 @@ cd backend;  npm run typecheck; npm test
 cd frontend; npm run lint; npm run typecheck; npm test; npm run build; npm run test:e2e
 ```
 
+## Free hosting on Cloudflare (Workers + D1 SQL)
+
+Runs on the **Cloudflare Free plan** as a single Worker (`novabloom`) serving static Next.js assets (`frontend/out/`) plus the `/api/*` backend (`backend/src/worker.ts`) backed by **Cloudflare D1 (SQLite SQL)** and optional **Resend** HTTP email.
+
+1. **Create a D1 SQL database** in **Cloudflare Dashboard → Storage & Databases → D1 SQL Database → Create** (name: `novabloom-db`).
+2. **Initialize the SQL tables & starter content** in **D1 → Console** (paste and run in order):
+   - `backend/src/schema.d1.sql`
+   - `backend/d1/seed.sql`
+3. **Copy your D1 Database ID** into `wrangler.jsonc` (`"database_id": "<your-id>"`), then commit and push to GitHub.
+4. **Connect GitHub in Cloudflare Dashboard → Workers & Pages → Create → Import a repository**:
+   - **Build command:** `npm run cf:install && npm run cf:build`
+   - **Deploy command:** `npm run cf:deploy`
+   - **Environment Variables / Secrets** (under Worker Settings → Variables and Secrets):
+     - `JWT_SECRET`: random 32+ character secret
+     - `SEED_ADMIN_EMAIL`: `admin@novabloom.example` (or your admin email)
+     - `SEED_ADMIN_PASSWORD`: choose a strong 11+ character password (used on your first `/admin/login` sign-in to create the first admin user in D1; you can remove it after signing in once)
+     - `SITE_URL`: your live site URL (e.g. `https://novabloom.<subdomain>.workers.dev` or custom domain)
+     - `NEXT_PUBLIC_SITE_URL`: same URL (Build variable)
+     - `RESEND_API_KEY` *(optional)*: free Resend API key for emails (`ADMIN_ALERT_EMAIL` / `MAIL_FROM` set in `wrangler.jsonc`)
+   - **Bindings:** ensure D1 database `DB` is bound to `novabloom-db`.
+5. **Note on live CMS edits:** Public marketing pages are statically exported into `frontend/out/`. After editing public services/pricing/blog/projects in `/admin`, trigger a redeploy in Cloudflare (or set build env `API_URL` to your Worker URL so rebuilds fetch the latest D1 content). `/admin`, forms, image uploads (stored chunked in D1 SQL), analytics, and `/audit/<token>` reports are all live without rebuilding.
+
 ## Hosting on GoDaddy / cPanel
 
 A GoDaddy domain can point at any host. The code needs **Node.js 20+** for two processes (Next.js and Express) plus MySQL.

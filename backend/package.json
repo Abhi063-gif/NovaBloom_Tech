@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx src/seed.ts",
+    "d1:seed-sql": "tsx src/generateD1Seed.ts",
     "dev:memory": "tsx src/serverMemory.ts",
     "mail:test": "tsx src/mailTest.ts"
   },

@@ -3,6 +3,8 @@ import { blogCategories } from "@/content/blog";
 import { getPosts, getProjects, getServices } from "@/lib/cms";
 import { site } from "@/content/site";
 
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, projects, services] = await Promise.all([getPosts(), getProjects(), getServices()]);
   const now = new Date();

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "novabloom",
+  "main": "backend/src/worker.ts",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./frontend/out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/audit/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "novabloom-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    "NODE_ENV": "production",
+    "ADMIN_ALERT_EMAIL": "admin@novabloomtech.in",
+    "MAIL_FROM": "admin@novabloomtech.in",
+    "SEED_ADMIN_EMAIL": "admin@novabloom.example"
+  }
+}
