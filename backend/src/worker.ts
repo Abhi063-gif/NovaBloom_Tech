@@ -52,6 +52,32 @@ export default {
 
     // 1. Handle all /api/* endpoints via Cloudflare D1 SQL.
     if (url.pathname.startsWith("/api/")) {
+      if (!env.DB) {
+        return new Response(
+          JSON.stringify({ error: "D1 database binding 'DB' is missing. Bind 'DB' to 'novabloom-db' in Worker Settings -> Bindings." }),
+          { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } },
+        );
+      }
+      if (url.pathname !== "/api/health" && (!env.JWT_SECRET || env.JWT_SECRET.length < 16)) {
+        return new Response(
+          JSON.stringify({ error: "JWT_SECRET (16+ chars) is missing in Worker Settings -> Variables and Secrets." }),
+          { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } },
+        );
+      }
+      if (url.pathname === "/api/health") {
+        let schemaReady = false;
+        try {
+          await env.DB.prepare("SELECT 1 FROM users LIMIT 1").first();
+          schemaReady = true;
+        } catch {
+          schemaReady = false;
+        }
+        const jwtReady = Boolean(env.JWT_SECRET && env.JWT_SECRET.length >= 16);
+        return new Response(
+          JSON.stringify({ ok: schemaReady && jwtReady, db: true, schema: schemaReady, jwt: jwtReady }),
+          { status: schemaReady && jwtReady ? 200 : 503, headers: { "Content-Type": "application/json; charset=utf-8" } },
+        );
+      }
       const store = createD1Store(env.DB);
       const uploads = d1Uploads(env.DB);
       const mailer = createResendMailer(env.RESEND_API_KEY, env.MAIL_FROM ?? "admin@novabloomtech.in");

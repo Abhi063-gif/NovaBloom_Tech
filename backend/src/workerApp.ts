@@ -645,9 +645,12 @@ export function createWorkerApiApp(
     async fetch(req: Request, ctx?: WorkerContextLike): Promise<Response> {
       try {
         return await route(req, ctx);
-      } catch (e) {
-        // Log the real cause (visible in Cloudflare worker logs / dashboard -> Logs) so a 500 is diagnosable.
-        console.error(`NovaBloom API error on ${req.method} ${req.url}:`, e);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error(`NovaBloom API error on ${req.method} ${req.url}:`, err);
+        if (/no such table/i.test(msg)) {
+          return json({ error: "Database tables are not initialized. Run migrations/0001_schema.sql in Cloudflare D1 Console." }, 503);
+        }
         return json({ error: "Something went wrong" }, 500);
       }
     },
