@@ -11,11 +11,9 @@ const csp = [
 const config: NextConfig = {
   poweredByHeader: false,
   ...(isExport ? { output: "export", trailingSlash: true } : {}),
-  images: {
-    ...(isExport ? { unoptimized: true } : {}),
-    formats: ["image/avif", "image/webp"],
-    qualities: [90],
-  },
+  images: isExport
+    ? { unoptimized: true }
+    : { formats: ["image/avif", "image/webp"], qualities: [90] },
   ...(!isExport
     ? {
         async rewrites() {

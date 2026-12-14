@@ -24,6 +24,12 @@ const KEYS: Record<string, ServiceKey> = { "web-development": "web", "seo-aeo": 
 let lastGood: Content | null = null;
 
 const load = cache(async (): Promise<Content | null> => {
+  const buildFile = process.env.CMS_BUILD_FILE;
+  if (buildFile) {
+    const fs = await import("node:fs");
+    lastGood = JSON.parse(fs.readFileSync(buildFile, "utf8")) as Content;
+    return lastGood;
+  }
   try {
     const fetchInit: RequestInit & { next?: { revalidate: number } } =
       process.env.NEXT_OUTPUT === "export" ? { signal: AbortSignal.timeout(4000) } : { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) };

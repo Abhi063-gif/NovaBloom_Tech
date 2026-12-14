@@ -1,5 +1,4 @@
-import { spawn, spawnSync } from "node:child_process";
-import crypto from "node:crypto";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,42 +17,20 @@ function ensureDeps(dir, label) {
   if (res.status !== 0) process.exit(res.status ?? 1);
 }
 
-async function waitForHealth(url, timeoutMs = 20_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(`${url}/api/health`);
-      if (res.ok) return;
-    } catch {
-      // Server still starting.
-    }
-    await new Promise((r) => setTimeout(r, 250));
-  }
-  throw new Error(`Timed out waiting for temporary build API at ${url}`);
-}
-
 export async function buildSite() {
   ensureDeps(backendDir, "backend");
   ensureDeps(frontendDir, "frontend");
 
-  let apiUrl = process.env.API_URL ? process.env.API_URL.trim() : "";
-  let child = null;
+  const apiUrl = process.env.API_URL ? process.env.API_URL.trim() : "";
+  const tempContentFile = path.join(frontendDir, ".next-build-content.json");
 
   if (!apiUrl) {
-    const port = "4199";
-    apiUrl = `http://127.0.0.1:${port}`;
-    child = spawn(npxCmd, ["tsx", "src/serverMemory.ts"], {
+    const exp = spawnSync(npxCmd, ["tsx", "src/exportBuildContent.ts", tempContentFile], {
       cwd: backendDir,
       stdio: "inherit",
       shell: isWin,
-      env: {
-        ...process.env,
-        PORT: port,
-        JWT_SECRET: crypto.randomBytes(24).toString("hex"),
-        SEED_ADMIN_PASSWORD: `build-${crypto.randomBytes(12).toString("hex")}`,
-      },
     });
-    await waitForHealth(apiUrl);
+    if (exp.status !== 0) process.exit(exp.status ?? 1);
   }
 
   try {
@@ -61,11 +38,15 @@ export async function buildSite() {
       cwd: frontendDir,
       stdio: "inherit",
       shell: isWin,
-      env: { ...process.env, API_URL: apiUrl, NEXT_OUTPUT: "export" },
+      env: {
+        ...process.env,
+        NEXT_OUTPUT: "export",
+        ...(apiUrl ? { API_URL: apiUrl } : { CMS_BUILD_FILE: tempContentFile }),
+      },
     });
     if (res.status !== 0) process.exit(res.status ?? 1);
   } finally {
-    if (child && !child.killed) child.kill("SIGTERM");
+    if (fs.existsSync(tempContentFile)) fs.unlinkSync(tempContentFile);
   }
 
   const outIndex = path.join(frontendDir, "out", "index.html");

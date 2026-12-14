@@ -15,29 +15,30 @@ export function AuditReportClient({ initialToken }: { initialToken?: string }) {
   const [state, setState] = useState<{ status: "loading" } | { status: "missing" } | { status: "ready"; audit: PublicAudit }>({ status: "loading" });
 
   useEffect(() => {
-    const queryToken = new URLSearchParams(window.location.search).get("token") ?? "";
-    const pathPart = window.location.pathname.replace(/\/+$/, "").split("/").pop() ?? "";
-    const token = /^[a-f0-9]{16,64}$/.test(queryToken)
-      ? queryToken
-      : /^[a-f0-9]{16,64}$/.test(pathPart)
-        ? pathPart
-        : (initialToken ?? "");
-
-    if (!/^[a-f0-9]{16,64}$/.test(token)) {
-      setState({ status: "missing" });
-      return;
-    }
-
     let cancelled = false;
-    fetch(`/api/public/audit/${token}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) })
-      .then((res) => (res.ok ? (res.json() as Promise<PublicAudit>) : null))
-      .then((audit) => {
-        if (cancelled) return;
-        setState(audit ? { status: "ready", audit } : { status: "missing" });
-      })
-      .catch(() => {
+    async function loadReport() {
+      const queryToken = new URLSearchParams(window.location.search).get("token") ?? "";
+      const pathPart = window.location.pathname.replace(/\/+$/, "").split("/").pop() ?? "";
+      const token = /^[a-f0-9]{16,64}$/.test(queryToken)
+        ? queryToken
+        : /^[a-f0-9]{16,64}$/.test(pathPart)
+          ? pathPart
+          : (initialToken ?? "");
+
+      if (!/^[a-f0-9]{16,64}$/.test(token)) {
         if (!cancelled) setState({ status: "missing" });
-      });
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/public/audit/${token}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+        const audit = res.ok ? ((await res.json()) as PublicAudit) : null;
+        if (!cancelled) setState(audit ? { status: "ready", audit } : { status: "missing" });
+      } catch {
+        if (!cancelled) setState({ status: "missing" });
+      }
+    }
+    void loadReport();
     return () => {
       cancelled = true;
     };
