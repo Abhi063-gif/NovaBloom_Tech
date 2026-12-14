@@ -6,8 +6,6 @@ import { Section } from "@/components/Section";
 import { Heading } from "@/components/Heading";
 import { getSettings, getSite } from "@/lib/cms";
 
-export const revalidate = 60;
-
 export async function generateMetadata(): Promise<Metadata> {
   return (await getSettings()).maintenance_mode === "1" ? { robots: { index: false, follow: false } } : {};
 }

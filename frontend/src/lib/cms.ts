@@ -25,7 +25,9 @@ let lastGood: Content | null = null;
 
 const load = cache(async (): Promise<Content | null> => {
   try {
-    const res = await fetch(`${API}/api/public/content`, { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) });
+    const fetchInit: RequestInit & { next?: { revalidate: number } } =
+      process.env.NEXT_OUTPUT === "export" ? { signal: AbortSignal.timeout(4000) } : { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) };
+    const res = await fetch(`${API}/api/public/content`, fetchInit);
     if (res.ok) lastGood = (await res.json()) as Content;
     return lastGood;
   } catch (err) {

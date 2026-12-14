@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
-  "name": "novabloom",
+  "name": "novabloom-tech",
   "main": "backend/src/worker.ts",
   "compatibility_date": "2025-12-01",
   "assets": {
