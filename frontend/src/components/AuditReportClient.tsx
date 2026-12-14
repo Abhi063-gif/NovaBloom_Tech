@@ -62,7 +62,7 @@ export function AuditReportClient({ initialToken }: { initialToken?: string }) {
           <p className="t-body mt-4 text-muted">This report link may be invalid, expired, or still running. Check your inbox or request a fresh audit.</p>
           <div className="mt-8 flex justify-center gap-4">
             <Button href="/free-audit">Request free audit</Button>
-            <Button href="/" variant="secondary">Back to home</Button>
+            <Button href="/" variant="ghost">Back to home</Button>
           </div>
         </div>
       </Section>
