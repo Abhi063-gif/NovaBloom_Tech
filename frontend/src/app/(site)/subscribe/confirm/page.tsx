@@ -6,11 +6,10 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "Confirm your subscription", description: "Confirm your NovaBloom newsletter subscription.", path: "/subscribe/confirm", noindex: true });
 
-export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
-  const { token = "" } = await searchParams;
+export default function ConfirmPage() {
   return (
     <Hero label="Newsletter" title="Almost done" image={img.hero} actions={false}>
-      <ConfirmSubscription token={token} />
+      <ConfirmSubscription />
       <div className="mt-8"><Button href="/">Back to home</Button></div>
     </Hero>
   );

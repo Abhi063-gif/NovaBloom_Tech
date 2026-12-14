@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { budgetOptions } from "@/content/forms";
 import { postJson } from "@/lib/api";
 import { Button } from "./Button";
@@ -57,11 +57,23 @@ export function ContactForm({ services }: { services: string[] }) {
 export function AuditForm({ defaults = {} }: { defaults?: { url?: string; email?: string } }) {
   const router = useRouter();
   const { state, submit } = useSubmit("/api/audits", () => router.push("/thank-you/audit"));
+  const [urlValue, setUrlValue] = useState(defaults.url ?? "");
+  const [emailValue, setEmailValue] = useState(defaults.email ?? "");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const u = defaults.url ?? q.get("url") ?? "";
+    const em = defaults.email ?? q.get("email") ?? "";
+    async function syncDefaults() {
+      if (u) setUrlValue(u);
+      if (em) setEmailValue(em);
+    }
+    void syncDefaults();
+  }, [defaults.url, defaults.email]);
   const f = state.fields;
   return (
     <form onSubmit={submit} className="relative grid gap-5" aria-label="Free audit request">
-      <Field label="Website URL" name="website_url" type="url" placeholder="https://yourwebsite.com" defaultValue={defaults.url} required error={f.website_url} />
-      <Field label="Email" name="email" type="email" placeholder="you@company.com" defaultValue={defaults.email} autoComplete="email" required error={f.email} />
+      <Field label="Website URL" name="website_url" type="url" placeholder="https://yourwebsite.com" value={urlValue} onChange={(e) => setUrlValue(e.target.value)} required error={f.website_url} />
+      <Field label="Email" name="email" type="email" placeholder="you@company.com" value={emailValue} onChange={(e) => setEmailValue(e.target.value)} autoComplete="email" required error={f.email} />
       <Field label="Your name" name="name" placeholder="Your name" autoComplete="name" required error={f.name} />
       <Honeypot />
       <div>
