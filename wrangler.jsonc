@@ -18,10 +18,11 @@
       "migrations_table": "cf_migrations"
     }
   ],
+  // SEED_ADMIN_EMAIL is intentionally NOT set here: it lives in the Cloudflare dashboard
+  // (per-account), where it can be edited freely, and dashboard values override config vars.
   "vars": {
     "NODE_ENV": "production",
     "ADMIN_ALERT_EMAIL": "admin@novabloomtech.in",
-    "MAIL_FROM": "admin@novabloomtech.in",
-    "SEED_ADMIN_EMAIL": "admin@novabloom.example"
+    "MAIL_FROM": "admin@novabloomtech.in"
   }
 }
