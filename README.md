@@ -34,9 +34,9 @@ cd frontend; npm run lint; npm run typecheck; npm test; npm run build; npm run t
 Runs on the **Cloudflare Free plan** as a single Worker (`novabloom`) serving static Next.js assets (`frontend/out/`) plus the `/api/*` backend (`backend/src/worker.ts`) backed by **Cloudflare D1 (SQLite SQL)** and optional **Resend** HTTP email.
 
 1. **Create a D1 SQL database** in **Cloudflare Dashboard → Storage & Databases → D1 SQL Database → Create** (name: `novabloom-db`).
-2. **Initialize the SQL tables & starter content** in **D1 → Console** (paste and run in order):
-   - `backend/src/schema.d1.sql`
-   - `backend/d1/seed.sql`
+2. **Tables and starter content are applied automatically** on `wrangler deploy` via the `migrations/` folder (wired in `wrangler.jsonc` → `migrations_dir`). No manual D1 Console steps are needed for a fresh database.
+   - The migration files are mirrors of `backend/src/schema.d1.sql` and `backend/d1/seed.sql` — keep them in sync if you change the schema or seed.
+   - If a database was already created but never had the tables (every `/api/*` returns 500 `{"error":"Something went wrong"}`), run once: `npx wrangler d1 execute novabloom-db --remote --file migrations/0001_schema.sql && npx wrangler d1 execute novabloom-db --remote --file migrations/0002_seed.sql`, then redeploy.
 3. **Copy your D1 Database ID** into `wrangler.jsonc` (`"database_id": "<your-id>"`), then commit and push to GitHub.
 4. **Connect GitHub in Cloudflare Dashboard → Workers & Pages → Create → Import a repository**:
    - **Build command:** `npm run cf:install && npm run cf:build`

@@ -645,7 +645,9 @@ export function createWorkerApiApp(
     async fetch(req: Request, ctx?: WorkerContextLike): Promise<Response> {
       try {
         return await route(req, ctx);
-      } catch {
+      } catch (e) {
+        // Log the real cause (visible in Cloudflare worker logs / dashboard -> Logs) so a 500 is diagnosable.
+        console.error(`NovaBloom API error on ${req.method} ${req.url}:`, e);
         return json({ error: "Something went wrong" }, 500);
       }
     },
