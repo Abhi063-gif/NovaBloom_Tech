@@ -316,12 +316,12 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const [leads, audits, subs, posts] = await Promise.all([store.list("leads"), store.list("audit_requests"), store.list("newsletter_subscribers"), store.list("blog_posts")]);
     const byStatus: Record<string, number> = {};
     for (const l of leads) byStatus[String(l.status)] = (byStatus[String(l.status)] ?? 0) + 1;
-    res.json({ leads: leads.length, leadsByStatus: byStatus, audits: audits.length, subscribers: subs.length, posts: posts.length, mailConfigured: Boolean(config.smtp.host) });
+    res.json({ leads: leads.length, leadsByStatus: byStatus, audits: audits.length, subscribers: subs.length, posts: posts.length, mailConfigured: Boolean(config.resendApiKey || config.smtp.host) });
   });
 
   admin.post("/mail/test", async (req: AuthedRequest, res) => {
     if (req.auth?.role !== "admin") return void res.status(403).json({ error: "Forbidden" });
-    if (!config.smtp.host) return void res.status(400).json({ error: "Mail is not configured on the server." });
+    if (!config.resendApiKey && !config.smtp.host) return void res.status(400).json({ error: "Mail is not configured on the server." });
     const me = await store.get("users", req.auth.id);
     const to = String(me?.email || config.adminEmail);
     try {

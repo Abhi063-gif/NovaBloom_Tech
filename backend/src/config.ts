@@ -11,6 +11,7 @@ export const config = {
   siteUrl: env.SITE_URL ?? "http://localhost:3000",
   db: { host: env.DB_HOST ?? "127.0.0.1", port: Number(env.DB_PORT ?? 3306), user: env.DB_USER ?? "", password: env.DB_PASSWORD ?? "", database: env.DB_NAME ?? "novabloom", ...(env.DB_SSL === "true" ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } } : {}) },
   smtp: { host: env.SMTP_HOST ?? "", port: Number(env.SMTP_PORT ?? 587), user: env.SMTP_USER ?? "", pass: env.SMTP_PASS ?? "" },
+  resendApiKey: env.RESEND_API_KEY ?? "",
   mailFrom: env.MAIL_FROM ?? "admin@novabloomtech.in",
   adminEmail: env.ADMIN_ALERT_EMAIL ?? "admin@novabloomtech.in",
   uploadDir: env.UPLOAD_DIR ?? "uploads",

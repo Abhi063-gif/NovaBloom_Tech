@@ -1,11 +1,13 @@
 import nodemailer from "nodemailer";
 import { config } from "./config.js";
+import { createResendMailer } from "./resendMailer.js";
 
 export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
 export type Mailer = (mail: Mail) => Promise<void>;
 
-/** SMTP mailer. With no SMTP_HOST it does nothing, so forms still work in development. */
+/** Resend HTTP API when RESEND_API_KEY is set, otherwise SMTP mailer. With no host/key it no-ops so forms still work in development. */
 export function createMailer(): Mailer {
+  if (config.resendApiKey) return createResendMailer(config.resendApiKey, config.mailFrom);
   if (!config.smtp.host) return async () => undefined;
   const transport = nodemailer.createTransport({
     host: config.smtp.host,
