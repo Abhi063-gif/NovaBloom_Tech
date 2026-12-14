@@ -36,15 +36,15 @@ export function CookieBanner() {
   const choose = (v: Consent) => setConsent(v);
   return (
     <>
-      <div role="region" aria-label="Cookie consent" className="on-dark glass fixed inset-x-4 bottom-4 z-60 mx-auto flex max-w-[1200px] flex-col gap-4 rounded-panel p-5 text-bg shadow-soft md:flex-row md:items-center md:justify-between md:gap-8 md:px-8">
-        <div className="max-w-2xl">
+      <div role="region" aria-label="Cookie consent" className="on-dark fixed inset-x-4 bottom-4 z-60 flex flex-col gap-4 rounded-panel border border-blue bg-navy p-5 text-bg shadow-soft sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-md">
+        <div>
           <p className="font-semibold">We value your privacy</p>
-          <p className="t-small mt-1 text-line">We use essential cookies to run the site and optional analytics cookies to improve it. You can accept all, decline non-essential, or manage your choices.</p>
+          <p className="t-small mt-1 text-line">We use essential cookies to run the site and optional analytics cookies to improve it.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => setManaging(true)} className="cursor-pointer text-sm font-semibold underline underline-offset-4">Manage</button>
-          <Button variant="ghost" onClick={() => choose("essential")} className="min-h-11!">Decline non-essential</Button>
-          <Button onClick={() => choose("all")} className="min-h-11!">Accept all</Button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button onClick={() => choose("all")} className="min-h-10! px-5!">Accept all</Button>
+          <Button variant="ghost" onClick={() => choose("essential")} className="min-h-10! px-4!">Decline non-essential</Button>
+          <button type="button" onClick={() => setManaging(true)} className="ml-auto cursor-pointer text-sm font-semibold text-line underline underline-offset-4 hover:text-bg">Manage</button>
         </div>
       </div>
       {managing && <Preferences onClose={() => setManaging(false)} />}
