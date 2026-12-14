@@ -14,5 +14,16 @@ if (!fs.existsSync(outIndex)) {
   await buildSite();
 }
 
+// Apply D1 migrations automatically when the build token has D1 permissions (idempotent).
+const mig = spawnSync(npxCmd, ["wrangler", "d1", "migrations", "apply", "novabloom-db", "--remote"], {
+  cwd: root,
+  stdio: "inherit",
+  shell: isWin,
+  env: { ...process.env, CI: "true" },
+});
+if (mig.status !== 0) {
+  console.warn("Note: automatic D1 migration skipped/failed (if tables already exist in D1 Console, continuing deploy).");
+}
+
 const res = spawnSync(npxCmd, ["wrangler", "deploy"], { cwd: root, stdio: "inherit", shell: isWin });
 process.exit(res.status ?? 0);
