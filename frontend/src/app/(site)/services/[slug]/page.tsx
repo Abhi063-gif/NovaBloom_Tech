@@ -67,7 +67,7 @@ export default async function ServicePage({ params }: Params) {
 
       {d.key === "web" && (
         <>
-          {stack.length > 0 && <Section tone="navy" label="Tech stack">
+          {stack.length > 0 && <Section tone="navy" image={img.wave} label="Tech stack">
             <SectionHeader dark label={webExtras.stack.label} title={webExtras.stack.title} />
             <ul className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4" data-stagger>
               {stack.map((t) => <li key={t.title} className="rounded-card border border-bg/15 bg-bg/5 py-8 text-center text-xl font-semibold backdrop-blur-sm">{t.title}</li>)}
@@ -103,7 +103,7 @@ export default async function ServicePage({ params }: Params) {
               <MiniAudit />
             </div>
           </Section>
-          <Section tone="navy" label="Sample report">
+          <Section tone="navy" image={img.wave} label="Sample report">
             <div className="grid items-center gap-12 lg:grid-cols-2">
               <div data-reveal><p className="t-label mb-4 text-sky">{seoExtras.sample.label}</p><Heading text={seoExtras.sample.title} className="t-h2" /><p className="t-body-lg mt-4 text-line">{seoExtras.sample.text}</p></div>
               <div className="relative aspect-4/3 overflow-hidden rounded-hero shadow-soft" data-reveal>
@@ -136,7 +136,7 @@ export default async function ServicePage({ params }: Params) {
       )}
 
       {d.stats.items.length > 0 && (
-        <Section tone="navy" label="Results">
+        <Section tone="navy" image={img.wave} label="Results">
           <SectionHeader dark label={d.stats.label} title={d.stats.title} />
           <div className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4" data-stagger>{d.stats.items.map((s) => <Stat key={s.label} value={s.value} label={s.label} dark size="t-stat-xl" />)}</div>
         </Section>
