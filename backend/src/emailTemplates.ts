@@ -1,5 +1,4 @@
-import type { AuditReport } from "./audit.js";
-import { config } from "./config.js";
+import type { AuditReport } from "./auditCore.js";
 
 // Brand colours for HTML email. Email clients cannot read CSS variables, so the 8 tokens are repeated here once.
 const C = { navy: "#01214D", blue: "#244A87", sky: "#6D8CC8", coral: "#FF6B5B", tint: "#E8EEF8", bg: "#F7F9FC", muted: "#5B6475", line: "#DCE3EE" };
@@ -24,14 +23,14 @@ function shell(preheader: string, heading: string, body: string, footer = "NovaB
 
 const row = (k: string, v: string) => `<tr><td style="padding:8px 0;color:${C.muted};font-size:13px;width:120px;vertical-align:top">${esc(k)}</td><td style="padding:8px 0;font-weight:600">${esc(v) || "—"}</td></tr>`;
 
-export function leadAlertEmail(l: { name: string; email: string; phone?: string; company?: string; service?: string; budget?: string; message?: string }): string {
+export function leadAlertEmail(l: { name: string; email: string; phone?: string; company?: string; service?: string; budget?: string; message?: string }, siteUrl = ""): string {
   return shell(`New lead from ${l.name}`, "New lead", `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line};border-bottom:1px solid ${C.line};margin:8px 0 24px">${row("Name", l.name)}${row("Email", l.email)}${row("Phone", l.phone ?? "")}${row("Company", l.company ?? "")}${row("Service", l.service ?? "")}${row("Budget", l.budget ?? "")}</table>
-<p style="margin:0 0 8px;color:${C.muted};font-size:13px">Message</p><p style="margin:0 0 28px;background:${C.bg};border:1px solid ${C.line};border-radius:12px;padding:16px">${esc(l.message ?? "").replace(/\n/g, "<br>")}</p>${button(`${config.siteUrl}/admin/leads`, "Open in admin")}`,
+<p style="margin:0 0 8px;color:${C.muted};font-size:13px">Message</p><p style="margin:0 0 28px;background:${C.bg};border:1px solid ${C.line};border-radius:12px;padding:16px">${esc(l.message ?? "").replace(/\n/g, "<br>")}</p>${button(`${siteUrl}/admin/leads`, "Open in admin")}`,
   "You get this because lead alerts are on in Admin → Settings.");
 }
 
-export function leadReplyEmail(name: string): string {
-  return shell("We got your message", "Thanks, we’ve got it", `<p style="margin:0 0 24px">Hi ${esc(name)}, thanks for contacting NovaBloom. A real person will reply within one business day.</p>${button(`${config.siteUrl}/portfolio`, "See recent work")}`);
+export function leadReplyEmail(name: string, siteUrl = ""): string {
+  return shell("We got your message", "Thanks, we’ve got it", `<p style="margin:0 0 24px">Hi ${esc(name)}, thanks for contacting NovaBloom. A real person will reply within one business day.</p>${button(`${siteUrl}/portfolio`, "See recent work")}`);
 }
 
 export function auditReportEmail(name: string, r: AuditReport, reportUrl: string): string {

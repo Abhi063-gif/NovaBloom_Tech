@@ -235,10 +235,10 @@ export function createWorkerApiApp(
       const lead = await store.create("leads", { ...data, status: "new" });
       const settings = await store.getSettings();
       if (settings.notify_leads !== "0") {
-        schedule(ctx, mail({ to: cfg.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d) }));
+        schedule(ctx, mail({ to: cfg.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d, cfg.siteUrl) }));
       }
       if (settings.auto_reply !== "0") {
-        schedule(ctx, mail({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name) }));
+        schedule(ctx, mail({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name, cfg.siteUrl) }));
       }
       return json({ ok: true, id: lead.id }, 201);
     }

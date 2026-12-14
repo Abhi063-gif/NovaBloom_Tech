@@ -132,8 +132,8 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const { hp: _hp, ...data } = d;
     const lead = await store.create("leads", { ...data, status: "new" });
     const cfg = await store.getSettings();
-    if (cfg.notify_leads !== "0") notify({ to: config.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d) });
-    if (cfg.auto_reply !== "0") notify({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name) });
+    if (cfg.notify_leads !== "0") notify({ to: config.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d, config.siteUrl) });
+    if (cfg.auto_reply !== "0") notify({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name, config.siteUrl) });
     res.status(201).json({ ok: true, id: lead.id });
   });
 
