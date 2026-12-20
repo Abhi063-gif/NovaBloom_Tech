@@ -44,11 +44,13 @@ const SECURITY_HEADERS: Record<string, string> = {
   ].join("; "),
 };
 
-function withSecurityHeaders(res: Response): Response {
+function withSecurityHeaders(res: Response, hostname = ""): Response {
   const ct = res.headers.get("content-type") ?? "";
   if (!ct.includes("text/html")) return res;
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  // The workers.dev address duplicates the real domain; keep it out of search results.
+  if (hostname.endsWith(".workers.dev")) headers.set("X-Robots-Tag", "noindex");
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
@@ -116,16 +118,16 @@ export default {
     if (/^\/audit\/[^/]+\/?$/.test(url.pathname) && !url.pathname.endsWith(".html")) {
       const shellUrl = new URL("/audit/report/", url.origin);
       const shell = await env.ASSETS.fetch(new Request(shellUrl.toString(), request));
-      return withSecurityHeaders(shell);
+      return withSecurityHeaders(shell, url.hostname);
     }
 
     const assetRes = await env.ASSETS.fetch(request);
     if (assetRes.status === 404) {
       const notFound = await env.ASSETS.fetch(new Request(new URL("/404.html", url.origin).toString(), request));
       if (notFound.status === 200) {
-        return withSecurityHeaders(new Response(notFound.body, { status: 404, headers: notFound.headers }));
+        return withSecurityHeaders(new Response(notFound.body, { status: 404, headers: notFound.headers }), url.hostname);
       }
     }
-    return withSecurityHeaders(assetRes);
+    return withSecurityHeaders(assetRes, url.hostname);
   },
 };

@@ -33,7 +33,7 @@ export default async function ArticlePage({ params }: Params) {
     <>
       <JsonLd data={[
         breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: p.title, path }]),
-        { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date, author: { "@type": "Organization", name: p.author }, publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/brand/symbol-color.svg` } }, mainEntityOfPage: `${site.url}${path}`, image: `${site.url}/og.jpg` },
+        { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date, author: { "@type": "Organization", name: p.author }, publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/brand/symbol-color-512.png` } }, mainEntityOfPage: `${site.url}${path}`, image: `${site.url}/og.jpg` },
       ]} />
       <Hero label={p.category} title={accentTitle(p.title)} text={`${p.read} · ${site.name} · ${date}`} image={p.cover || img.hero} actions={false} compact />
       <Section label="Article" className="!py-[4.5rem]">

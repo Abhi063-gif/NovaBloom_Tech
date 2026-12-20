@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/content/site";
+import { nav, site } from "@/content/site";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 
@@ -54,17 +54,25 @@ export function Nav() {
       </div>
 
       {open && (
-        <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="on-dark fixed inset-0 z-[70] flex flex-col bg-navy px-6 pb-10 pt-6 text-bg">
-          <div className="flex h-11 items-center justify-between">
+        <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="on-dark gradient-signature fixed inset-0 z-[70] flex flex-col overflow-y-auto px-6 pb-8 pt-4 text-bg">
+          <div className="flex h-[68px] shrink-0 items-center justify-between">
             <Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={258} height={44} className="h-9 w-auto" />
-            <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-pill px-3 text-sm font-semibold">Close <Icon name="close" size={20} /></button>
+            <button ref={closeRef} type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill border border-bg/30 bg-bg/10 transition-colors hover:bg-bg/20"><Icon name="close" size={20} /></button>
           </div>
-          <ul className="mt-10 flex flex-1 flex-col gap-5">
+          <ul className="menu-list mt-4 flex flex-col border-t border-bg/15">
             {menu.map((l) => (
-              <li key={l.href}><Link href={l.href} aria-current={active(l.href)} className="block text-3xl font-semibold aria-[current=page]:text-coral">{l.label}</Link></li>
+              <li key={l.href} className="border-b border-bg/15">
+                <Link href={l.href} aria-current={active(l.href)} className="group flex min-h-16 items-center justify-between text-[1.375rem] font-semibold leading-7 transition-colors aria-[current=page]:text-coral">
+                  {l.label}
+                  <Icon name="arrow" size={20} className="text-sky transition-transform duration-300 group-hover:translate-x-1 group-aria-[current=page]:text-coral" />
+                </Link>
+              </li>
             ))}
           </ul>
-          <Button href="/contact" className="w-full">Book a Call</Button>
+          <div className="mt-auto flex flex-col gap-4 pt-10">
+            <Button href="/contact" className="w-full">Book a Call</Button>
+            <p className="t-small text-center text-line"><a href={`mailto:${site.email}`} className="font-semibold text-bg underline underline-offset-4">{site.email}</a></p>
+          </div>
         </div>
       )}
     </>

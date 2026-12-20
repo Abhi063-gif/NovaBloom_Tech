@@ -36,15 +36,17 @@ export function CookieBanner() {
   const choose = (v: Consent) => setConsent(v);
   return (
     <>
-      <div role="region" aria-label="Cookie consent" className="on-dark fixed inset-x-4 bottom-4 z-60 flex flex-col gap-4 rounded-panel border border-blue bg-navy p-5 text-bg shadow-soft sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-md">
+      <div role="region" aria-label="Cookie consent" className="on-dark fixed inset-x-3 bottom-3 z-60 flex flex-col gap-3 rounded-panel border border-bg/20 bg-navy p-4 text-bg shadow-soft sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-md sm:gap-4 sm:p-5">
         <div>
-          <p className="font-semibold">We value your privacy</p>
-          <p className="t-small mt-1 text-line">We use essential cookies to run the site and optional analytics cookies to improve it.</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="font-semibold">We value your privacy</p>
+            <button type="button" onClick={() => setManaging(true)} className="cursor-pointer rounded-pill px-2 py-1 text-sm font-semibold text-line underline underline-offset-4 hover:text-bg">Manage</button>
+          </div>
+          <p className="t-small mt-1 text-line">Essential cookies run the site. Optional analytics cookies help us improve it.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button onClick={() => choose("all")} className="min-h-10! px-5!">Accept all</Button>
-          <Button variant="ghost" onClick={() => choose("essential")} className="min-h-10! px-4!">Decline non-essential</Button>
-          <button type="button" onClick={() => setManaging(true)} className="ml-auto cursor-pointer text-sm font-semibold text-line underline underline-offset-4 hover:text-bg">Manage</button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button onClick={() => choose("all")} className="min-h-10! px-3!">Accept all</Button>
+          <Button variant="ghost" aria-label="Decline non-essential cookies" onClick={() => choose("essential")} className="min-h-10! px-3!">Decline</Button>
         </div>
       </div>
       {managing && <Preferences onClose={() => setManaging(false)} />}

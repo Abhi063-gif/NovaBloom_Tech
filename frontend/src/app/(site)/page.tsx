@@ -4,14 +4,13 @@ import { CtaBand } from "@/components/CtaBand";
 import { Hero } from "@/components/Hero";
 import { Accent, SectionHeader } from "@/components/Heading";
 import { Icon } from "@/components/Icon";
-import { JsonLd } from "@/components/JsonLd";
 import { Section } from "@/components/Section";
 import { Showcase3D } from "@/components/Showcase3D";
 import { Testimonials } from "@/components/Testimonials";
 import { PostCard, ProjectCard } from "@/components/blocks";
 import { Button } from "@/components/Button";
 import { home } from "@/content/home";
-import { getList, getPosts, getProjects, getReviews, getServices, getSite, getStats } from "@/lib/cms";
+import { getList, getPosts, getProjects, getReviews, getServices, getStats } from "@/lib/cms";
 import { img } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -25,12 +24,11 @@ const whyIcons = ["person", "sparkle", "chart", "bolt"];
 
 export default async function HomePage() {
   const { hero } = home;
-  const [posts, projects, reviews, site, serviceList, stats, trusted, process, why] = await Promise.all([getPosts(), getProjects(), getReviews(), getSite(), getServices(), getStats("home"), getList("trusted"), getList("process"), getList("why")]);
+  const [posts, projects, reviews, serviceList, stats, trusted, process, why] = await Promise.all([getPosts(), getProjects(), getReviews(), getServices(), getStats("home"), getList("trusted"), getList("process"), getList("why")]);
   const [mainService, ...sideServices] = serviceList;
   const teaser = (key: string, fallback: { title: string; text: string }) => home.services.teasers[key] ?? { ...fallback, cta: "Explore", tag: key };
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: site.name, url: site.url, description: site.description }} />
       <Hero home label={hero.label} title={hero.title} text={hero.text} image={img.hero} chips={hero.chips}>
         {stats.length > 0 && (
           <ul className="mt-16 grid w-full grid-cols-2 gap-5 lg:grid-cols-4" data-stagger>

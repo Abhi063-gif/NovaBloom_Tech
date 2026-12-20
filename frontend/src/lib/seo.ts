@@ -11,21 +11,39 @@ export function pageMetadata({ title, description, path, image = "/og.jpg", noin
     description,
     alternates: { canonical: path },
     robots: noindex ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    openGraph: { title: { absolute: full }, description, url, siteName: site.name, type, locale: "en", images: [{ url: image, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }] },
+    openGraph: { title: { absolute: full }, description, url, siteName: site.name, type, locale: "en_IN", images: [{ url: image, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }] },
     twitter: { card: "summary_large_image", title: { absolute: full }, description, images: [image] },
   };
 }
 
+export const orgId = `${site.url}/#organization`;
+export const websiteId = `${site.url}/#website`;
+const phones = site.phone.split(";").map((p) => p.trim()).filter(Boolean);
+
+/** One Organization + WebSite graph, shared by every page so the brand is a single entity ("novabloom" brand searches). */
 export const orgJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.name,
-  url: site.url,
-  logo: `${site.url}/brand/symbol-color.svg`,
-  description: site.description,
-  email: site.email,
-  telephone: site.phone.split(";")[0]?.trim(),
-  contactPoint: [{ "@type": "ContactPoint", contactType: "sales", email: site.email, telephone: site.phone.split(";")[0]?.trim(), availableLanguage: "en" }],
+  "@graph": [
+    {
+      "@type": ["Organization", "ProfessionalService"],
+      "@id": orgId,
+      name: site.name,
+      alternateName: site.alternateNames,
+      url: site.url,
+      logo: { "@type": "ImageObject", url: `${site.url}/brand/symbol-color-512.png`, width: 512, height: 512 },
+      image: `${site.url}/og.jpg`,
+      description: site.description,
+      slogan: site.tagline,
+      email: site.email,
+      telephone: phones[0],
+      areaServed: "Worldwide",
+      knowsAbout: ["Web development", "Search engine optimisation", "Answer engine optimisation", "Generative engine optimisation", "Social media management", "Digital marketing"],
+      makesOffer: ["web-development", "seo-aeo", "social-media"].map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", url: `${site.url}/services/${s}` } })),
+      contactPoint: phones.map((telephone) => ({ "@type": "ContactPoint", contactType: "sales", email: site.email, telephone, availableLanguage: ["en"] })),
+      ...(site.social.length ? { sameAs: site.social } : {}),
+    },
+    { "@type": "WebSite", "@id": websiteId, name: site.name, alternateName: site.alternateNames, url: site.url, description: site.description, inLanguage: "en-IN", publisher: { "@id": orgId } },
+  ],
 };
 
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({
@@ -46,6 +64,7 @@ export const serviceJsonLd = (name: string, description: string, path: string) =
   name,
   description,
   url: `${site.url}${path}`,
-  provider: { "@type": "Organization", name: site.name, url: site.url },
+  provider: { "@id": orgId },
+  serviceType: name,
   areaServed: "Worldwide",
 });
