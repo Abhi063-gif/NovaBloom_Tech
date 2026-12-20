@@ -24,7 +24,7 @@ export const nav = [
 ] as const;
 
 export const footer = {
-  blurb: "Websites that work. Brands that bloom. Web development, SEO & AEO and social media management for growing businesses.",
+  blurb: "Fast websites, search that gets you found on Google and in AI answers, and social that builds an audience. One accountable team to help your brand bloom.",
   links: [
     { label: "Portfolio", href: "/portfolio" },
     { label: "Pricing", href: "/pricing" },
