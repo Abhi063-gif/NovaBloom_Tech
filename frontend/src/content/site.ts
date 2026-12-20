@@ -9,7 +9,7 @@ export const site = {
   whatsapp: "+91 628 453 3286; +91 708 718 5027",
   booking: "https://cal.com/novabloom", // placeholder
   /** Other names people search for, used in structured data so "Nova Bloom" and "NovaBloom Tech" resolve to this brand. */
-  alternateNames: ["Nova Bloom", "NovaBloom Tech"],
+  alternateNames: ["Nova Bloom", "NovaBloom Tech", "Nova Bloom Tech", "NovaBloomTech", "novabloomtech", "Novabloom", "novabloom"],
   /** Official profile URLs for the Organization "sameAs" list. TODO(copy): add the remaining profiles (Facebook, X, YouTube) when they exist. */
   social: ["https://www.instagram.com/novabloom.tech/", "https://www.linkedin.com/company/novabloom-tech/"] as string[],
 } as const;
