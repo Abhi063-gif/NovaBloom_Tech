@@ -31,14 +31,14 @@ export default function SettingsPage() {
     const body: Record<string, string> = {};
     for (const [k] of fields) body[k] = String(fd.get(k) ?? "");
     for (const [k] of toggles) body[k] = fd.get(k) ? "1" : "0";
-    try { await adminFetch("/admin/settings", { method: "PUT", body }); setMsg("Settings saved. The public site updates within a minute."); } catch (err) { setMsg(err instanceof Error ? err.message : "Could not save."); }
+    try { await adminFetch("/admin/settings", { method: "PUT", body }); setMsg("Settings saved. Public pages update on next load."); } catch (err) { setMsg(err instanceof Error ? err.message : "Could not save."); }
   };
   const changePassword = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
     setPwMsg(""); setPwErr({});
-    try { await adminFetch("/auth/password", { method: "POST", body: { current: fd.get("current"), next: fd.get("next") } }); setPwMsg("Password changed."); form.reset(); }
+    try { await adminFetch("/auth/password", { method: "POST", body: { current: fd.get("current"), next: fd.get("next") } }); setPwMsg("Password updated."); form.reset(); }
     catch (err) { if (err instanceof ApiError) { setPwErr(err.fields); setPwMsg(Object.keys(err.fields).length ? "" : err.message); } }
   };
 
@@ -58,35 +58,76 @@ export default function SettingsPage() {
   const readOnly = me.role !== "admin";
   return (
     <div>
-      <h1 className="text-3xl font-bold">Settings</h1>
-      <form onSubmit={save} className="card mt-8 max-w-2xl !p-8" aria-label="Site and contact details">
-        <h2 className="text-lg font-semibold">Site & contact details</h2>
-        <fieldset disabled={readOnly} className="mt-6 grid gap-5 sm:grid-cols-2">
-          {fields.map(([k, l]) => <Field key={k} label={l} name={k} defaultValue={values[k] ?? ""} />)}
-        </fieldset>
-        <h2 className="mt-8 text-lg font-semibold">Notifications & site status</h2>
-        <fieldset disabled={readOnly} className="mt-4 grid gap-4">
-          {toggles.map(([k, l]) => <label key={k} className="flex items-start gap-3"><input type="checkbox" name={k} defaultChecked={k === "maintenance_mode" ? values[k] === "1" : values[k] !== "0"} className="mt-1 size-5 accent-blue" /><span>{l}</span></label>)}
-        </fieldset>
-        <p className="t-small mt-4 text-muted">{mailOk === null ? "" : mailOk ? "Email sending is configured on the server." : "Email is not configured on the server, so no emails are sent yet. Add SMTP details to backend/.env."} Passwords and API keys belong in server environment variables, never in this panel.</p>
-        {!readOnly && (
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Button type="submit">Save settings</Button>
-            {mailOk && <Button variant="ghost" onClick={() => void sendTestMail()} disabled={testingMail}>{testingMail ? "Sending test…" : "Send test email"}</Button>}
-            {msg && <p role="status" className="t-small">{msg}</p>}
-            {mailMsg && <p role="status" className="t-small font-semibold">{mailMsg}</p>}
-          </div>
-        )}
-      </form>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-3xl font-bold">Settings</h1>
+        {readOnly && <span className="rounded-pill bg-tint px-3 py-1 text-xs font-semibold text-blue">Read-only · change password below</span>}
+      </div>
+      <p className="t-small mt-1.5 text-muted">Manage site details, notification preferences, mail delivery checks, and your account password.</p>
 
-      <form onSubmit={changePassword} className="card mt-8 max-w-2xl !p-8" aria-label="Change password">
-        <h2 className="text-lg font-semibold">Change your password</h2>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <Field label="Current password" name="current" type="password" autoComplete="current-password" required error={pwErr.current} />
-          <Field label="New password (10+ characters)" name="next" type="password" autoComplete="new-password" required minLength={10} error={pwErr.next} />
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <form onSubmit={save} className="card p-6! sm:p-8!" aria-label="Site and contact details">
+          <h2 className="text-lg font-semibold">Site & contact details</h2>
+          <fieldset disabled={readOnly} className="mt-5 grid gap-4 sm:grid-cols-2">
+            {fields.map(([k, l]) => <Field key={k} label={l} name={k} defaultValue={values[k] ?? ""} />)}
+          </fieldset>
+
+          <h2 className="mt-8 border-t border-line pt-6 text-lg font-semibold">Notifications & site status</h2>
+          <fieldset disabled={readOnly} className="mt-4 grid gap-3">
+            {toggles.map(([k, l]) => (
+              <label key={k} className="flex cursor-pointer items-center gap-3 rounded-input border border-line bg-tint/40 px-4 py-3 text-[0.9375rem] transition-colors hover:border-sky">
+                <input type="checkbox" name={k} defaultChecked={k === "maintenance_mode" ? values[k] === "1" : values[k] !== "0"} className="size-4.5 shrink-0 accent-blue" />
+                <span>{l}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          {!readOnly && (
+            <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-line pt-5">
+              <Button type="submit" className="min-h-10! px-5! text-sm!">Save settings</Button>
+              {msg && <p role="status" className="t-small font-semibold text-navy">{msg}</p>}
+            </div>
+          )}
+        </form>
+
+        <div className="space-y-6">
+          <section className="card p-6! sm:p-8!" aria-label="Email delivery">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Email delivery</h2>
+              {mailOk !== null && (
+                <span className={`pill ${mailOk ? "pill-active" : "pill-hidden"}`}>{mailOk ? "Configured" : "Not configured"}</span>
+              )}
+            </div>
+            <p className="t-small mt-3 text-muted">
+              {mailOk === null
+                ? "Checking server mail configuration…"
+                : mailOk
+                  ? "Email sending is configured on the server via Worker secrets and environment variables."
+                  : "Email sending is not configured on the server yet. Add your mail API key or SMTP credentials in Cloudflare Worker settings."}
+            </p>
+            <p className="t-small mt-2 text-muted">Passwords and API keys belong in server secrets, never inside the CMS.</p>
+            {!readOnly && mailOk && (
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+                <Button variant="ghost" className="min-h-10! px-5! text-sm!" onClick={() => void sendTestMail()} disabled={testingMail}>
+                  {testingMail ? "Sending test…" : "Send test email"}
+                </Button>
+                {mailMsg && <p role="status" className="t-small font-semibold text-navy">{mailMsg}</p>}
+              </div>
+            )}
+          </section>
+
+          <form onSubmit={changePassword} className="card p-6! sm:p-8!" aria-label="Change password">
+            <h2 className="text-lg font-semibold">Change your password</h2>
+            <div className="mt-5 grid gap-4">
+              <Field label="Current password" name="current" type="password" autoComplete="current-password" required error={pwErr.current} />
+              <Field label="New password (10+ characters)" name="next" type="password" autoComplete="new-password" required minLength={10} error={pwErr.next} />
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-line pt-5">
+              <Button type="submit" className="min-h-10! px-5! text-sm!">Update password</Button>
+              {pwMsg && <p role="status" className="t-small font-semibold text-navy">{pwMsg}</p>}
+            </div>
+          </form>
         </div>
-        <div className="mt-6 flex items-center gap-4"><Button type="submit">Update password</Button>{pwMsg && <p role="status" className="t-small">{pwMsg}</p>}</div>
-      </form>
+      </div>
     </div>
   );
 }

@@ -24,13 +24,15 @@ export default function ResetPage() {
       <div className="w-full max-w-md rounded-panel border border-line bg-bg p-8 shadow-soft sm:p-10">
         <Image src="/brand/horizontal-color.svg" alt="NovaBloom" width={164} height={28} className="h-7 w-auto" priority />
         <h1 className="mt-8 text-3xl font-bold">Choose a new password</h1>
-        {done ? <p role="status" className="mt-4 text-muted">Your password is updated. You can now <Link href="/admin/login" className="font-semibold text-blue underline">sign in</Link>.</p> : (
+        <p className="mt-2 text-muted">Set a strong password of at least 10 characters.</p>
+        {done ? <p role="status" className="mt-6 rounded-input border border-line bg-tint p-4 text-sm font-medium text-navy">Your password is updated. You can now <Link href="/admin/login" className="font-semibold text-blue underline">sign in</Link>.</p> : (
           <form onSubmit={submit} className="mt-8 grid gap-5" aria-label="Set a new password">
             <Field label="New password (10+ characters)" name="password" type="password" autoComplete="new-password" required minLength={10} error={fields.password} />
-            {error && <p role="alert" className="field-error">{error}</p>}
+            {error && <p role="alert" className="rounded-input border border-coral bg-tint px-4 py-3 text-sm font-medium text-navy">{error}</p>}
             <Button type="submit" disabled={busy} className="w-full">{busy ? "Saving…" : "Set new password"}</Button>
           </form>
         )}
+        <p className="t-small mt-6"><Link href="/admin/login" className="font-semibold text-blue hover:text-navy">Back to sign in</Link></p>
       </div>
     </main>
   );

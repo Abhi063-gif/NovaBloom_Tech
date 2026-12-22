@@ -29,17 +29,23 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [router]);
 
   const logout = async () => { await adminFetch("/auth/logout", { method: "POST" }).catch(() => undefined); router.replace("/admin/login"); };
-  if (!me) return <div data-admin className="flex min-h-screen items-center justify-center bg-bg text-muted" role="status">Loading…</div>;
+  if (!me) {
+    return (
+      <div data-admin className="flex min-h-screen items-center justify-center bg-bg text-muted" role="status">
+        <div className="rounded-panel border border-line bg-bg px-6 py-4 text-sm font-medium shadow-soft">Loading workspace…</div>
+      </div>
+    );
+  }
 
   const current = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href)) ? "page" : undefined;
   const nav = (
-    <nav aria-label="Admin" className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-6">
+    <nav aria-label="Admin" className="flex flex-1 flex-col gap-5 overflow-y-auto px-4 py-5">
       {groups.map((g) => (
         <div key={g.title}>
           <p className="t-label mb-2 px-3 text-sky">{g.title}</p>
           <ul className="space-y-1">
             {g.items.filter((i) => !("admin" in i) || me.role === "admin").map((i) => (
-              <li key={i.href}><Link href={i.href} aria-current={current(i.href)} className="block rounded-pill px-4 py-2.5 text-[0.9375rem] font-semibold text-line transition-colors hover:bg-bg/10 aria-[current=page]:bg-coral aria-[current=page]:text-navy">{i.label}</Link></li>
+              <li key={i.href}><Link href={i.href} aria-current={current(i.href)} className="block rounded-pill px-4 py-2 text-[0.9375rem] font-semibold text-line transition-colors hover:bg-bg/10 hover:text-bg aria-[current=page]:bg-coral aria-[current=page]:text-navy">{i.label}</Link></li>
             ))}
           </ul>
         </div>
@@ -51,15 +57,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <MeContext.Provider value={me}>
       <div data-admin className="min-h-screen bg-bg text-navy lg:pl-[248px]">
         <aside className="on-dark fixed inset-y-0 left-0 hidden w-[248px] flex-col bg-navy text-bg lg:flex">
-          <div className="flex h-[76px] items-center px-6"><Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={164} height={28} className="h-7 w-auto" /></div>
+          <div className="flex h-18 items-center border-b border-bg/10 px-6"><Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={164} height={28} className="h-7 w-auto" /></div>
           {nav}
         </aside>
 
-        <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-line bg-bg px-4 lg:px-10">
-          <button type="button" aria-label="Open menu" onClick={() => setMenuFor(pathname)} className="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill lg:hidden"><Icon name="menu" /></button>
-          <p className="t-small hidden text-muted lg:block">Signed in as {me.full_name} · <span className="capitalize">{me.role}</span></p>
-          <p className="font-semibold lg:hidden">NovaBloom Admin</p>
-          <button type="button" onClick={logout} className="btn btn-ghost min-h-10! px-5!">Sign out</button>
+        <header className="sticky top-0 z-30 flex h-18 items-center justify-between gap-4 border-b border-line bg-bg/95 px-4 backdrop-blur-md lg:px-10">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Open menu" onClick={() => setMenuFor(pathname)} className="inline-flex size-10 cursor-pointer items-center justify-center rounded-pill border border-line text-navy hover:bg-tint lg:hidden"><Icon name="menu" /></button>
+            <div className="hidden items-center gap-2.5 lg:flex">
+              <span className="t-small text-muted">Signed in as <strong className="font-semibold text-navy">{me.full_name}</strong></span>
+              <span className={`pill pill-${me.role}`}>{me.role}</span>
+              {Boolean(Number(me.is_main)) && <span className="pill pill-new">Main</span>}
+            </div>
+            <p className="font-semibold lg:hidden">NovaBloom Admin</p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <Link href="/" target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-10! hidden px-4! text-sm! sm:inline-flex">View site</Link>
+            <button type="button" onClick={logout} className="btn btn-dark min-h-10! px-5! text-sm!">Sign out</button>
+          </div>
         </header>
 
         <main className="mx-auto max-w-[1192px] px-4 py-8 pb-28 lg:px-10 lg:pb-12">{children}</main>
@@ -72,8 +87,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {menu && (
           <div className="fixed inset-0 z-70 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" aria-label="Close menu" className="absolute inset-0 cursor-default bg-navy/60" onClick={() => setMenuFor(null)} />
-            <div className="on-dark absolute inset-y-0 left-0 flex w-[280px] flex-col bg-navy text-bg">
-              <div className="flex h-[76px] items-center justify-between px-6"><Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={164} height={28} className="h-7 w-auto" /><button type="button" aria-label="Close menu" onClick={() => setMenuFor(null)} className="cursor-pointer"><Icon name="close" /></button></div>
+            <div className="on-dark absolute inset-y-0 left-0 flex w-[264px] flex-col bg-navy text-bg shadow-soft">
+              <div className="flex h-18 items-center justify-between border-b border-bg/10 px-6">
+                <Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={164} height={28} className="h-7 w-auto" />
+                <button type="button" aria-label="Close menu" onClick={() => setMenuFor(null)} className="inline-flex size-9 cursor-pointer items-center justify-center rounded-pill text-line hover:bg-bg/10 hover:text-bg"><Icon name="close" /></button>
+              </div>
               {nav}
             </div>
           </div>

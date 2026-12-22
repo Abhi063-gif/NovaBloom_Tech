@@ -14,6 +14,7 @@ export default function MediaPage() {
   const canWrite = me.role !== "viewer";
   const [files, setFiles] = useState<File[] | null>(null);
   const [msg, setMsg] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<File | null>(null);
   const load = useCallback(() => { void adminFetch<File[]>("/admin/uploads").then(setFiles).catch(() => setFiles([])); }, []);
@@ -29,32 +30,65 @@ export default function MediaPage() {
     }
     setBusy(false); setMsg(failed ? `${failed} file${failed > 1 ? "s were" : " was"} not valid images under 5 MB.` : "Uploaded."); load();
   };
-  const copy = async (f: File) => { await navigator.clipboard.writeText(f.url).catch(() => undefined); setMsg(`Copied ${f.url}`); };
+  const copy = async (f: File) => {
+    await navigator.clipboard.writeText(f.url).catch(() => undefined);
+    setCopied(f.name);
+    setMsg(`Copied ${f.url}`);
+    window.setTimeout(() => setCopied((cur) => (cur === f.name ? null : cur)), 2000);
+  };
   const remove = async () => { if (!deleting) return; await adminFetch(`/admin/uploads/${deleting.name}`, { method: "DELETE" }); setDeleting(null); setMsg("Deleted."); load(); };
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div><h1 className="text-3xl font-bold">Media</h1>{!canWrite && <p className="t-small mt-1 text-muted">View only for your role.</p>}</div>
-        {canWrite && <label className="btn btn-primary cursor-pointer">{busy ? "Uploading…" : "+ Upload images"}<input type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/gif" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} /></label>}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-bold">Media</h1>
+            {!canWrite && <span className="rounded-pill bg-tint px-3 py-1 text-xs font-semibold text-blue">View only</span>}
+          </div>
+          <p className="t-small mt-1.5 text-muted">Every uploaded image lives here. Deleting a file removes it from storage, so verify it is unused on live pages first.</p>
+        </div>
+        {canWrite && (
+          <label className="btn btn-primary min-h-10! cursor-pointer px-5! text-sm!">
+            {busy ? "Uploading…" : "+ Upload images"}
+            <input type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif,image/gif" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
+          </label>
+        )}
       </div>
-      <p className="t-small mt-2 text-muted">Every image you uploaded from a form lives here. Deleting a file removes it from the server, so check it is not used on a page first.</p>
-      <p role="status" className="t-small mt-3 font-semibold">{msg}</p>
+
+      {msg && <p role="status" className="mt-4 rounded-card border border-line bg-tint px-4 py-3 text-sm font-semibold text-navy">{msg}</p>}
       {files === null && <p className="mt-8 text-muted" role="status">Loading…</p>}
-      {files?.length === 0 && <p className="card mt-8 text-muted">No uploads yet. Upload an image here, or from any form with an image picker.</p>}
+      {files?.length === 0 && <p className="card mt-6 p-6! text-muted">No uploads yet. Upload an image here, or from any form with an image picker.</p>}
+
       <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {files?.map((f) => (
-          <li key={f.name} className="card overflow-hidden !p-0">
-            <div className="relative aspect-[4/3] bg-tint"><Image src={f.url} alt="" fill sizes="280px" className="object-cover" /></div>
-            <div className="p-4"><p className="t-small truncate font-semibold">{f.name}</p><p className="t-small text-muted">{kb(f.size)} · {new Date(f.uploaded_at).toLocaleDateString("en-GB")}</p>
-              <div className="mt-3 flex gap-4 text-[0.9375rem] font-semibold"><button type="button" className="cursor-pointer text-blue underline" onClick={() => void copy(f)}>Copy link</button>{canWrite && <button type="button" className="cursor-pointer text-navy underline" onClick={() => setDeleting(f)}>Delete</button>}</div></div>
+          <li key={f.name} className="card overflow-hidden p-0!">
+            <div className="relative aspect-4/3 border-b border-line bg-tint"><Image src={f.url} alt="" fill sizes="280px" className="object-cover" unoptimized /></div>
+            <div className="p-4">
+              <p className="t-small truncate font-semibold text-navy">{f.name}</p>
+              <p className="t-small mt-0.5 text-muted tabular-nums">{kb(f.size)} · {new Date(f.uploaded_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="inline-flex cursor-pointer items-center rounded-pill border border-line bg-bg px-3 py-1 text-xs font-semibold text-blue transition-colors hover:border-blue hover:bg-tint" onClick={() => void copy(f)}>
+                  {copied === f.name ? "Copied!" : "Copy link"}
+                </button>
+                {canWrite && (
+                  <button type="button" className="inline-flex cursor-pointer items-center rounded-pill border border-line bg-bg px-3 py-1 text-xs font-semibold text-navy transition-colors hover:border-coral hover:bg-tint" onClick={() => setDeleting(f)}>
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
           </li>
         ))}
       </ul>
+
       {deleting && (
         <Modal title="Delete this image?" onClose={() => setDeleting(null)} labelledBy="del-img">
-          <p className="mt-3 text-muted">The file is removed from the server and cannot be restored. Pages that still use it will show a blank image.</p>
-          <div className="mt-6 flex justify-end gap-3"><Button variant="ghost" onClick={() => setDeleting(null)}>Cancel</Button><Button variant="dark" onClick={() => void remove()}>Delete</Button></div>
+          <p className="mt-4 text-muted">The file is removed from storage and cannot be restored. Pages that still reference it will show a missing image.</p>
+          <div className="mt-6 flex justify-end gap-3 border-t border-line pt-5">
+            <Button variant="ghost" className="min-h-10! px-5! text-sm!" onClick={() => setDeleting(null)}>Cancel</Button>
+            <Button variant="dark" className="min-h-10! px-5! text-sm!" onClick={() => void remove()}>Delete</Button>
+          </div>
         </Modal>
       )}
     </div>

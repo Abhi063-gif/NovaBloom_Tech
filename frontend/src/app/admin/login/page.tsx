@@ -25,12 +25,12 @@ export default function LoginPage() {
         <h1 className="mt-8 text-3xl font-bold">Admin sign in</h1>
         <p className="mt-2 text-muted">Manage leads, services, projects and reviews.</p>
         <form onSubmit={submit} className="mt-8 grid gap-5" aria-label="Admin sign in">
-          <Field label="Email" name="email" type="email" placeholder="you@novabloom.com" autoComplete="username" required />
+          <Field label="Email" name="email" type="email" placeholder="you@novabloomtech.in" autoComplete="username" required />
           <Field label="Password" name="password" type="password" autoComplete="current-password" required />
-          {error && <p role="alert" className="field-error">{error}</p>}
+          {error && <p role="alert" className="rounded-input border border-coral bg-tint px-4 py-3 text-sm font-medium text-navy">{error}</p>}
           <Button type="submit" disabled={busy} className="w-full">{busy ? "Signing in…" : "Sign in"}</Button>
         </form>
-        <p className="t-small mt-6"><Link href="/admin/forgot" className="font-semibold text-blue underline">Forgot your password?</Link></p>
+        <p className="t-small mt-6"><Link href="/admin/forgot" className="font-semibold text-blue hover:text-navy">Forgot your password?</Link></p>
       </div>
     </main>
   );

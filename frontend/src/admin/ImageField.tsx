@@ -30,28 +30,28 @@ export function ImageField({ name, label, defaultValue, error }: { name: string;
   };
 
   return (
-    <fieldset className="grid gap-3">
-      <legend className="field-label">{label}</legend>
+    <fieldset className="grid gap-3 rounded-input border border-line bg-tint/35 p-4">
+      <legend className="field-label mb-0! px-1">{label}</legend>
       <input type="hidden" name={name} value={value} />
       <div className="flex flex-wrap items-center gap-4">
-        <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-input border border-line bg-tint">
+        <div className="relative h-24 w-36 shrink-0 overflow-hidden rounded-input border border-line bg-bg">
           {value ? <Image src={value} alt="" fill sizes="144px" className="object-cover" unoptimized={value.startsWith("http")} /> : <span className="flex h-full items-center justify-center t-small text-muted">No image</span>}
         </div>
-        <div className="grid flex-1 gap-3">
-          <div className="flex flex-wrap gap-3">
-            <label htmlFor={`${id}-file`} className="btn btn-ghost cursor-pointer !min-h-10 !py-2">{busy ? "Uploading…" : value ? "Replace image" : "Upload image"}</label>
+        <div className="grid min-w-[200px] flex-1 gap-3">
+          <div className="flex flex-wrap gap-2.5">
+            <label htmlFor={`${id}-file`} className="btn btn-ghost min-h-10! cursor-pointer px-4! py-2! text-sm!">{busy ? "Uploading…" : value ? "Replace image" : "Upload image"}</label>
             <input id={`${id}-file`} type="file" accept={ACCEPT} className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
-            {value && <button type="button" className="btn btn-ghost !min-h-10 !py-2" onClick={() => setValue("")}>Remove</button>}
+            {value && <button type="button" className="btn btn-ghost min-h-10! px-4! py-2! text-sm!" onClick={() => setValue("")}>Remove</button>}
           </div>
           <label className="block"><span className="sr-only">Or choose a site image</span>
-            <select className="field" value={LIBRARY.some(([, p]) => p === value) ? value : ""} onChange={(e) => e.target.value && setValue(e.target.value)}>
+            <select className="field min-h-10! py-2!" value={LIBRARY.some(([, p]) => p === value) ? value : ""} onChange={(e) => e.target.value && setValue(e.target.value)}>
               <option value="">Or choose a site image…</option>
               {LIBRARY.map(([n, p]) => <option key={p} value={p}>{n}</option>)}
             </select></label>
         </div>
       </div>
       <p className="t-small text-muted">PNG, JPG, WebP, AVIF or GIF, up to 5 MB. Wide images (3:2 or 16:9) look best.</p>
-      {(problem || error) && <p role="alert" className="t-small font-semibold text-navy">{problem || error}</p>}
+      {(problem || error) && <p role="alert" className="rounded-input border border-coral bg-bg px-3 py-2 text-sm font-medium text-navy">{problem || error}</p>}
     </fieldset>
   );
 }
