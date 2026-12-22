@@ -202,7 +202,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     );
     const settings = await store.getSettings();
     const shown = (rows: Row[]) => rows.filter((r) => Number(r.visible) === 1).sort((x, y) => Number(x.display_order) - Number(y.display_order));
-    res.set("Cache-Control", "public, max-age=30");
+    res.set("Cache-Control", "public, max-age=0, must-revalidate");
     res.json({
       services: shown(services), packages: shown(packages), faqs: shown(faqs), stats: shown(stats), team: shown(team), jobs: shown(jobs), lists: shown(lists),
       projects: projects.filter((r) => Number(r.published) === 1),

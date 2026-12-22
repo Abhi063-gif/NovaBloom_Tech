@@ -339,7 +339,7 @@ export function createWorkerApiApp(
           settings: Object.fromEntries(Object.entries(settings).filter(([k]) => PUBLIC_KEYS.includes(k))),
         },
         200,
-        { "Cache-Control": "public, max-age=30" },
+        { "Cache-Control": "public, max-age=0, must-revalidate" },
       );
     }
 

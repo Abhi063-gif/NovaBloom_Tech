@@ -27,6 +27,25 @@ function readWranglerSiteUrl() {
   }
 }
 
+async function fetchLiveBuildContent(baseUrl, outPath) {
+  if (!baseUrl) return false;
+  try {
+    const res = await fetch(`${baseUrl.replace(/\/$/, "")}/api/public/content`, {
+      signal: AbortSignal.timeout(5000),
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data || !Array.isArray(data.services) || !Array.isArray(data.posts)) return false;
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify(data), "utf8");
+    console.log(`Fetched live build content from ${baseUrl}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function buildSite() {
   ensureDeps(backendDir, "backend");
   ensureDeps(frontendDir, "frontend");
@@ -36,12 +55,15 @@ export async function buildSite() {
   const tempContentFile = path.join(frontendDir, ".next-build-content.json");
 
   if (!apiUrl) {
-    const exp = spawnSync(npxCmd, ["tsx", "src/exportBuildContent.ts", tempContentFile], {
-      cwd: backendDir,
-      stdio: "inherit",
-      shell: isWin,
-    });
-    if (exp.status !== 0) process.exit(exp.status ?? 1);
+    const gotLive = await fetchLiveBuildContent(siteUrl, tempContentFile);
+    if (!gotLive) {
+      const exp = spawnSync(npxCmd, ["tsx", "src/exportBuildContent.ts", tempContentFile], {
+        cwd: backendDir,
+        stdio: "inherit",
+        shell: isWin,
+      });
+      if (exp.status !== 0) process.exit(exp.status ?? 1);
+    }
   }
 
   let buildStatus = 0;

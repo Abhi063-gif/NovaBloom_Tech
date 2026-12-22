@@ -120,6 +120,16 @@ export function Motion() {
     const root = document.querySelector("main");
     const ro = root && "ResizeObserver" in window ? new ResizeObserver(refresh) : null;
     if (root) ro?.observe(root);
+    const onCms = () => {
+      const hidden = document.querySelectorAll("main [data-reveal], main [data-stagger] > *");
+      hidden.forEach((el) => {
+        if (getComputedStyle(el).opacity === "0" && el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+          gsap.to(el, { opacity: 1, y: 0, scale: 1, rotationX: 0, duration: 0.4, ease });
+        }
+      });
+      refresh();
+    };
+    window.addEventListener("nb-cms-updated", onCms);
     if (document.readyState === "complete") refresh(); else window.addEventListener("load", refresh);
     void document.fonts?.ready.then(refresh);
 
@@ -135,7 +145,7 @@ export function Motion() {
     };
     tick();
 
-    return () => { cancelled = true; cancelAnimationFrame(raf); mm.revert(); ro?.disconnect(); window.removeEventListener("load", refresh); window.clearTimeout(refreshTimer); };
+    return () => { cancelled = true; cancelAnimationFrame(raf); mm.revert(); ro?.disconnect(); window.removeEventListener("nb-cms-updated", onCms); window.removeEventListener("load", refresh); window.clearTimeout(refreshTimer); };
   }, { dependencies: [pathname], revertOnUpdate: true });
 
   return null;
