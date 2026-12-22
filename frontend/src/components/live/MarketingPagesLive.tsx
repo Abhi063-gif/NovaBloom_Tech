@@ -26,7 +26,8 @@ const accentTitle = (t: string) => {
   return w.length < 4 ? t : `${w.slice(0, -2).join(" ")} *${w.slice(-2).join(" ")}*`;
 };
 
-const firstNumber = (list: string) => list.split(";")[0].trim();
+const numbers = (list: string) => list.split(";").map((x) => x.trim()).filter(Boolean);
+const firstNumber = (list: string) => numbers(list)[0] ?? "";
 
 export function PricingLive({ initial }: { initial: { tiers: Record<string, Tier[]>; quickFaq: FaqItem[] } }) {
   const live = useLiveCms();
@@ -194,13 +195,42 @@ export function ContactLive({ initialSite, initialServices }: { initialSite: { e
     <>
       <Hero label="Contact" title="Let’s talk" text="We reply within one business day." image={img.wave} actions={false} />
       <Section label="Contact form" className="py-22!">
-        <div className="grid items-start gap-10 lg:grid-cols-[38.5rem_1fr]">
-          <div className="card p-9!" data-reveal><ContactForm services={services} /></div>
-          <div className="space-y-6" data-stagger>
-            <div className="flex flex-col items-center justify-center gap-4 rounded-card border border-line bg-tint p-6 text-center"><p className="text-muted">Talk to us now</p><div className="flex flex-wrap justify-center gap-3"><Button href={`https://wa.me/${firstNumber(site.whatsapp).replace(/\D/g, "")}`} variant="dark">Chat on WhatsApp</Button><Button href={`tel:${firstNumber(site.phone).replace(/[^\d+]/g, "")}`} variant="ghost">Call us</Button></div></div>
-            <div className="on-dark rounded-card bg-navy p-6 text-bg" data-reveal>
-              <h2 className="font-sans! text-xl font-semibold leading-7">Prefer to reach us directly?</h2>
-              <p className="mt-1 text-[0.9375rem] leading-6">Email: <a className="hover:text-coral" href={`mailto:${site.email}`}>{site.email}</a> · WhatsApp: {site.whatsapp}<br />We typically reply within one business day.</p>
+        <div className="grid items-stretch gap-8 lg:grid-cols-[1.35fr_1fr]">
+          <div className="card p-7! sm:p-9!" data-reveal>
+            <p className="t-label text-blue">Project inquiry</p>
+            <h2 className="mt-2 font-sans! text-2xl font-semibold leading-8">Tell us about your project</h2>
+            <div className="mt-6"><ContactForm services={services} /></div>
+          </div>
+          <div className="flex flex-col gap-6" data-stagger>
+            <div className="rounded-panel border border-line bg-tint p-7 text-center sm:p-8">
+              <p className="t-label text-blue">Quick connect</p>
+              <h2 className="mt-2 font-sans! text-xl font-semibold leading-7">Talk to us now</h2>
+              <p className="t-small mt-1.5 text-muted">Reach our team directly on WhatsApp or by phone.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <Button href={`https://wa.me/${firstNumber(site.whatsapp).replace(/\D/g, "")}`} variant="dark" className="flex-1 whitespace-nowrap px-5!">Chat on WhatsApp</Button>
+                <Button href={`tel:${firstNumber(site.phone).replace(/[^\d+]/g, "")}`} variant="ghost" className="flex-1 whitespace-nowrap px-5!">Call us</Button>
+              </div>
+            </div>
+            <div className="on-dark flex flex-1 flex-col justify-between rounded-panel bg-navy p-7 text-bg sm:p-8">
+              <div>
+                <p className="t-label text-sky">Direct channels</p>
+                <h2 className="mt-2 font-sans! text-xl font-semibold leading-7">Prefer to reach us directly?</h2>
+                <dl className="mt-5 space-y-4 border-t border-bg/15 pt-5 text-[0.9375rem] leading-6">
+                  <div>
+                    <dt className="t-label text-sky">Email</dt>
+                    <dd className="mt-1"><a className="font-medium hover:text-coral" href={`mailto:${site.email}`}>{site.email}</a></dd>
+                  </div>
+                  <div>
+                    <dt className="t-label text-sky">WhatsApp & Phone</dt>
+                    <dd className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      {numbers(site.whatsapp).map((num) => (
+                        <a key={num} className="font-medium hover:text-coral" href={`tel:${num.replace(/[^\d+]/g, "")}`}>{num}</a>
+                      ))}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <p className="mt-6 border-t border-bg/15 pt-4 text-sm text-line">We typically reply within one business day.</p>
             </div>
           </div>
         </div>

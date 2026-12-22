@@ -37,16 +37,16 @@ export function ContactForm({ services }: { services: string[] }) {
   const { state, submit } = useSubmit("/api/leads", () => router.push("/thank-you/contact"), leadSource);
   const f = state.fields;
   return (
-    <form onSubmit={submit} className="relative grid gap-4" aria-label="Contact form">
+    <form onSubmit={submit} className="relative grid gap-5 sm:grid-cols-2" aria-label="Contact form">
       <Field label="Name" name="name" placeholder="Your name" autoComplete="name" required error={f.name} />
       <Field label="Email" name="email" type="email" placeholder="you@company.com" autoComplete="email" required error={f.email} />
       <Field label="Phone" name="phone" type="tel" placeholder="+00 000 000 0000" autoComplete="tel" error={f.phone} />
       <Field label="Company" name="company" placeholder="Company name" autoComplete="organization" error={f.company} />
       <Field as="select" label="Service needed" name="service" error={f.service}>{services.map((o) => <option key={o}>{o}</option>)}</Field>
       <Field as="select" label="Budget range" name="budget" error={f.budget} defaultValue=""><option value="" disabled>Select range</option>{budgetOptions.map((o) => <option key={o}>{o}</option>)}</Field>
-      <div><Field as="textarea" label="Message" name="message" placeholder="Tell us about your project" required error={f.message} /></div>
+      <div className="sm:col-span-2"><Field as="textarea" label="Message" name="message" placeholder="Tell us about your project" required error={f.message} /></div>
       <Honeypot />
-      <div>
+      <div className="sm:col-span-2">
         <Button type="submit" disabled={state.pending} className="w-full">{state.pending ? "Sending…" : "Send message"}</Button>
         <Status error={state.error} />
       </div>
