@@ -181,7 +181,7 @@ test("scroll reveal animations complete and count-up reaches its target", async 
   const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal],[data-stagger]>*,[data-hero]>*")].filter((e) => Number(getComputedStyle(e).opacity) < 0.99).length);
   expect(hidden).toBe(0);
   const counts = await page.locator("[data-count]").allTextContents();
-  expect(counts.slice(0, 4)).toEqual(["6", "0", "0", "0"]);
+  expect(counts).toEqual(["6", "6"]); // hero and results band; stats still at zero are left out
 });
 
 test("reduced motion shows all content immediately", async ({ browser }) => {

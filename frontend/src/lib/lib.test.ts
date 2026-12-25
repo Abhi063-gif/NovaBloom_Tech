@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postJson } from "./api";
+import { mapStats, type CmsContent } from "./cmsTransform";
 import { analyticsAllowed, getConsent, setConsent } from "./consent";
 import { faqJsonLd, pageMetadata } from "./seo";
 
@@ -53,5 +54,13 @@ describe("postJson", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("{}", { status: 429 })).mockRejectedValueOnce(new Error("down"));
     expect((await postJson("/x", {}) as { error: string }).error).toMatch(/Too many/);
     expect((await postJson("/x", {}) as { error: string }).error).toMatch(/could not reach/i);
+  });
+});
+
+describe("mapStats", () => {
+  it("leaves out stats that are still zero and keeps real numbers", () => {
+    const values = ["auto", "0", "0%", "0.0x", "10", "0.8s", "+212%", "#1"];
+    const data = { stats: values.map((value) => ({ group_name: "home", value, label: value })), projects: [{}, {}] } as unknown as CmsContent;
+    expect(mapStats(data, "home").map((x) => x.value)).toEqual(["2", "10", "0.8s", "+212%", "#1"]);
   });
 });

@@ -94,6 +94,9 @@ function toOffers(text: string, fallbackIcon: string): Offer[] {
   });
 }
 
+/** A stat still at zero ("0", "0%", "0+") has no real number yet, so the site leaves it out until the admin panel has one. */
+const hasNumber = (r: CmsRow) => !/^\D*0+([.,]0+)?\D*$/.test(s(r.value));
+
 function toService(r: CmsRow, stats: CmsRow[], projectCount: number): ServicePageData {
   const slug = s(r.slug);
   const key = KEYS[slug] ?? "custom";
@@ -115,7 +118,7 @@ function toService(r: CmsRow, stats: CmsRow[], projectCount: number): ServicePag
     offerings: { ...copy.offerings, items: toOffers(s(r.includes), s(r.icon) || "layers") },
     stats: {
       ...copy.stats,
-      items: stats.filter((x) => s(x.group_name) === slug).map((x) => ({
+      items: stats.filter((x) => s(x.group_name) === slug && hasNumber(x)).map((x) => ({
         value: s(x.value) === "auto" ? String(projectCount) : s(x.value),
         label: s(x.label),
       })),
@@ -182,7 +185,7 @@ export function mapFaqGroups(data: CmsContent | null): { title: string; items: F
 
 export function mapStats(data: CmsContent | null, group: string): { value: string; label: string }[] {
   const done = String(data?.projects.length ?? 0);
-  return (data?.stats ?? []).filter((r) => s(r.group_name) === group).map((r) => ({
+  return (data?.stats ?? []).filter((r) => s(r.group_name) === group && hasNumber(r)).map((r) => ({
     value: s(r.value) === "auto" ? done : s(r.value),
     label: s(r.label),
   }));

@@ -216,7 +216,7 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
         )
       )}
 
-      <Section tone="tint" label="FAQ">
+      <Section tone={d.key === "web" && !d.stats.items.length ? "bg" : "tint"} label="FAQ">
         <SectionHeader label="FAQ" title="Questions, answered" />
         <div className="mt-12 max-md:mt-9"><Faq items={quickFaq} /></div>
       </Section>

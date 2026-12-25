@@ -53,7 +53,7 @@ export function HomeLive({ initial }: HomeLiveProps) {
     <>
       <Hero home label={hero.label} title={hero.title} text={hero.text} image={img.hero} chips={hero.chips}>
         {stats.length > 0 && (
-          <ul className="mt-16 grid w-full grid-cols-2 gap-5 max-md:mt-10 max-md:gap-3 lg:grid-cols-4" data-stagger>
+          <ul className={`mt-16 w-full gap-5 max-md:mt-10 max-md:gap-3 ${stats.length < 4 ? "flex flex-wrap justify-center *:min-w-36 *:max-w-75 *:flex-1" : "grid grid-cols-2 lg:grid-cols-4"}`} data-stagger>
             {stats.slice(0, 4).map((s) => (
               <li key={s.label} className="glass flex h-[138px] flex-col items-center justify-center rounded-panel max-md:h-27 max-md:justify-start max-md:px-3 max-md:pt-4">
                 <p className="text-[3rem] font-bold leading-14 max-md:text-[2rem] max-md:leading-9" data-count>{s.value}</p>
@@ -140,7 +140,7 @@ export function HomeLive({ initial }: HomeLiveProps) {
       {stats.length > 0 && (
         <Section tone="navy" label="Results" image={img.wave} overlay="bg-navy/85">
           <SectionHeader pill bold dark label={home.results.label} title={home.results.title} text={home.results.text} />
-          <ul className="mt-14 grid grid-cols-2 max-md:mt-8 max-md:gap-y-4 lg:grid-cols-4" data-stagger>
+          <ul className={`mt-14 max-md:mt-8 max-md:gap-y-4 ${stats.length < 4 ? "flex flex-wrap justify-center *:min-w-36 *:flex-1" : "grid grid-cols-2 lg:grid-cols-4"}`} data-stagger>
             {stats.slice(0, 4).map((s) => (
               <li key={s.label} className="border-blue px-4 py-3 text-center max-md:px-2 lg:border-l lg:first:border-l-0">
                 <p className="t-stat-xl text-bg" data-count>{s.value}</p>
