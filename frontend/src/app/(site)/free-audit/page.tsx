@@ -13,10 +13,10 @@ export default function FreeAuditPage() {
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Free audit", path: "/free-audit" }])} />
       <Hero label="Free audit" title="Get a free SEO & AEO *audit*" text="See how your website ranks in search and AI answers — in minutes." image={img.hero} actions={false} compact overlay="bg-navy/75" />
-      <Section label="Audit request" className="!py-[5.5rem]">
+      <Section label="Audit request" className="!py-[5.5rem] max-md:!py-14">
         <div className="mx-auto grid max-w-[71.75rem] items-start gap-12 lg:grid-cols-[35rem_1fr]">
-          <div className="card !rounded-hero !p-9" data-reveal><h2 className="!font-sans text-[1.75rem] font-semibold leading-9">Request your audit</h2><div className="mt-2"><AuditForm /></div></div>
-          <div className="rounded-hero bg-tint p-9" data-reveal>
+          <div className="card !rounded-hero !p-9 max-md:!p-6" data-reveal><h2 className="!font-sans text-[1.75rem] font-semibold leading-9 max-md:text-2xl max-md:leading-8">Request your audit</h2><div className="mt-2 max-md:mt-5"><AuditForm /></div></div>
+          <div className="rounded-hero bg-tint p-9 max-md:p-6" data-reveal>
             <h2 className="!font-sans text-[1.75rem] font-semibold leading-9">What you’ll get</h2>
             <ul className="mt-5 space-y-[1.875rem] text-lg">{["Technical SEO score", "Core Web Vitals check", "AEO / AI visibility review", "Top 5 quick wins to act on", "A free 20-minute walkthrough call"].map((i) => <li key={i} className="flex items-center gap-4"><span className="flex size-6 shrink-0 items-center justify-center rounded-pill bg-bg" aria-hidden="true"><span className="size-2 rounded-pill bg-coral" /></span>{i}</li>)}</ul>
           </div>

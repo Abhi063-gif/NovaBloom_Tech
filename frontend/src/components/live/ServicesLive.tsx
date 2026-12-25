@@ -53,7 +53,7 @@ export function ServicesIndexLive({ initial }: ServicesIndexLiveProps) {
       <ServiceSelector chips={s.selector.chips} items={cards} find={{ label: s.selector.label, title: s.selector.title, note: s.selector.note }} growth={s.growth} />
       {services.length > 1 && <Section label="Compare">
         <SectionHeader label={s.compare.label} title={s.compare.title} />
-        <div className="mt-14 overflow-x-auto rounded-card border border-line bg-bg" data-reveal>
+        <div className="mt-14 overflow-x-auto max-md:mt-9 rounded-card border border-line bg-bg" data-reveal>
           <table className="w-full min-w-[640px] table-fixed text-left">
             <caption className="sr-only">Comparison of our services</caption>
             <thead className="bg-tint"><tr><td className="w-1/4 px-6 py-4.25" />{services.map((d) => <th key={d.slug} scope="col" className="t-label w-1/4 px-6 py-4.25 text-blue">{shortName[d.key] ?? d.name}</th>)}</tr></thead>
@@ -67,7 +67,7 @@ export function ServicesIndexLive({ initial }: ServicesIndexLiveProps) {
       </Section>}
       <Section label="FAQ">
         <SectionHeader label="FAQ" title="Questions, *answered*" />
-        <div className="mt-14"><Faq items={quickFaq} openAll /></div>
+        <div className="mt-14 max-md:mt-9"><Faq items={quickFaq} openAll /></div>
       </Section>
       <CtaBand title={s.cta.title} text={s.cta.text} />
     </>
@@ -105,7 +105,7 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
       {d.key === "seo" && (
         <Section tone="tint" label="SEO vs AEO">
           <SectionHeader label={seoExtras.diff.label} title={seoExtras.diff.title} />
-          <div className="mt-12 grid gap-6 md:grid-cols-2" data-stagger>
+          <div className="mt-12 grid gap-6 max-md:mt-9 max-md:gap-4 md:grid-cols-2" data-stagger>
             {seoExtras.diff.items.map((i) => (
               <article key={i.tag} className="card card-lift"><p className="t-label text-blue">{i.tag}</p><h3 className="mt-3">{i.t}</h3><p className="t-small mt-3 text-muted">{i.d}</p></article>
             ))}
@@ -129,18 +129,18 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
         <>
           {stack.length > 0 && <Section tone="navy" image={img.wave} label="Tech stack">
             <SectionHeader dark label={webExtras.stack.label} title={webExtras.stack.title} />
-            <ul className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4" data-stagger>
-              {stack.map((t) => <li key={t.title} className="rounded-card border border-bg/15 bg-bg/5 py-8 text-center text-xl font-semibold backdrop-blur-sm">{t.title}</li>)}
+            <ul className="mt-12 grid grid-cols-2 gap-6 max-md:mt-9 max-md:gap-3 md:grid-cols-4" data-stagger>
+              {stack.map((t) => <li key={t.title} className="rounded-card border border-bg/15 bg-bg/5 py-8 text-center text-xl max-md:py-5 max-md:text-base font-semibold backdrop-blur-sm">{t.title}</li>)}
             </ul>
           </Section>}
           {timeline.length > 0 && <Section tone="bg" label="Process timeline">
             <SectionHeader label={webExtras.timeline.label} title={webExtras.timeline.title} />
-            <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
-              {timeline.map((x) => <li key={x.title} className="card text-center"><p className="text-xl font-bold text-coral">{x.title}</p><p className="mt-2 font-semibold">{x.text}</p></li>)}
+            <ol className="mt-12 grid gap-6 max-md:mt-9 max-md:gap-3 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
+              {timeline.map((x) => <li key={x.title} className="card text-center max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-4 max-sm:px-5! max-sm:py-4!"><p className="text-xl font-bold text-coral">{x.title}</p><p className="mt-2 font-semibold max-sm:mt-0 max-sm:text-right">{x.text}</p></li>)}
             </ol>
           </Section>}
           <Section tone="tint" label="Performance promise">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="grid items-center gap-12 max-md:gap-8 lg:grid-cols-2">
               <div data-reveal>
                 <p className="t-label mb-4 text-blue">{webExtras.perf.label}</p>
                 <Heading text={webExtras.perf.title} className="t-h2" />
@@ -158,13 +158,13 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
       {d.key === "seo" && (
         <>
           <Section tone="bg" label="Free mini audit">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="grid items-center gap-12 max-md:gap-8 lg:grid-cols-2">
               <div data-reveal><p className="t-label mb-4 text-blue">{seoExtras.audit.label}</p><Heading text={seoExtras.audit.title} className="t-h2" /><p className="t-body-lg mt-4 text-muted">{seoExtras.audit.text}</p></div>
               <MiniAudit />
             </div>
           </Section>
           <Section tone="navy" image={img.wave} label="Sample report">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="grid items-center gap-12 max-md:gap-8 lg:grid-cols-2">
               <div data-reveal><p className="t-label mb-4 text-sky">{seoExtras.sample.label}</p><Heading text={seoExtras.sample.title} className="t-h2" /><p className="t-body-lg mt-4 text-line">{seoExtras.sample.text}</p></div>
               <div className="relative aspect-4/3 overflow-hidden rounded-hero shadow-soft" data-reveal>
                 <Image src={img.seo} alt="A magnifying glass over a rising SEO performance chart" fill sizes="(min-width:1024px) 588px, 100vw" className="object-cover" loading="lazy" />
@@ -181,15 +181,15 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
             <ul className="mt-10 flex flex-wrap justify-center gap-3">{platforms.map((p) => <li key={p.title} className="chip cursor-default! bg-bg">{p.title}</li>)}</ul>
           </Section>}
           <Section tone="tint" label="Before and after">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="grid items-center gap-12 max-md:gap-8 lg:grid-cols-2">
               <div data-reveal><p className="t-label mb-4 text-blue">{socialExtras.feed.label}</p><Heading text={socialExtras.feed.title} className="t-h2" /><p className="t-body-lg mt-4 text-muted">{socialExtras.feed.text}</p><div className="mt-8"><CheckList items={socialExtras.feed.points} /></div></div>
               <BeforeAfter src={img.social} />
             </div>
           </Section>
           {calendar.length > 0 && <Section tone="bg" label="Content calendar">
             <SectionHeader label={socialExtras.calendar.label} title={socialExtras.calendar.title} />
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
-              {calendar.map((x) => <li key={x.title} className="card text-center"><p className="t-label text-blue">{x.title}</p><p className="mt-2 text-xl font-semibold">{x.text}</p></li>)}
+            <ul className="mt-12 grid gap-4 max-md:mt-9 max-md:gap-3 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
+              {calendar.map((x) => <li key={x.title} className="card text-center max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-4 max-sm:px-5! max-sm:py-4!"><p className="t-label text-blue">{x.title}</p><p className="mt-2 text-xl font-semibold max-sm:mt-0 max-sm:text-right max-sm:text-lg">{x.text}</p></li>)}
             </ul>
           </Section>}
         </>
@@ -199,9 +199,9 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
         d.key === "seo" ? (
           <Section tone="bg" label="Results">
             <SectionHeader pill bold label={d.stats.label} title={d.stats.title} />
-            <div className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4" data-stagger>
+            <div className="mt-12 grid grid-cols-2 gap-6 max-md:mt-9 max-md:gap-3 lg:grid-cols-4" data-stagger>
               {d.stats.items.map((s) => (
-                <div key={s.label} className="card card-lift bg-tint/60 p-8! text-center">
+                <div key={s.label} className="card card-lift bg-tint/60 p-8! text-center max-md:p-5!">
                   <span className="mx-auto mb-4 block h-1 w-10 rounded-pill bg-blue" aria-hidden="true" />
                   <Stat value={s.value} label={s.label} size="t-stat-xl" />
                 </div>
@@ -211,14 +211,14 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
         ) : (
           <Section tone="navy" image={img.wave} label="Results">
             <SectionHeader dark label={d.stats.label} title={d.stats.title} />
-            <div className="mt-12 grid grid-cols-2 gap-8 lg:grid-cols-4" data-stagger>{d.stats.items.map((s) => <Stat key={s.label} value={s.value} label={s.label} dark size="t-stat-xl" />)}</div>
+            <div className="mt-12 grid grid-cols-2 gap-8 max-md:mt-9 lg:grid-cols-4" data-stagger>{d.stats.items.map((s) => <Stat key={s.label} value={s.value} label={s.label} dark size="t-stat-xl" />)}</div>
           </Section>
         )
       )}
 
       <Section tone="tint" label="FAQ">
         <SectionHeader label="FAQ" title="Questions, answered" />
-        <div className="mt-12"><Faq items={quickFaq} /></div>
+        <div className="mt-12 max-md:mt-9"><Faq items={quickFaq} /></div>
       </Section>
       <CtaBand title={d.cta.title} text={d.cta.text} />
     </>

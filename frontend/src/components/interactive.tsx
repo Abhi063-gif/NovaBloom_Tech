@@ -16,17 +16,17 @@ export function ServiceSelector({ chips, items, find, growth }: { chips: { label
     <>
       <Section label="Find your fit">
         <SectionHeader label={find.label} title={find.title} />
-        <ul className="mx-auto mt-12 grid max-w-[60rem] gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        <ul className="mx-auto mt-12 grid max-w-[60rem] gap-4 max-md:mt-9 max-sm:grid-cols-2 max-sm:gap-3 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
           {chips.map((c) => {
             const s = items.find((x) => x.key === c.match);
             if (!s) return null;
             return (
               <li key={c.label}>
-                <Link href={s.href} className="card card-lift group flex h-full flex-col items-center !p-6 text-center">
+                <Link href={s.href} className="card card-lift group flex h-full flex-col items-center !p-6 text-center max-sm:!px-3 max-sm:!py-5">
                   <span className="inline-flex size-12 items-center justify-center rounded-input bg-tint text-blue"><Icon name={s.icon} size={22} /></span>
                   <span className="mt-4 block text-lg font-semibold text-navy">{c.label}</span>
-                  <span className="mt-1 block text-[0.9375rem] text-muted">{s.t}</span>
-                  <span className="mt-4 inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-blue">View service <Icon name="arrow" size={16} /></span>
+                  <span className="mt-1 block text-[0.9375rem] text-muted max-sm:text-sm max-sm:leading-5">{s.t}</span>
+                  <span className="mt-4 inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-blue max-sm:mt-auto max-sm:pt-3 max-sm:text-sm">View service <Icon name="arrow" size={16} /></span>
                 </Link>
               </li>
             );
@@ -35,10 +35,10 @@ export function ServiceSelector({ chips, items, find, growth }: { chips: { label
       </Section>
       <Section tone="tint" label="Services">
         <SectionHeader label={growth.label} title={growth.title} />
-        <ul className="mt-14 grid gap-6 lg:grid-cols-3" data-stagger>
+        <ul className="mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 lg:grid-cols-3" data-stagger>
           {items.map((s) => {
             return (
-              <li key={s.key} className="card card-lift !p-7">
+              <li key={s.key} className="card card-lift !p-7 max-md:!p-6">
                 <span className="inline-flex size-12 items-center justify-center rounded-input bg-tint text-blue"><Icon name={s.icon} size={22} /></span>
                 <h3 className="mt-4">{s.t}</h3>
                 <p className="mt-2 text-[0.9375rem] leading-6 text-muted">{s.d}</p>
@@ -58,10 +58,10 @@ export function PortfolioGrid({ projects }: { projects: Project[] }) {
   const shown = projects.filter((p: Project) => filter === "All" || p.tags.includes(filter));
   return (
     <>
-      <div className="flex flex-wrap justify-center gap-3" role="group" aria-label="Filter projects">
+      <div className="flex flex-wrap justify-center gap-3 max-md:gap-2" role="group" aria-label="Filter projects">
         {filters.map((f) => <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
       </div>
-      <ul className="mt-9 grid gap-6 md:grid-cols-3" aria-live="polite">
+      <ul className="mt-9 grid gap-6 max-md:mt-7 max-md:gap-4 md:grid-cols-3" aria-live="polite">
         {shown.map((p) => <li key={p.slug}><ProjectCardLight p={p} /></li>)}
       </ul>
       {shown.length === 0 && <EmptyState title="Nothing here yet" text="No projects in this category yet. Try another filter." />}
@@ -115,7 +115,7 @@ export function CostEstimator() {
   // ₹2,000 base + ₹1,000 a page; e-commerce, content writing (per page) and CMS are add-ons.
   const low = 2_000 + pages * 1_000 + (extras.ecommerce ? 10_000 : 0) + (extras.content ? pages * 300 : 0) + (extras.cms ? 2_000 : 0);
   return (
-    <div className="card mx-auto mt-14 max-w-[51.25rem] !p-9" role="group" aria-label="Project cost estimator">
+    <div className="card mx-auto mt-14 max-w-[51.25rem] !p-9 max-md:mt-9 max-md:!p-6" role="group" aria-label="Project cost estimator">
       <label htmlFor={rangeId} className="block text-xl font-semibold">Number of pages: <output>{pages}</output></label>
       <input id={rangeId} type="range" min={1} max={50} value={pages} onChange={(e) => setPages(Number(e.target.value))} className="mt-4 w-full accent-blue" />
       <div className="mt-6 space-y-4">
@@ -124,7 +124,7 @@ export function CostEstimator() {
         ))}
       </div>
       <p className="t-label mt-6 text-blue">Estimated range</p>
-      <p className="mt-4 text-[2.5rem] font-bold leading-[3rem]" aria-live="polite">{inr(low)} – {inr(Math.round((low * 1.3) / 500) * 500)}</p>
+      <p className="mt-4 text-[2.5rem] font-bold leading-[3rem] max-md:mt-2 max-md:text-[1.75rem] max-md:leading-9" aria-live="polite">{inr(low)} – {inr(Math.round((low * 1.3) / 500) * 500)}</p>
       <p className="t-small mt-1 text-muted">Indicative, excluding 18% GST. Hosting, domain and ad spend are extra.</p>
       <div className="mt-6 flex flex-wrap gap-4"><Button href="/contact">Get exact quote</Button></div>
     </div>
@@ -136,10 +136,10 @@ export function PricingTabs({ tiers }: { tiers: Record<string, { name: string; p
   const [tab, setTab] = useState(keys[0] as string);
   return (
     <>
-      <div className="flex flex-wrap gap-3" role="tablist" aria-label="Service">
+      <div className="flex flex-wrap gap-3 max-md:gap-2" role="tablist" aria-label="Service">
         {keys.map((k) => <button key={k} role="tab" type="button" aria-selected={tab === k} className="chip" onClick={() => setTab(k)}>{k}</button>)}
       </div>
-      <div className="mt-9 grid items-start gap-6 lg:grid-cols-3" role="tabpanel">
+      <div className="mt-9 grid items-start gap-6 max-md:mt-7 max-md:gap-4 lg:grid-cols-3" role="tabpanel">
         {(tiers[tab] ?? []).map((p) => (
           <div key={p.name} className={`card card-lift relative flex flex-col ${p.featured ? "!border-2 !border-coral shadow-soft" : ""}`}>
             {p.featured && <span className="t-label mb-3 self-start rounded-pill bg-coral px-3 py-1 text-navy">Popular</span>}

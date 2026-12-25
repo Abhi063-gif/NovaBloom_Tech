@@ -53,11 +53,11 @@ export function HomeLive({ initial }: HomeLiveProps) {
     <>
       <Hero home label={hero.label} title={hero.title} text={hero.text} image={img.hero} chips={hero.chips}>
         {stats.length > 0 && (
-          <ul className="mt-16 grid w-full grid-cols-2 gap-5 lg:grid-cols-4" data-stagger>
+          <ul className="mt-16 grid w-full grid-cols-2 gap-5 max-md:mt-10 max-md:gap-3 lg:grid-cols-4" data-stagger>
             {stats.slice(0, 4).map((s) => (
-              <li key={s.label} className="glass flex h-[138px] flex-col items-center justify-center rounded-panel">
-                <p className="text-[3rem] font-bold leading-14" data-count>{s.value}</p>
-                <p className="mt-1 text-bg/90">{s.label}</p>
+              <li key={s.label} className="glass flex h-[138px] flex-col items-center justify-center rounded-panel max-md:h-27 max-md:justify-start max-md:px-3 max-md:pt-4">
+                <p className="text-[3rem] font-bold leading-14 max-md:text-[2rem] max-md:leading-9" data-count>{s.value}</p>
+                <p className="mt-1 text-bg/90 max-md:text-sm max-md:leading-5">{s.label}</p>
               </li>
             ))}
           </ul>
@@ -68,8 +68,8 @@ export function HomeLive({ initial }: HomeLiveProps) {
         <section aria-label="Trusted by" className="bg-bg pb-10 pt-11 text-navy">
           <div className="container-nb">
             <p className="t-label text-center text-muted" data-reveal>{home.trusted.label}</p>
-            <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-14 gap-y-4" data-stagger>
-              {trusted.map((n) => <li key={n.title} className="font-serif text-2xl font-bold leading-8 text-sky">{n.title}</li>)}
+            <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-14 gap-y-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-3 max-sm:text-center" data-stagger>
+              {trusted.map((n) => <li key={n.title} className="font-serif text-2xl font-bold leading-8 text-sky max-sm:text-xl">{n.title}</li>)}
             </ul>
           </div>
         </section>
@@ -78,16 +78,16 @@ export function HomeLive({ initial }: HomeLiveProps) {
       {mainService && (
         <Section label="Services">
           <SectionHeader pill bold label={home.services.label} title={home.services.title} text={home.services.text} />
-          <div className="mt-14 grid gap-6 lg:grid-cols-2" data-stagger>
+          <div className="mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 lg:grid-cols-2" data-stagger>
             {(() => {
               const t = teaser(mainService.key, mainService.hero);
               return (
-                <Link href={`/services/${mainService.slug}`} className="on-dark group relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-hero bg-navy p-9 text-bg lg:row-span-2 lg:min-h-[600px]">
+                <Link href={`/services/${mainService.slug}`} className="on-dark group relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-hero bg-navy p-9 max-md:p-6 text-bg lg:row-span-2 lg:min-h-[600px]">
                   <Image src={mainService.image} alt="" fill sizes="(min-width:1024px) 588px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
                   <div className="absolute inset-0 bg-linear-to-t from-navy via-navy/55 to-transparent" />
                   <div className="relative">
                     <p className="glass-pill t-label mb-4 py-1!">01 · {t.tag}</p>
-                    <h3 className="max-w-md font-serif text-[2.5rem] font-bold leading-12 text-balance"><Accent text={t.title} /></h3>
+                    <h3 className="max-w-md font-serif text-[2.5rem] font-bold leading-12 text-balance max-md:text-[1.875rem] max-md:leading-9"><Accent text={t.title} /></h3>
                     <p className="mt-4 max-w-md text-bg/90">{t.text}</p>
                     <span className="mt-5 inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-coral">{t.cta} <Icon name="arrow" size={16} /></span>
                   </div>
@@ -97,8 +97,8 @@ export function HomeLive({ initial }: HomeLiveProps) {
             {sideServices.slice(0, 2).map((s, i) => {
               const t = teaser(s.key, s.hero);
               return (
-                <Link key={s.slug} href={`/services/${s.slug}`} className={`on-dark group relative flex min-h-[288px] items-stretch overflow-hidden rounded-hero text-bg lg:h-[288px] ${i === 0 ? "bg-navy" : "bg-blue"}`}>
-                  <div className="flex flex-1 flex-col justify-center p-8">
+                <Link key={s.slug} href={`/services/${s.slug}`} className={`on-dark group relative flex min-h-[288px] items-stretch max-sm:min-h-0 overflow-hidden rounded-hero text-bg lg:h-[288px] ${i === 0 ? "bg-navy" : "bg-blue"}`}>
+                  <div className="flex flex-1 flex-col justify-center p-8 max-md:p-6">
                     <p className="glass-pill t-label mb-4 self-start py-1!">0{i + 2} · {t.tag}</p>
                     <h3 className="font-serif text-[1.625rem] font-semibold leading-8">{t.title}</h3>
                     <p className="t-small mt-3 text-bg/90">{t.text}</p>
@@ -117,7 +117,7 @@ export function HomeLive({ initial }: HomeLiveProps) {
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div data-reveal>
               <SectionHeader align="left" pill bold label="Bundled packages" title={"Launch\u00a0· Grow\u00a0· *Bloom\u00a0360*"} />
-              <ul className="mt-10 grid gap-3">
+              <ul className="mt-10 grid gap-3 max-md:mt-8">
                 {serviceList.slice(0, 3).map((s, i) => {
                   const t = teaser(s.key, s.hero);
                   return (
@@ -140,11 +140,11 @@ export function HomeLive({ initial }: HomeLiveProps) {
       {stats.length > 0 && (
         <Section tone="navy" label="Results" image={img.wave} overlay="bg-navy/85">
           <SectionHeader pill bold dark label={home.results.label} title={home.results.title} text={home.results.text} />
-          <ul className="mt-14 grid grid-cols-2 lg:grid-cols-4" data-stagger>
+          <ul className="mt-14 grid grid-cols-2 max-md:mt-8 max-md:gap-y-4 lg:grid-cols-4" data-stagger>
             {stats.slice(0, 4).map((s) => (
-              <li key={s.label} className="border-blue px-4 py-3 text-center lg:border-l lg:first:border-l-0">
+              <li key={s.label} className="border-blue px-4 py-3 text-center max-md:px-2 lg:border-l lg:first:border-l-0">
                 <p className="t-stat-xl text-bg" data-count>{s.value}</p>
-                <p className="mt-4 text-bg/90">{s.label}</p>
+                <p className="mt-4 text-bg/90 max-md:mt-2 max-md:text-[0.9375rem] max-md:leading-6">{s.label}</p>
               </li>
             ))}
           </ul>
@@ -154,21 +154,21 @@ export function HomeLive({ initial }: HomeLiveProps) {
       {projects.length > 0 && (
         <Section tone="tint" label="Featured work">
           <SectionHeader bold label={home.featured.label} title={home.featured.title} text={home.featured.text} />
-          <div className="mt-14 grid gap-6 md:grid-cols-3" data-stagger>{projects.slice(0, 3).map((p) => <ProjectCard key={p.slug} p={p} />)}</div>
-          <div className="mt-14 text-center"><Button href="/portfolio" variant="ghost">{home.featured.cta}</Button></div>
+          <div className="mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 md:grid-cols-3" data-stagger>{projects.slice(0, 3).map((p) => <ProjectCard key={p.slug} p={p} />)}</div>
+          <div className="mt-14 text-center max-md:mt-8"><Button href="/portfolio" variant="ghost">{home.featured.cta}</Button></div>
         </Section>
       )}
 
       {process.length > 0 && (
         <Section label="Process">
           <SectionHeader pill bold label={home.process.label} title={home.process.title} />
-          <ol className="relative mt-14 grid gap-y-10 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
+          <ol className="relative mt-14 grid gap-y-10 max-md:mt-9 max-sm:gap-y-0 sm:grid-cols-2 lg:grid-cols-5" data-stagger>
             <span className="absolute left-[10%] right-[10%] top-9 hidden h-0.5 bg-line lg:block" aria-hidden="true" />
             {process.map((s, i) => (
-              <li key={s.title} className="relative px-2 text-center">
-                <span className={`relative mx-auto flex size-[72px] items-center justify-center rounded-pill text-2xl font-bold ${i === process.length - 1 ? "bg-coral text-navy" : "bg-navy text-bg"}`}>{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-4">{s.title}</h3>
-                <p className="t-small mx-auto mt-3 max-w-52 text-muted">{s.text}</p>
+              <li key={s.title} className="relative px-2 text-center max-sm:flex max-sm:gap-4 max-sm:px-0 max-sm:pb-8 max-sm:text-left max-sm:last:pb-0 max-sm:not-last:before:absolute max-sm:not-last:before:bottom-0 max-sm:not-last:before:left-6 max-sm:not-last:before:top-12 max-sm:not-last:before:w-px max-sm:not-last:before:bg-line max-sm:not-last:before:content-['']">
+                <span className={`relative mx-auto flex size-[72px] shrink-0 items-center justify-center rounded-pill text-2xl font-bold max-sm:mx-0 max-sm:size-12 max-sm:text-base ${i === process.length - 1 ? "bg-coral text-navy" : "bg-navy text-bg"}`}>{String(i + 1).padStart(2, "0")}</span>
+                <div><h3 className="mt-4 max-sm:mt-0">{s.title}</h3>
+                <p className="t-small mx-auto mt-3 max-w-52 text-muted max-sm:mt-1 max-sm:max-w-none">{s.text}</p></div>
               </li>
             ))}
           </ol>
@@ -176,14 +176,14 @@ export function HomeLive({ initial }: HomeLiveProps) {
       )}
 
       <Section tone="tint" label="Why NovaBloom">
-        <div className="grid items-center gap-12 lg:grid-cols-[528px_1fr] lg:gap-[72px]">
-          <div className="relative aspect-square overflow-hidden rounded-hero" data-reveal>
+        <div className="grid items-center gap-12 max-md:gap-8 lg:grid-cols-[528px_1fr] lg:gap-[72px]">
+          <div className="relative aspect-square overflow-hidden rounded-hero max-md:aspect-4/3" data-reveal>
             <Image src={home.why.image} alt="The NovaBloom team at work" fill sizes="(min-width:1024px) 528px, 100vw" className="object-cover" loading="lazy" />
           </div>
           <div>
             <p className="mb-4" data-reveal><span className="label-pill t-label">{home.why.label}</span></p>
             <h2 className="t-h2 t-h2-bold"><Accent text={home.why.title} /></h2>
-            <ul className="mt-7 space-y-7" data-stagger>
+            <ul className="mt-7 space-y-7 max-md:space-y-5" data-stagger>
               {why.map((p, i) => (
                 <li key={p.title} className="flex items-start gap-4">
                   <span className="flex size-12 shrink-0 items-center justify-center rounded-input border border-line bg-bg text-sky"><Icon name={whyIcons[i % whyIcons.length]} size={22} /></span>
@@ -196,7 +196,7 @@ export function HomeLive({ initial }: HomeLiveProps) {
       </Section>
 
       {reviews.length > 0 && (
-        <Section tone="navy" label="Testimonial" className="py-32!" image={img.wave} overlay="bg-navy/85">
+        <Section tone="navy" label="Testimonial" className="py-32! max-md:py-16!" image={img.wave} overlay="bg-navy/85">
           <Testimonials items={reviews} />
         </Section>
       )}
@@ -204,7 +204,7 @@ export function HomeLive({ initial }: HomeLiveProps) {
       {posts.length > 0 && (
         <Section label="Latest insights">
           <SectionHeader pill bold label={home.insights.label} title={home.insights.title} />
-          <div className="mt-14 grid gap-6 md:grid-cols-3" data-stagger>{posts.slice(0, 3).map((p) => <PostCard key={p.slug} p={p} home />)}</div>
+          <div className="mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 md:grid-cols-3" data-stagger>{posts.slice(0, 3).map((p) => <PostCard key={p.slug} p={p} home />)}</div>
         </Section>
       )}
 

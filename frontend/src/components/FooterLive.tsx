@@ -20,8 +20,8 @@ export function FooterLive({ initialSite, initialServices }: { initialSite: Site
 
   return (
     <footer className="on-dark bg-navy text-bg">
-      <div className="container-nb grid gap-12 pb-12 pt-[72px] md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_minmax(17rem,1.15fr)] lg:gap-x-8 lg:pb-12">
-        <div>
+      <div className="container-nb grid gap-12 pb-12 pt-[72px] max-md:grid-cols-2 max-md:gap-x-6 max-md:gap-y-10 max-md:pt-14 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_minmax(17rem,1.15fr)] lg:gap-x-8 lg:pb-12">
+        <div className="max-md:col-span-2">
           <Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={258} height={44} className="h-9 w-auto" />
           <p className="mt-4 max-w-78 text-[0.9375rem] leading-6 text-bg">{footer.blurb}</p>
           <address className="mt-5 text-[0.9375rem] leading-6 not-italic text-bg">
@@ -31,7 +31,7 @@ export function FooterLive({ initialSite, initialServices }: { initialSite: Site
         </div>
         <nav aria-label="Services"><h2 className={col}>Services</h2><ul className="space-y-2.5">{services.map((d) => <li key={d.slug}><Link className={link} href={`/services/${d.slug}`}>{d.name}</Link></li>)}<li><Link className={link} href="/services#bundles">Bundles</Link></li></ul></nav>
         <nav aria-label="Quick links"><h2 className={col}>Quick links</h2><ul className="space-y-2.5">{footer.links.map((l) => <li key={l.label}><Link className={link} href={l.href}>{l.label}</Link></li>)}</ul></nav>
-        <div id="newsletter" className="min-w-0"><h2 className={col}>Newsletter</h2><p className="mb-4 text-[0.9375rem] leading-6 text-bg">Monthly growth tips, straight to your inbox.</p><NewsletterForm dark /></div>
+        <div id="newsletter" className="min-w-0 max-md:col-span-2"><h2 className={col}>Newsletter</h2><p className="mb-4 text-[0.9375rem] leading-6 text-bg">Monthly growth tips, straight to your inbox.</p><NewsletterForm dark /></div>
       </div>
       <div className="container-nb"><div className="border-t border-blue/60">
         <div className="flex flex-col gap-3 pb-8 pt-6 sm:flex-row sm:items-center sm:justify-between">

@@ -15,9 +15,9 @@ export function Testimonials({ items }: { items: Review[] }) {
   if (!items.length) return null;
   return (
     <figure className="mx-auto max-w-4xl text-center" data-reveal onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <p className="font-serif text-[6rem] font-bold leading-[0.8] text-coral" aria-hidden="true">“</p>
+      <p className="font-serif text-[6rem] font-bold leading-[0.8] text-coral max-md:text-[4.5rem]" aria-hidden="true">“</p>
       {/* All reviews share one grid cell so the height never jumps; only the current one is visible. */}
-      <div className="mt-12 grid" aria-live={paused ? "polite" : "off"}>
+      <div className="mt-12 grid max-md:mt-4" aria-live={paused ? "polite" : "off"}>
         {items.map((r, n) => (
           <div key={r.name} aria-hidden={n !== i} className={`col-start-1 row-start-1 transition-opacity duration-500 ${n === i ? "visible opacity-100" : "invisible opacity-0"}`}>
             <blockquote className="t-quote-lg text-bg">{r.quote}</blockquote>
@@ -30,7 +30,7 @@ export function Testimonials({ items }: { items: Review[] }) {
       </div>
       {items.length > 1 && (
         <div className="mt-8 flex items-center justify-center gap-2.5" role="group" aria-label="Choose testimonial">
-          {items.map((x, n) => <button key={x.name} type="button" aria-label={`Show review ${n + 1} of ${items.length}`} aria-current={n === i} onClick={() => setI(n)} className={`h-2 cursor-pointer rounded-pill transition-[width,background-color] duration-300 ${n === i ? "w-7 bg-coral" : "w-2 bg-sky/50 hover:bg-sky"}`} />)}
+          {items.map((x, n) => <button key={x.name} type="button" aria-label={`Show review ${n + 1} of ${items.length}`} aria-current={n === i} onClick={() => setI(n)} className={`relative h-2 cursor-pointer rounded-pill before:absolute before:-inset-x-1 before:-inset-y-2 transition-[width,background-color] duration-300 ${n === i ? "w-7 bg-coral" : "w-2 bg-sky/50 hover:bg-sky"}`} />)}
         </div>
       )}
     </figure>

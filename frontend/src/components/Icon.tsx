@@ -27,14 +27,15 @@ const paths: Record<string, string> = {
   minus: "M5 12h14",
   arrow: "M5 12h14M13 6l6 6-6 6",
   menu: "M4 7h16M4 12h16M4 17h16",
+  menuLight: "M3 9h18M3 15h18",
   close: "M6 6l12 12M18 6L6 18",
   star: "M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9L12 3z",
   mail: "M3 5h18v14H3zM3 7l9 6 9-6",
 };
 
-export function Icon({ name, size = 24, className = "" }: { name: keyof typeof paths | string; size?: number; className?: string }) {
+export function Icon({ name, size = 24, stroke = 1.8, className = "" }: { name: keyof typeof paths | string; size?: number; stroke?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d={paths[name] ?? paths.layers} />
     </svg>
   );
@@ -42,7 +43,7 @@ export function Icon({ name, size = 24, className = "" }: { name: keyof typeof p
 
 export function IconTile({ name, dark }: { name: string; dark?: boolean }) {
   return (
-    <span className={`inline-flex size-16 shrink-0 items-center justify-center rounded-card ${dark ? "bg-bg/10 text-sky" : "bg-tint text-blue"}`}>
+    <span className={`inline-flex size-16 shrink-0 items-center justify-center rounded-card max-md:size-12 max-md:rounded-input ${dark ? "bg-bg/10 text-sky" : "bg-tint text-blue"}`}>
       <Icon name={name} />
     </span>
   );

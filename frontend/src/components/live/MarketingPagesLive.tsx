@@ -37,9 +37,9 @@ export function PricingLive({ initial }: { initial: { tiers: Record<string, Tier
   return (
     <>
       <Hero label={pricing.hero.label} title={pricing.hero.title} text={pricing.hero.text} image={img.wave} actions={false} />
-      <Section label="Pricing tiers" className="py-18!"><PricingTabs tiers={tiers} /><p className="t-small mt-8 text-center text-muted">All prices are in Indian rupees and exclude 18% GST. Retainers run on a 3-month minimum; ad spend is billed at actuals.</p></Section>
+      <Section label="Pricing tiers" className="py-18! max-md:py-14!"><PricingTabs tiers={tiers} /><p className="t-small mt-8 text-center text-muted">All prices are in Indian rupees and exclude 18% GST. Retainers run on a 3-month minimum; ad spend is billed at actuals.</p></Section>
       <Section tone="tint" label="Cost estimator"><SectionHeader label="Cost estimator" title="Project cost *estimator*" /><CostEstimator /></Section>
-      <Section label="FAQ"><SectionHeader label="FAQ" title="Questions, *answered*" /><div className="mt-14"><Faq items={quickFaq} openAll /></div></Section>
+      <Section label="FAQ"><SectionHeader label="FAQ" title="Questions, *answered*" /><div className="mt-14 max-md:mt-9"><Faq items={quickFaq} openAll /></div></Section>
     </>
   );
 }
@@ -51,7 +51,7 @@ export function PortfolioLive({ initialProjects }: { initialProjects: Project[] 
   return (
     <>
       <Hero label="Portfolio" title="Work that delivers" text="Filter case studies by service and industry." image={img.wave} actions={false} />
-      <Section label="Projects" className="py-16!">{projects.length ? <PortfolioGrid projects={projects} /> : <EmptyState title="Case studies are on the way" text="We are writing up our recent projects. Check back soon, or tell us about yours." action={{ label: "Start a project", href: "/contact" }} />}</Section>
+      <Section label="Projects" className="py-16! max-md:py-12!">{projects.length ? <PortfolioGrid projects={projects} /> : <EmptyState title="Case studies are on the way" text="We are writing up our recent projects. Check back soon, or tell us about yours." action={{ label: "Start a project", href: "/contact" }} />}</Section>
       <CtaBand title="Want results *like these?*" text="Start a similar project with us." />
     </>
   );
@@ -66,14 +66,14 @@ export function CaseStudyLive({ slug, initialProject }: { slug: string; initialP
   return (
     <>
       <Hero tags={[p.industry, ...p.services]} title={accentTitle(p.title)} text={p.summary} image={p.cover} actions={false} compact />
-      <Section tone="tint" label="Metrics" className="py-16!">
+      <Section tone="tint" label="Metrics" className="py-16! max-md:py-12!">
         <div className="mx-auto grid max-w-278 grid-cols-2 gap-6 lg:grid-cols-4" data-stagger>{stats.map((m) => <div key={m.label} className="flex flex-col justify-center rounded-card bg-bg px-4 py-8"><Stat value={m.value} label={m.label} size={m.fact && !/^\d+$/.test(m.value) ? "text-[1.75rem] font-bold leading-12" : "text-[2.75rem] font-bold leading-12"} /></div>)}</div>
       </Section>
-      <Section label="Story" className="py-22!">
+      <Section label="Story" className="py-22! max-md:py-14!">
         <div className="mx-auto max-w-6xl">
-          <div className="grid items-start gap-8 md:grid-cols-2">
-            <div className="rounded-hero border border-line p-9" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">The challenge</h2><p className="t-body-lg mt-3 text-muted">{p.challenge}</p></div>
-            <div className="rounded-hero border border-line p-9" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">Our solution</h2><p className="t-body-lg mt-3 text-muted">{p.solution}</p></div>
+          <div className="grid items-start gap-8 max-md:gap-4 md:grid-cols-2">
+            <div className="rounded-hero border border-line p-9 max-md:p-6" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">The challenge</h2><p className="t-body-lg mt-3 text-muted">{p.challenge}</p></div>
+            <div className="rounded-hero border border-line p-9 max-md:p-6" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">Our solution</h2><p className="t-body-lg mt-3 text-muted">{p.solution}</p></div>
           </div>
           <div className="relative mt-8 aspect-1152/440 overflow-hidden rounded-hero" data-reveal><Image src={p.cover} alt={`${p.client} project showcase`} fill sizes="(min-width:1200px) 1152px, 100vw" className="object-cover" loading="lazy" /></div>
         </div>
@@ -101,10 +101,10 @@ export function BlogListLive({ initialPosts, categoryLabel, categorySlug }: { in
       ) : (
         <Hero label="Insights" title="Insights for *growth*" text="Web, SEO, AEO and social playbooks from the NovaBloom team." image={img.wave} actions={false} />
       )}
-      <Section label="Posts" className="py-16!">
+      <Section label="Posts" className="py-16! max-md:py-12!">
         <CategoryChips active={categorySlug} />
         {posts.length ? (
-          <div className="mt-9 grid gap-6 md:grid-cols-3" data-stagger>{posts.map((p) => <PostCard key={p.slug} p={p} />)}</div>
+          <div className="mt-9 grid gap-6 max-md:mt-7 max-md:gap-4 md:grid-cols-3" data-stagger>{posts.map((p) => <PostCard key={p.slug} p={p} />)}</div>
         ) : categoryLabel ? (
           <p className="mt-9 text-center text-muted">No articles in this category yet.</p>
         ) : (
@@ -124,7 +124,7 @@ export function ArticleLive({ slug, initialPost, initialSiteName }: { slug: stri
   return (
     <>
       <Hero label={p.category} title={accentTitle(p.title)} text={`${p.read} · ${siteName} · ${date}`} image={p.cover || img.hero} actions={false} compact />
-      <Section label="Article" className="py-18!">
+      <Section label="Article" className="py-18! max-md:py-14!">
         <article className="mx-auto max-w-180 space-y-6">
           {p.body.map((b, i) => b.type === "h2" ? <h2 key={i} className="t-article-h2 pt-3">{b.text}</h2>
             : b.type === "quote" ? <blockquote key={i} className="border-l-4 border-coral pl-6 font-serif text-[1.75rem] italic leading-10 text-navy">“{b.text}”</blockquote>
@@ -148,7 +148,7 @@ export function FaqLive({ initialGroups }: { initialGroups: { title: string; ite
   return (
     <>
       <Hero label="FAQ" title="Questions? We’ve got *answers*" text="Everything you need to know before we start working together." image={img.hero} actions={false} compact overlay="bg-navy/75" />
-      <Section label="Questions" className="py-22!">
+      <Section label="Questions" className="py-22! max-md:py-14!">
         <div className="space-y-10">
           {faqGroups.filter((g) => g.title !== "Quick answers").map((g, gi) => (<div key={g.title}><h2 className="mx-auto mb-3 max-w-205 font-sans! text-[1.375rem] font-semibold leading-8">{g.title}</h2><Faq items={g.items} list defaultOpen={gi === 0 ? 0 : undefined} /></div>))}
         </div>
@@ -170,7 +170,7 @@ export function CareersLive({ initial }: { initial: { jobs: { title: string; det
       </Hero>
       <Section label="Why NovaBloom">
         <div className="text-center" data-reveal><Heading text={careers.values.title} className="t-h2" /></div>
-        <ul className="mx-auto mt-14 grid max-w-285 gap-5 sm:grid-cols-2 lg:grid-cols-4" data-stagger>{perks.map((v) => <li key={v.title} className="card card-lift p-7!"><h3>{v.title}</h3><p className="mt-3 text-[0.9375rem] leading-6 text-muted">{v.text}</p></li>)}</ul>
+        <ul className="mx-auto mt-14 grid max-w-285 gap-5 max-md:mt-9 max-md:gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>{perks.map((v) => <li key={v.title} className="card card-lift p-7!"><h3>{v.title}</h3><p className="mt-3 text-[0.9375rem] leading-6 text-muted">{v.text}</p></li>)}</ul>
       </Section>
       <Section tone="tint" id="roles" label="Open roles">
         <div className="text-center" data-reveal><Heading text={careers.roles.title} className="t-h2" /></div>
@@ -194,9 +194,9 @@ export function ContactLive({ initialSite, initialServices }: { initialSite: { e
   return (
     <>
       <Hero label="Contact" title="Let’s talk" text="We reply within one business day." image={img.wave} actions={false} />
-      <Section label="Contact form" className="py-22!">
+      <Section label="Contact form" className="py-22! max-md:py-14!">
         <div className="grid items-stretch gap-8 lg:grid-cols-[1.35fr_1fr]">
-          <div className="card p-7! sm:p-9!" data-reveal>
+          <div className="card p-6! sm:p-9!" data-reveal>
             <p className="t-label text-blue">Project inquiry</p>
             <h2 className="mt-2 font-sans! text-2xl font-semibold leading-8">Tell us about your project</h2>
             <div className="mt-6"><ContactForm services={services} /></div>

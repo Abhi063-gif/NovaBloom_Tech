@@ -18,7 +18,7 @@ export function Showcase3D({ cards }: { cards: ShowcaseCard[] }) {
   const leave = () => { scene.current?.style.setProperty("--ry", "-16deg"); scene.current?.style.setProperty("--rx", "8deg"); };
   return (
     <div className="[perspective:1400px]" onPointerMove={move} onPointerLeave={leave} data-reveal>
-      <div ref={scene} className="relative mx-auto h-[28rem] w-full max-w-[34rem] transition-transform duration-500 ease-out [transform-style:preserve-3d] [transform:rotateX(var(--rx,8deg))_rotateY(var(--ry,-16deg))] motion-reduce:transition-none sm:h-[32rem]" style={{ ["--rx" as string]: "8deg", ["--ry" as string]: "-16deg" }}>
+      <div ref={scene} className="relative mx-auto h-[23rem] w-full max-w-[34rem] transition-transform duration-500 ease-out [transform-style:preserve-3d] [transform:rotateX(var(--rx,8deg))_rotateY(var(--ry,-16deg))] motion-reduce:transition-none sm:h-[32rem]" style={{ ["--rx" as string]: "8deg", ["--ry" as string]: "-16deg" }}>
         {cards.map((c, i) => (
           <Link key={c.title} data-fly data-bob href={c.href} className="absolute block w-[66%] overflow-hidden rounded-hero border border-line bg-bg shadow-soft [transform-style:preserve-3d] focus-visible:outline-2" style={{ left: `${i * 16}%`, top: `${i * 17}%`, transform: `translateZ(${i * 70}px)` }}>
             <span className="relative block aspect-[4/3]">
