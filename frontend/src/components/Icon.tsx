@@ -31,9 +31,19 @@ const paths: Record<string, string> = {
   close: "M6 6l12 12M18 6L6 18",
   star: "M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9L12 3z",
   mail: "M3 5h18v14H3zM3 7l9 6 9-6",
+  instagram: "M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 7h.01",
+};
+
+/** Official brand logo shapes: solid, never redrawn as outlines. */
+const brands: Record<string, string> = {
+  facebook: "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.680 8.680 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.420-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.350 9.101 11.647z",
+  linkedin: "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.900 1.637-1.850 3.370-1.850 3.601 0 4.267 2.370 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.200 24 24 23.227 24 22.271V1.729C24 .774 23.200 0 22.222 0h.003z",
+  medium: "M13.540 12a6.800 6.800 0 0 1-6.770 6.820A6.800 6.800 0 0 1 0 12a6.800 6.800 0 0 1 6.770-6.820A6.800 6.800 0 0 1 13.540 12zM20.960 12c0 3.540-1.510 6.420-3.380 6.420s-3.390-2.880-3.390-6.420 1.520-6.420 3.390-6.420 3.380 2.880 3.380 6.420zM24 12c0 3.170-.530 5.750-1.190 5.750s-1.190-2.580-1.190-5.750.530-5.750 1.190-5.750S24 8.830 24 12z",
 };
 
 export function Icon({ name, size = 24, stroke = 1.8, className = "" }: { name: keyof typeof paths | string; size?: number; stroke?: number; className?: string }) {
+  const brand = brands[name];
+  if (brand) return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}><path d={brand} /></svg>;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d={paths[name] ?? paths.layers} />

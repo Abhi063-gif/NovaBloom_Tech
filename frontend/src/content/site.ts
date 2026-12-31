@@ -10,8 +10,13 @@ export const site = {
   booking: "https://cal.com/novabloom", // placeholder
   /** Other names people search for, used in structured data so "Nova Bloom" and "NovaBloom Tech" resolve to this brand. */
   alternateNames: ["Nova Bloom", "NovaBloom Tech", "Nova Bloom Tech", "NovaBloomTech", "novabloomtech", "Novabloom", "novabloom"],
-  /** Official profile URLs for the Organization "sameAs" list. TODO(copy): add the remaining profiles (Facebook, X, YouTube) when they exist. */
-  social: ["https://www.instagram.com/novabloom.tech/", "https://www.linkedin.com/company/novabloom-tech/"] as string[],
+  /** Official profiles: shown in the footer and used for the Organization "sameAs" list. `icon` is a name in components/Icon.tsx. */
+  social: [
+    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/novabloom.tech/" },
+    { label: "Facebook", icon: "facebook", href: "https://www.facebook.com/share/1AGhPWcpsb/" },
+    { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/company/novabloom-tech/" },
+    { label: "Medium", icon: "medium", href: "https://medium.com/@novabloomtech6" },
+  ],
 } as const;
 
 export const nav = [

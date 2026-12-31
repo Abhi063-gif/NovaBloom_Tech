@@ -40,7 +40,7 @@ export const orgJsonLd = {
       knowsAbout: ["Web development", "Search engine optimisation", "Answer engine optimisation", "Generative engine optimisation", "Social media management", "Digital marketing"],
       makesOffer: ["web-development", "seo-aeo", "social-media"].map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", url: `${site.url}/services/${s}` } })),
       contactPoint: phones.map((telephone) => ({ "@type": "ContactPoint", contactType: "sales", email: site.email, telephone, availableLanguage: ["en"] })),
-      ...(site.social.length ? { sameAs: site.social } : {}),
+      sameAs: site.social.map((s) => s.href),
     },
     { "@type": "WebSite", "@id": websiteId, name: site.name, alternateName: site.alternateNames, url: site.url, description: site.description, inLanguage: "en-IN", publisher: { "@id": orgId } },
   ],

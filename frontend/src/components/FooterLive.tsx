@@ -2,9 +2,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ServicePageData } from "@/content/services";
-import { footer } from "@/content/site";
+import { footer, site as siteContent } from "@/content/site";
 import { mapServices, mapSite } from "@/lib/cmsTransform";
 import { CookieSettings } from "./CookieSettings";
+import { Icon } from "./Icon";
 import { useLiveCms } from "./LiveCms";
 import { NewsletterForm } from "./forms";
 
@@ -28,6 +29,15 @@ export function FooterLive({ initialSite, initialServices }: { initialSite: Site
             <a href={`mailto:${site.email}`} className="hover:text-bg">{site.email}</a><br />
             {site.phone.split(";").map((n) => n.trim()).filter(Boolean).map((n, i) => <span key={n}>{i > 0 && <br />}<a href={`tel:${n.replace(/\s/g, "")}`} className="hover:text-bg">{n}</a></span>)}
           </address>
+          <ul aria-label="Social media" className="-ml-3 mt-4 flex">
+            {siteContent.social.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`NovaBloom on ${s.label} (opens in a new tab)`} className="flex size-11 items-center justify-center rounded-pill text-bg transition-colors hover:text-coral">
+                  <Icon name={s.icon} size={20} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <nav aria-label="Services"><h2 className={col}>Services</h2><ul className="space-y-2.5">{services.map((d) => <li key={d.slug}><Link className={link} href={`/services/${d.slug}`}>{d.name}</Link></li>)}<li><Link className={link} href="/services#bundles">Bundles</Link></li></ul></nav>
         <nav aria-label="Quick links"><h2 className={col}>Quick links</h2><ul className="space-y-2.5">{footer.links.map((l) => <li key={l.label}><Link className={link} href={l.href}>{l.label}</Link></li>)}</ul></nav>
