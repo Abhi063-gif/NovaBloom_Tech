@@ -130,7 +130,8 @@ test.describe("admin tools", () => {
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Run audit" }).click();
     await expect(page.getByRole("dialog")).toContainText(/could not run|\/ 100/);
-    await page.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
     const csv = await page.request.get("/api/admin/audits/export.csv");
     expect(csv.status()).toBe(200);
     expect(await csv.text()).toContain("website_url");
@@ -141,13 +142,15 @@ test("each service page shows only its own packages", async ({ page }) => {
   const cases = [
     { path: "/services/web-development", price: "₹5,000", other: "₹10,000" },
     { path: "/services/seo-aeo", price: "₹5,000", other: "₹9,000" },
-    { path: "/services/social-media", price: "₹5,000", other: "₹9,000" },
+    { path: "/services/social-media", price: "₹6,000", other: "₹9,000" },
+    { path: "/services/brand-kit-design", price: "₹4,999", other: "₹5,000" },
   ];
   for (const c of cases) {
     await page.goto(c.path);
     const section = page.locator("section", { has: page.getByText("Packages", { exact: true }) }).first();
     await expect(section).toContainText(c.price);
-    await expect(section).not.toContainText("₹12,000");
+    await expect(section).not.toContainText(c.other);
+    await expect(section).not.toContainText("Bloom 360");
     await expect(section).not.toContainText("₹18,000");
   }
   await page.goto("/services/web-development");
@@ -165,11 +168,15 @@ test("cookie preferences panel saves an analytics choice", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("nb_consent"))).toBe("all");
 });
 
-test("unsubscribe and audit report pages handle invalid links safely", async ({ page }) => {
+test("unsubscribe and audit report pages handle invalid links safely", async ({ page, request }) => {
   await page.addInitScript(() => localStorage.setItem("nb_consent", "essential"));
   await page.goto("/unsubscribe?token=not-a-real-token-123456");
   await page.getByRole("button", { name: "Yes, unsubscribe me" }).click();
   await expect(page.getByText("not valid")).toBeVisible();
-  const res = await page.goto("/audit/aaaaaaaaaaaaaaaaaaaaaaaa");
-  expect(res?.status()).toBe(404);
+  // The report page is a static shell that reads the token in the browser, so the 404 comes from the API and the page explains it.
+  const token = "aaaaaaaaaaaaaaaaaaaaaaaa";
+  expect((await request.get(`/api/public/audit/${token}`)).status()).toBe(404);
+  await page.goto(`/audit/${token}`);
+  await expect(page.getByRole("heading", { name: "Audit report not found" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });

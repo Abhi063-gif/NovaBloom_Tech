@@ -14,10 +14,11 @@ type SiteInfo = ReturnType<typeof mapSite>;
 const col = "t-label mb-4 font-sans text-sky";
 const link = "text-[0.9375rem] leading-6 text-bg hover:text-coral";
 
-export function FooterLive({ initialSite, initialServices }: { initialSite: SiteInfo; initialServices: ServicePageData[] }) {
+export function FooterLive({ initialSite, initialServices, initialHasWork }: { initialSite: SiteInfo; initialServices: ServicePageData[]; initialHasWork: boolean }) {
   const live = useLiveCms();
   const site = live ? mapSite(live) : initialSite;
   const services = live ? mapServices(live) : initialServices;
+  const hasWork = live ? live.projects.length > 0 : initialHasWork;
 
   return (
     <footer className="on-dark bg-navy text-bg">
@@ -40,7 +41,7 @@ export function FooterLive({ initialSite, initialServices }: { initialSite: Site
           </ul>
         </div>
         <nav aria-label="Services"><h2 className={col}>Services</h2><ul className="space-y-2.5">{services.map((d) => <li key={d.slug}><Link className={link} href={`/services/${d.slug}`}>{d.name}</Link></li>)}<li><Link className={link} href="/services#bundles">Bundles</Link></li></ul></nav>
-        <nav aria-label="Quick links"><h2 className={col}>Quick links</h2><ul className="space-y-2.5">{footer.links.map((l) => <li key={l.label}><Link className={link} href={l.href}>{l.label}</Link></li>)}</ul></nav>
+        <nav aria-label="Quick links"><h2 className={col}>Quick links</h2><ul className="space-y-2.5">{footer.links.filter((l) => hasWork || l.href !== "/portfolio").map((l) => <li key={l.label}><Link className={link} href={l.href}>{l.label}</Link></li>)}</ul></nav>
         <div id="newsletter" className="min-w-0 max-md:col-span-2"><h2 className={col}>Newsletter</h2><p className="mb-4 text-[0.9375rem] leading-6 text-bg">Monthly growth tips, straight to your inbox.</p><NewsletterForm dark /></div>
       </div>
       <div className="container-nb"><div className="border-t border-blue/60">

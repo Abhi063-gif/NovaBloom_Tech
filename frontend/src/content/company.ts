@@ -3,7 +3,7 @@ import { img } from "./site";
 export type Tier = { name: string; price: string; period: string; points: string[]; cta: string; featured?: boolean };
 
 export const pricing = {
-  hero: { label: "Pricing", title: "Clear packages, *honest* pricing", text: "Three tiers per service plus bundles. Final quotes depend on scope." },
+  hero: { label: "Pricing", title: "Clear packages, *honest* pricing", text: "Packages for every service, plus bundles. Final quotes depend on scope." },
 };
 
 export const about = {
@@ -11,7 +11,7 @@ export const about = {
   story: { label: "Our story", title: "Growth that blooms", text: "NovaBloom started with one idea: small and mid-sized businesses deserve the same web, search and social firepower as the big players — delivered by one accountable team." },
   values: { label: "Mission & values", title: "What we believe" },
   team: { label: "The team", title: "Meet the team", image: img.team },
-  tools: { label: "Tools & certifications" },
+  tools: { label: "Tools we work with" },
   cta: { title: "Work with *us*", text: "Let’s talk about your next stage of growth." },
 };
 

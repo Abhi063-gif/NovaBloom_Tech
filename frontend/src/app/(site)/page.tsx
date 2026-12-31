@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "NovaBloom: Web Development, SEO & AEO and Social Media Agency",
-  description: "NovaBloom is a digital marketing agency: fast SEO-ready websites, SEO & AEO that gets you cited by AI, and social media that grows an audience. Book a free strategy call.",
+  description: "NovaBloom is a digital marketing agency: SEO-ready websites, SEO & AEO, social media management and brand kit design. Book a free strategy call.",
   path: "/",
 });
 

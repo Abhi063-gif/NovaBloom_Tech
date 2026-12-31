@@ -14,10 +14,10 @@ import type { Tier } from "@/content/company";
 import type { FaqItem } from "@/content/faq";
 import { seoExtras, serviceCopy, servicesIndex as s, socialExtras, webExtras, type ServicePageData } from "@/content/services";
 import { img } from "@/content/site";
-import { mapFaqs, mapList, mapPricing, mapServices } from "@/lib/cmsTransform";
+import { mapFaqs, mapList, mapPricing, mapServiceFaqs, mapServices } from "@/lib/cmsTransform";
 
-const serviceIcon: Record<string, string> = { web: "code", seo: "search", social: "heart" };
-const shortName: Record<string, string> = { social: "Social Media" };
+const serviceIcon: Record<string, string> = { web: "code", seo: "search", social: "heart", brand: "palette" };
+const shortName: Record<string, string> = { social: "Social Media", brand: "Brand Kit" };
 
 interface ServicesIndexLiveProps {
   initial: {
@@ -54,10 +54,10 @@ export function ServicesIndexLive({ initial }: ServicesIndexLiveProps) {
       {services.length > 1 && <Section label="Compare">
         <SectionHeader label={s.compare.label} title={s.compare.title} />
         <div className="mt-14 overflow-x-auto max-md:mt-9 rounded-card border border-line bg-bg" data-reveal>
-          <table className="w-full min-w-[640px] table-fixed text-left">
+          <table className="w-full min-w-[860px] table-fixed text-left">
             <caption className="sr-only">Comparison of our services</caption>
-            <thead className="bg-tint"><tr><td className="w-1/4 px-6 py-4.25" />{services.map((d) => <th key={d.slug} scope="col" className="t-label w-1/4 px-6 py-4.25 text-blue">{shortName[d.key] ?? d.name}</th>)}</tr></thead>
-            <tbody>{rows.map(([label, cells]) => <tr key={label} className="border-t border-line"><th scope="row" className="px-6 py-4.5 font-normal">{label}</th>{cells.map((c, i) => <td key={`${label}-${i}`} className="px-6 py-4.5">{c || "—"}</td>)}</tr>)}</tbody>
+            <thead className="bg-tint"><tr><td className="w-44 px-6 py-4.25" />{services.map((d) => <th key={d.slug} scope="col" className="t-label px-6 py-4.25 text-blue">{shortName[d.key] ?? d.name}</th>)}</tr></thead>
+            <tbody>{rows.map(([label, cells]) => <tr key={label} className="border-t border-line"><th scope="row" className="px-6 py-4.5 align-top font-normal">{label}</th>{cells.map((c, i) => <td key={`${label}-${i}`} className="px-6 py-4.5 align-top">{c || "—"}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </Section>}
@@ -79,7 +79,7 @@ interface ServiceDetailLiveProps {
   initial: {
     d: ServicePageData;
     plans: Tier[];
-    quickFaq: FaqItem[];
+    faq: FaqItem[];
     stack: { title: string; text: string }[];
     timeline: { title: string; text: string }[];
     platforms: { title: string; text: string }[];
@@ -91,7 +91,7 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
   const live = useLiveCms();
   const d = live ? (mapServices(live).find((x) => x.slug === slug) ?? initial.d) : initial.d;
   const plans = live ? (mapPricing(live)[d.priceGroup] ?? []) : initial.plans;
-  const quickFaq = live ? mapFaqs(live, true).map((f) => f.item) : initial.quickFaq;
+  const faq = live ? mapServiceFaqs(live, d.key) : initial.faq;
   const stack = live ? mapList(live, "stack") : initial.stack;
   const timeline = live ? mapList(live, "timeline") : initial.timeline;
   const platforms = live ? mapList(live, "platforms") : initial.platforms;
@@ -100,7 +100,7 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
 
   return (
     <>
-      <Hero label={d.hero.label} title={d.hero.title} text={d.hero.text} image={d.image} />
+      <Hero label={d.hero.label} title={d.hero.title} text={d.hero.text} image={d.image} overlay={d.key === "brand" ? "bg-navy/80" : undefined} />
 
       {d.key === "seo" && (
         <Section tone="tint" label="SEO vs AEO">
@@ -218,7 +218,7 @@ export function ServiceDetailLive({ slug, initial }: ServiceDetailLiveProps) {
 
       <Section tone={d.key === "web" && !d.stats.items.length ? "bg" : "tint"} label="FAQ">
         <SectionHeader label="FAQ" title="Questions, answered" />
-        <div className="mt-12 max-md:mt-9"><Faq items={quickFaq} /></div>
+        <div className="mt-12 max-md:mt-9"><Faq items={faq} /></div>
       </Section>
       <CtaBand title={d.cta.title} text={d.cta.text} />
     </>

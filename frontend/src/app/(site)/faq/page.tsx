@@ -3,10 +3,10 @@ import { FaqLive } from "@/components/live/MarketingPagesLive";
 import { getFaqGroups } from "@/lib/cms";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "FAQ: web development, SEO & AEO and pricing questions", description: "Answers to common questions about timelines, ownership, SEO and AEO results, pricing and contracts at NovaBloom.", path: "/faq" });
+export const metadata = pageMetadata({ title: "FAQ: websites, SEO & AEO, social and pricing", description: "Answers to common questions about timelines, ownership, SEO and AEO results, social media, prices and contracts at NovaBloom.", path: "/faq" });
 
 export default async function FaqPage() {
-  const faqGroups = await getFaqGroups();
+  const faqGroups = (await getFaqGroups()).filter((g) => g.title !== "Quick answers");
   return (
     <>
       <JsonLd data={[breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "FAQ", path: "/faq" }]), faqJsonLd(faqGroups.flatMap((g) => g.items))]} />

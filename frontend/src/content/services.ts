@@ -3,17 +3,17 @@ export type Offer = { t: string; d: string; icon: string };
 export type Stat = { value: string; label: string };
 
 export const servicesIndex = {
-  hero: { label: "Services", title: "Everything you need to grow", text: "Pick one service, or bundle all three for faster, compounding results." },
+  hero: { label: "Services", title: "Everything you need to grow", text: "Pick one service, or combine them for faster, compounding results." },
   selector: { label: "Find your fit", title: "What do you *need?*", note: "Chips filter the recommended services and packages below in real time.", chips: [
-    { label: "Website", match: "web" }, { label: "Rankings", match: "seo" }, { label: "AI visibility", match: "seo" }, { label: "Social growth", match: "social" },
+    { label: "Website", match: "web" }, { label: "Rankings", match: "seo" }, { label: "AI visibility", match: "seo" }, { label: "Social growth", match: "social" }, { label: "Brand identity", match: "brand" },
   ] },
-  growth: { label: "Three services", title: "Choose your *growth* lever" },
-  compare: { label: "Compare", title: "Compare the *three*" },
+  growth: { label: "Our services", title: "Choose your *growth* lever" },
+  compare: { label: "Compare", title: "Compare our *services*" },
   bundles: { label: "Bundled packages", title: "Launch · Grow · *Bloom 360*" },
   cta: { title: "Not sure where to start?", text: "A free strategy call will point you to the right service." },
 };
 
-export type ServiceKey = "web" | "seo" | "social" | "custom";
+export type ServiceKey = "web" | "seo" | "social" | "brand" | "custom";
 
 export type ServicePageData = {
   slug: string; key: ServiceKey; name: string; metaTitle: string; metaDescription: string; image: string;
@@ -27,12 +27,13 @@ export const serviceCopy: Record<ServiceKey, { offerings: { label: string; title
   web: { offerings: { label: "What we build", title: "Offerings" }, stats: { label: "Related results", title: "Websites that perform" }, pricing: { label: "Packages", title: "Pick your package" } },
   seo: { offerings: { label: "What’s included", title: "Offerings" }, stats: { label: "Results", title: "Visible growth" }, pricing: { label: "Packages", title: "Pick your plan" } },
   social: { offerings: { label: "What’s included", title: "Offerings" }, stats: { label: "Results", title: "Audiences that engage" }, pricing: { label: "Packages", title: "Pick your pace" } },
+  brand: { offerings: { label: "What’s included", title: "A brand identity people remember" }, stats: { label: "Results", title: "Results that count" }, pricing: { label: "Packages", title: "Start your brand kit" } },
   custom: { offerings: { label: "What’s included", title: "Offerings" }, stats: { label: "Results", title: "Results that count" }, pricing: { label: "Packages", title: "Pick your plan" } },
 };
 
 export const webExtras = {
   stack: { label: "Tech showcase", title: "Our stack" },
-  timeline: { label: "Process", title: "How a project runs" },
+  timeline: { label: "Process", title: "How a larger build runs" },
   perf: { label: "Performance promise", title: "Core Web Vitals, passed", text: "Every site targets Lighthouse 90+ across Performance, Accessibility, Best Practices and SEO.", points: ["Static generation for instant loads", "Optimized images (WebP/AVIF)", "WCAG 2.2 AA accessibility"] },
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/Button";
 import { CategoryChips } from "@/components/CategoryChips";
 import { CtaBand } from "@/components/CtaBand";
@@ -17,7 +18,7 @@ import { CostEstimator, PortfolioGrid, PricingTabs } from "@/components/interact
 import type { Post } from "@/content/blog";
 import { careers, pricing, type Tier } from "@/content/company";
 import type { FaqItem } from "@/content/faq";
-import { img } from "@/content/site";
+import { img, site as siteContent } from "@/content/site";
 import type { Project } from "@/content/work";
 import { mapFaqGroups, mapFaqs, mapJobs, mapList, mapPosts, mapPricing, mapProjects, mapServices, mapSite } from "@/lib/cmsTransform";
 
@@ -25,6 +26,20 @@ const accentTitle = (t: string) => {
   const w = t.split(" ");
   return w.length < 4 ? t : `${w.slice(0, -2).join(" ")} *${w.slice(-2).join(" ")}*`;
 };
+
+const LINK = /\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g;
+
+/** Article text with [words](/page) links turned into real links. */
+function RichText({ text }: { text: string }) {
+  const parts = text.split(LINK);
+  return parts.map((part, i) => {
+    if (i % 3 === 0) return part;
+    if (i % 3 === 2) return null;
+    const href = parts[i + 1] ?? "/";
+    const className = "font-semibold text-blue underline underline-offset-4 hover:text-navy";
+    return href.startsWith("/") ? <Link key={i} href={href} className={className}>{part}</Link> : <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={className}>{part}</a>;
+  });
+}
 
 const numbers = (list: string) => list.split(";").map((x) => x.trim()).filter(Boolean);
 const firstNumber = (list: string) => numbers(list)[0] ?? "";
@@ -51,8 +66,8 @@ export function PortfolioLive({ initialProjects }: { initialProjects: Project[] 
   return (
     <>
       <Hero label="Portfolio" title="Work that delivers" text="Filter case studies by service and industry." image={img.wave} actions={false} />
-      <Section label="Projects" className="py-16! max-md:py-12!">{projects.length ? <PortfolioGrid projects={projects} /> : <EmptyState title="Case studies are on the way" text="We are writing up our recent projects. Check back soon, or tell us about yours." action={{ label: "Start a project", href: "/contact" }} />}</Section>
-      <CtaBand title="Want results *like these?*" text="Start a similar project with us." />
+      <Section label="Projects" className="py-16! max-md:py-12!">{projects.length ? <PortfolioGrid projects={projects} /> : <EmptyState title="Case studies are on the way" text="We will publish our projects here as they go live. Until then, tell us about yours." action={{ label: "Start a project", href: "/contact" }} />}</Section>
+      {projects.length > 0 && <CtaBand title="Want results *like these?*" text="Start a similar project with us." />}
     </>
   );
 }
@@ -97,7 +112,7 @@ export function BlogListLive({ initialPosts, categoryLabel, categorySlug }: { in
   return (
     <>
       {categoryLabel && categorySlug ? (
-        <Hero label="Category" title={`Insights on *${categoryLabel}*`} text={categorySlug === "seo" ? "Search and AI-visibility playbooks from the NovaBloom team." : `${categoryLabel} playbooks from the NovaBloom team.`} image={img.wave} actions={false} />
+        <Hero label="Category" title={categorySlug === "case-insights" ? "Case *insights*" : `Insights on *${categoryLabel}*`} text={categorySlug === "seo" ? "Search and AI-visibility playbooks from the NovaBloom team." : `${categoryLabel} playbooks from the NovaBloom team.`} image={img.wave} actions={false} />
       ) : (
         <Hero label="Insights" title="Insights for *growth*" text="Web, SEO, AEO and social playbooks from the NovaBloom team." image={img.wave} actions={false} />
       )}
@@ -128,8 +143,14 @@ export function ArticleLive({ slug, initialPost, initialSiteName }: { slug: stri
         <article className="mx-auto max-w-180 space-y-6">
           {p.body.map((b, i) => b.type === "h2" ? <h2 key={i} className="t-article-h2 pt-3">{b.text}</h2>
             : b.type === "quote" ? <blockquote key={i} className="border-l-4 border-coral pl-6 font-serif text-[1.75rem] italic leading-10 text-navy">“{b.text}”</blockquote>
-            : b.type === "list" ? <ul key={i} className="space-y-6.5 text-lg">{b.items?.map((it) => <li key={it} className="flex gap-2"><span aria-hidden="true">✓</span>{it}</li>)}</ul>
-            : <p key={i} className="text-muted">{b.text}</p>)}
+            : b.type === "list" ? <ul key={i} className="space-y-6.5 text-lg">{b.items?.map((it) => <li key={it} className="flex gap-2"><span aria-hidden="true">✓</span><span><RichText text={it} /></span></li>)}</ul>
+            : <p key={i} className="text-muted"><RichText text={b.text ?? ""} /></p>)}
+          {p.faq.length > 0 && (
+            <section aria-label="Questions" className="pt-3">
+              <h2 className="t-article-h2 mb-4">Questions, answered</h2>
+              <Faq items={p.faq} list defaultOpen={0} />
+            </section>
+          )}
           <footer className="flex items-center gap-4 rounded-card bg-tint p-6">
             <span className="relative size-14 shrink-0 overflow-hidden rounded-pill bg-bg"><Image src={img.team} alt="" fill sizes="56px" className="object-cover" style={{ transform: "scale(2.6)", transformOrigin: "27% 62%" }} /></span>
             <div><p className="text-lg font-semibold leading-7">{p.author}</p><p className="text-sm text-muted">Web, SEO & AEO specialists</p></div>
@@ -227,6 +248,10 @@ export function ContactLive({ initialSite, initialServices }: { initialSite: { e
                         <a key={num} className="font-medium hover:text-coral" href={`tel:${num.replace(/[^\d+]/g, "")}`}>{num}</a>
                       ))}
                     </dd>
+                  </div>
+                  <div>
+                    <dt className="t-label text-sky">Location</dt>
+                    <dd className="mt-1 font-medium">{siteContent.address.locality}, {siteContent.address.region}, {siteContent.address.country}</dd>
                   </div>
                 </dl>
               </div>

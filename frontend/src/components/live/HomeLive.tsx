@@ -47,11 +47,12 @@ export function HomeLive({ initial }: HomeLiveProps) {
   const why = live ? mapList(live, "why") : initial.why;
 
   const [mainService, ...sideServices] = serviceList;
+  const moreServices = sideServices.slice(2);
   const teaser = (key: string, fallback: { title: string; text: string }) => home.services.teasers[key] ?? { ...fallback, cta: "Explore", tag: key };
 
   return (
     <>
-      <Hero home label={hero.label} title={hero.title} text={hero.text} image={img.hero} chips={hero.chips}>
+      <Hero home label={hero.label} title={hero.title} text={hero.text} image={img.hero}>
         {stats.length > 0 && (
           <ul className={`mt-16 w-full gap-5 max-md:mt-10 max-md:gap-3 ${stats.length < 4 ? "flex flex-wrap justify-center *:min-w-36 *:max-w-75 *:flex-1" : "grid grid-cols-2 lg:grid-cols-4"}`} data-stagger>
             {stats.slice(0, 4).map((s) => (
@@ -105,6 +106,20 @@ export function HomeLive({ initial }: HomeLiveProps) {
                     <span className={`mt-4 inline-flex items-center gap-1 text-[0.9375rem] font-semibold ${i === 0 ? "text-coral" : "text-bg"}`}>{t.cta} <Icon name="arrow" size={16} /></span>
                   </div>
                   <div className="relative hidden w-[250px] shrink-0 bg-navy sm:block"><Image src={s.image} alt="" fill sizes="250px" className="object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
+                </Link>
+              );
+            })}
+            {moreServices.map((s, i) => {
+              const t = teaser(s.key, s.hero);
+              return (
+                <Link key={s.slug} href={`/services/${s.slug}`} className="on-dark group relative flex min-h-[320px] items-stretch overflow-hidden rounded-hero bg-navy text-bg max-sm:min-h-0 lg:col-span-2">
+                  <div className="flex flex-1 flex-col justify-center p-9 max-md:p-6">
+                    <p className="glass-pill t-label mb-4 self-start py-1!">0{i + 4} · {t.tag}</p>
+                    <h3 className="max-w-md font-serif text-[2rem] font-bold leading-10 text-balance max-md:text-[1.625rem] max-md:leading-8">{t.title}</h3>
+                    <p className="mt-4 max-w-lg text-bg/90">{t.text}</p>
+                    <span className="mt-5 inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-coral">{t.cta} <Icon name="arrow" size={16} /></span>
+                  </div>
+                  <div className="relative hidden w-1/2 shrink-0 sm:block"><Image src={s.image} alt="" fill sizes="(min-width:1200px) 600px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
                 </Link>
               );
             })}

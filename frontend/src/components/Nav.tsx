@@ -6,10 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/content/site";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
+import { useLiveCms } from "./LiveCms";
 
 const menu = [...nav, { label: "FAQ", href: "/faq" }];
 
-export function Nav() {
+/** `hasWork`: Portfolio is linked only once there is a published project to show. */
+export function Nav({ hasWork = false }: { hasWork?: boolean }) {
+  const live = useLiveCms();
+  const showWork = live ? live.projects.length > 0 : hasWork;
+  const visible = (l: { href: string }) => showWork || l.href !== "/portfolio";
   const pathname = usePathname();
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
@@ -42,7 +47,7 @@ export function Nav() {
             <Image src="/brand/horizontal-color-on-dark.svg" alt="NovaBloom" width={258} height={44} priority className="h-9 w-auto max-md:h-7.5" />
           </Link>
           <ul className="ml-auto mr-8 hidden items-center gap-8 lg:flex">
-            {nav.map((l) => (
+            {nav.filter(visible).map((l) => (
               <li key={l.href}><Link href={l.href} className="nav-link" aria-current={active(l.href)}>{l.label}</Link></li>
             ))}
           </ul>
@@ -60,7 +65,7 @@ export function Nav() {
             <button ref={closeRef} type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill transition-colors hover:bg-bg/10"><Icon name="close" size={22} stroke={1.5} /></button>
           </div>
           <ul className="menu-list mt-4 flex flex-col border-t border-bg/15">
-            {menu.map((l) => (
+            {menu.filter(visible).map((l) => (
               <li key={l.href} className="border-b border-bg/15">
                 <Link href={l.href} aria-current={active(l.href)} className="group flex min-h-14 items-center justify-between text-lg font-medium leading-7 transition-colors aria-[current=page]:text-coral">
                   {l.label}

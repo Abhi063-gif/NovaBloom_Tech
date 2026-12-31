@@ -6,7 +6,7 @@ import { AuditForm } from "@/components/forms";
 import { img } from "@/content/site";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "Free SEO & AEO audit: see how you rank in search and AI answers", description: "Get a free SEO & AEO audit in minutes: technical SEO score, Core Web Vitals check, AI visibility review and your top 5 quick wins.", path: "/free-audit" });
+export const metadata = pageMetadata({ title: "Free SEO & AEO audit for your website", description: "Get a free SEO & AEO audit in minutes: technical SEO score, Core Web Vitals check, AI visibility review and your top 5 quick wins.", path: "/free-audit" });
 
 export default function FreeAuditPage() {
   return (

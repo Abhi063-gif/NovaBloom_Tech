@@ -3,17 +3,22 @@ export const site = {
   name: "NovaBloom",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   tagline: "Websites that work. Brands that bloom.",
-  description: "NovaBloom is a digital marketing agency for growing businesses: web development, SEO & AEO and social media management in one accountable team.",
+  description: "NovaBloom is a digital marketing agency for growing businesses: web development, SEO & AEO, social media management and brand kit design in one accountable team.",
   email: "admin@novabloomtech.in",
   phone: "+91 628 453 3286; +91 708 718 5027",
   whatsapp: "+91 628 453 3286; +91 708 718 5027",
   booking: "https://cal.com/novabloom", // placeholder
+  /** As published on the official Facebook and LinkedIn pages. Keep all profiles the same. */
+  founded: "2026",
+  address: { locality: "Jalandhar", region: "Punjab", country: "India", countryCode: "IN" },
+  /** Lowest and highest published package price. */
+  priceRange: "₹4,999–₹18,000",
   /** Other names people search for, used in structured data so "Nova Bloom" and "NovaBloom Tech" resolve to this brand. */
   alternateNames: ["Nova Bloom", "NovaBloom Tech", "Nova Bloom Tech", "NovaBloomTech", "novabloomtech", "Novabloom", "novabloom"],
   /** Official profiles: shown in the footer and used for the Organization "sameAs" list. `icon` is a name in components/Icon.tsx. */
   social: [
     { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/novabloom.tech/" },
-    { label: "Facebook", icon: "facebook", href: "https://www.facebook.com/share/1AGhPWcpsb/" },
+    { label: "Facebook", icon: "facebook", href: "https://www.facebook.com/people/NovaBloom-Tech/61598173017194/" },
     { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/company/novabloom-tech/" },
     { label: "Medium", icon: "medium", href: "https://medium.com/@novabloomtech6" },
   ],
@@ -53,6 +58,7 @@ export const img = {
   web: "/assets/service-web.webp",
   seo: "/assets/service-seo.webp",
   social: "/assets/service-social.webp",
+  brand: "/assets/service-brand.webp",
   atlas: "/assets/project-atlas.webp",
   verde: "/assets/project-verde.webp",
   nova: "/assets/project-nova.webp",

@@ -3,14 +3,17 @@ import { site } from "@/content/site";
 
 type PageSeo = { title: string; description: string; path: string; image?: string; noindex?: boolean; type?: "website" | "article" };
 
+/** Full address of a page exactly as the live site serves it (with the trailing slash), for sitemaps, schema and share tags. */
+export const pageUrl = (path: string) => `${site.url}${path === "/" ? "/" : `${path.replace(/\/$/, "")}/`}`;
+
 export function pageMetadata({ title, description, path, image = "/og.jpg", noindex, type = "website" }: PageSeo): Metadata {
-  const url = `${site.url}${path}`;
+  const url = pageUrl(path);
   const full = path === "/" ? title : `${title} | ${site.name}`;
   return {
     title: { absolute: full },
     description,
     alternates: { canonical: path },
-    robots: noindex ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+    robots: noindex ? { index: false, follow: true } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
     openGraph: { title: { absolute: full }, description, url, siteName: site.name, type, locale: "en_IN", images: [{ url: image, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }] },
     twitter: { card: "summary_large_image", title: { absolute: full }, description, images: [image] },
   };
@@ -36,9 +39,13 @@ export const orgJsonLd = {
       slogan: site.tagline,
       email: site.email,
       telephone: phones[0],
-      areaServed: "Worldwide",
-      knowsAbout: ["Web development", "Search engine optimisation", "Answer engine optimisation", "Generative engine optimisation", "Social media management", "Digital marketing"],
-      makesOffer: ["web-development", "seo-aeo", "social-media"].map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", url: `${site.url}/services/${s}` } })),
+      foundingDate: site.founded,
+      address: { "@type": "PostalAddress", addressLocality: site.address.locality, addressRegion: site.address.region, addressCountry: site.address.countryCode },
+      priceRange: site.priceRange,
+      currenciesAccepted: "INR",
+      areaServed: [{ "@type": "Country", name: site.address.country }, "Worldwide"],
+      knowsAbout: ["Web development", "Search engine optimisation", "Answer engine optimisation", "Generative engine optimisation", "Social media management", "Brand identity design", "Digital marketing"],
+      makesOffer: ["web-development", "seo-aeo", "social-media", "brand-kit-design"].map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", url: pageUrl(`/services/${s}`) } })),
       contactPoint: phones.map((telephone) => ({ "@type": "ContactPoint", contactType: "sales", email: site.email, telephone, availableLanguage: ["en"] })),
       sameAs: site.social.map((s) => s.href),
     },
@@ -49,7 +56,7 @@ export const orgJsonLd = {
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
-  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: `${site.url}${it.path}` })),
+  itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: pageUrl(it.path) })),
 });
 
 export const faqJsonLd = (items: { q: string; a: string }[]) => ({
@@ -58,13 +65,42 @@ export const faqJsonLd = (items: { q: string; a: string }[]) => ({
   mainEntity: items.filter((i) => !i.a.startsWith("TODO")).map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
 });
 
-export const serviceJsonLd = (name: string, description: string, path: string) => ({
+type Plan = { name: string; price: string; period: string };
+
+/** Real package prices only: a plan without a readable rupee amount is left out. */
+const planOffers = (plans: Plan[], path: string) => plans.flatMap((p) => {
+  const price = Number(p.price.replace(/[^\d]/g, ""));
+  if (!price) return [];
+  return [{
+    "@type": "Offer",
+    name: p.name,
+    url: pageUrl(path),
+    priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "INR", valueAddedTaxIncluded: false, ...(/month/i.test(p.period) ? { unitText: "month" } : {}) },
+  }];
+});
+
+export const serviceJsonLd = (name: string, description: string, path: string, plans: Plan[] = []) => ({
   "@context": "https://schema.org",
   "@type": "Service",
   name,
   description,
-  url: `${site.url}${path}`,
+  url: pageUrl(path),
   provider: { "@id": orgId },
   serviceType: name,
-  areaServed: "Worldwide",
+  areaServed: [{ "@type": "Country", name: site.address.country }, "Worldwide"],
+  ...(planOffers(plans, path).length ? { hasOfferCatalog: { "@type": "OfferCatalog", name: `${name} packages`, itemListElement: planOffers(plans, path) } } : {}),
 });
+
+/** The people shown on the About page, tied to the one Organization entity. */
+export const teamJsonLd = (team: { name: string; role: string }[]) => {
+  const person = (m: { name: string; role: string }) => ({ "@type": "Person", name: m.name, jobTitle: m.role, worksFor: { "@id": orgId } });
+  const founders = team.filter((m) => /founder/i.test(m.role));
+  const others = team.filter((m) => !/founder/i.test(m.role));
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: pageUrl("/about"),
+    name: `About ${site.name}`,
+    mainEntity: { "@type": "Organization", "@id": orgId, name: site.name, ...(founders.length ? { founder: founders.map(person) } : {}), ...(others.length ? { employee: others.map(person) } : {}) },
+  };
+};

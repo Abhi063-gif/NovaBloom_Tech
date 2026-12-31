@@ -66,7 +66,7 @@ test("admin creates a service from the add form", async ({ page }) => {
 test("editor is view-only on leads and cannot see user management", async ({ page }) => {
   await login(page, "editor@novabloom.example");
   await page.goto("/admin/leads");
-  await expect(page.getByText("View only for your role.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("View only", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /Add lead/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Users & roles" })).toHaveCount(0);
 });

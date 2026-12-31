@@ -16,7 +16,7 @@ export function ServiceSelector({ chips, items, find, growth }: { chips: { label
     <>
       <Section label="Find your fit">
         <SectionHeader label={find.label} title={find.title} />
-        <ul className="mx-auto mt-12 grid max-w-[60rem] gap-4 max-md:mt-9 max-sm:grid-cols-2 max-sm:gap-3 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        <ul className="mx-auto mt-12 grid max-w-[72rem] gap-4 max-md:mt-9 max-sm:grid-cols-2 max-sm:gap-3 sm:grid-cols-3 lg:grid-cols-5" data-stagger>
           {chips.map((c) => {
             const s = items.find((x) => x.key === c.match);
             if (!s) return null;
@@ -35,7 +35,7 @@ export function ServiceSelector({ chips, items, find, growth }: { chips: { label
       </Section>
       <Section tone="tint" label="Services">
         <SectionHeader label={growth.label} title={growth.title} />
-        <ul className="mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 lg:grid-cols-3" data-stagger>
+        <ul className={`mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 ${items.length === 4 ? "md:grid-cols-2" : "lg:grid-cols-3"}`} data-stagger>
           {items.map((s) => {
             return (
               <li key={s.key} className="card card-lift !p-7 max-md:!p-6">

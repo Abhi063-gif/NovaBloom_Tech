@@ -8,7 +8,7 @@ export function Backdrop({ src, priority, overlay = "bg-navy/60" }: { src: strin
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
       <div className="absolute -inset-y-[8%] inset-x-0" data-parallax>
-        <Image src={src} alt="" fill sizes="100vw" className="object-cover" priority={priority} loading={priority ? undefined : "lazy"} />
+        <Image src={src} alt="" fill sizes="100vw" className="object-cover" priority={priority} fetchPriority={priority ? "high" : undefined} loading={priority ? undefined : "lazy"} />
       </div>
       <div className={`absolute inset-0 ${overlay}`} />
     </div>

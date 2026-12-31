@@ -9,12 +9,14 @@ import {
   mapPricing,
   mapProjects,
   mapReviews,
+  mapServiceFaqs,
   mapServices,
   mapSettings,
   mapSite,
   mapStats,
   mapTeam,
 } from "./cmsTransform";
+import type { ServiceKey } from "@/content/services";
 
 const API = process.env.API_URL ?? "http://localhost:4000";
 
@@ -51,6 +53,7 @@ export const getReviews = async () => mapReviews(await load());
 export const getSettings = async () => mapSettings(await load());
 export const getSite = async () => mapSite(await load());
 export const getFaqs = async (quick = false) => mapFaqs(await load(), quick);
+export const getServiceFaqs = async (key: ServiceKey) => mapServiceFaqs(await load(), key);
 export const getFaqGroups = async () => mapFaqGroups(await load());
 export const getStats = async (group: string) => mapStats(await load(), group);
 export const getTeam = async () => mapTeam(await load());

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ArticleLive } from "@/components/live/MarketingPagesLive";
 import { getPosts, getSite } from "@/lib/cms";
-import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, faqJsonLd, orgId, pageMetadata, pageUrl } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
 export const generateStaticParams = async () => (await getPosts()).map((p) => ({ slug: p.slug }));
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
   const p = (await getPosts()).find((x) => x.slug === slug);
   if (!p) return {};
-  return pageMetadata({ title: p.title, description: p.ready ? p.excerpt : `${p.title}: a NovaBloom guide.`, path: `/blog/${p.slug}`, type: "article", noindex: !p.ready });
+  return pageMetadata({ title: p.metaTitle, description: p.ready ? p.excerpt : `${p.title}: a NovaBloom guide.`, path: `/blog/${p.slug}`, type: "article", noindex: !p.ready });
 }
 
 export default async function ArticlePage({ params }: Params) {
@@ -24,7 +24,8 @@ export default async function ArticlePage({ params }: Params) {
     <>
       <JsonLd data={[
         breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: p.title, path }]),
-        { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date, author: { "@type": "Organization", name: p.author }, publisher: { "@type": "Organization", name: site.name, logo: { "@type": "ImageObject", url: `${site.url}/brand/symbol-color-512.png` } }, mainEntityOfPage: `${site.url}${path}`, image: `${site.url}/og.jpg` },
+        { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.excerpt, datePublished: p.date, dateModified: p.date, articleSection: p.category, inLanguage: "en-IN", author: p.author === "NovaBloom Team" ? { "@type": "Organization", "@id": orgId, name: site.name, url: pageUrl("/about") } : { "@type": "Person", name: p.author, worksFor: { "@id": orgId } }, publisher: { "@id": orgId }, mainEntityOfPage: pageUrl(path), image: `${site.url}${p.cover || "/og.jpg"}` },
+        ...(p.faq.length ? [faqJsonLd(p.faq)] : []),
       ]} />
       <ArticleLive slug={p.slug} initialPost={p} initialSiteName={site.name} />
     </>

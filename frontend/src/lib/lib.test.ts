@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postJson } from "./api";
-import { mapStats, type CmsContent } from "./cmsTransform";
+import { mapPosts, mapServiceFaqs, mapStats, type CmsContent } from "./cmsTransform";
 import { analyticsAllowed, getConsent, setConsent } from "./consent";
-import { faqJsonLd, pageMetadata } from "./seo";
+import imageLoader from "./imageLoader";
+import { faqJsonLd, pageMetadata, pageUrl, serviceJsonLd, teamJsonLd } from "./seo";
 
 afterEach(() => { vi.restoreAllMocks(); window.localStorage.clear(); });
 
@@ -62,5 +63,48 @@ describe("mapStats", () => {
     const values = ["auto", "0", "0%", "0.0x", "10", "0.8s", "+212%", "#1"];
     const data = { stats: values.map((value) => ({ group_name: "home", value, label: value })), projects: [{}, {}] } as unknown as CmsContent;
     expect(mapStats(data, "home").map((x) => x.value)).toEqual(["2", "10", "0.8s", "+212%", "#1"]);
+  });
+});
+
+describe("addresses and structured data", () => {
+  it("writes page addresses the way the live site serves them", () => {
+    expect(pageUrl("/")).toMatch(/[^/]\/$/);
+    expect(pageUrl("/pricing")).toMatch(/\/pricing\/$/);
+    expect(pageUrl("/pricing/")).toMatch(/\/pricing\/$/);
+  });
+  it("lists real package prices and skips plans without one", () => {
+    const ld = serviceJsonLd("SEO", "D", "/services/seo-aeo", [{ name: "Starter", price: "₹5,000", period: "Per month" }, { name: "Custom", price: "On request", period: "" }]);
+    expect(ld.hasOfferCatalog?.itemListElement).toHaveLength(1);
+    expect(ld.hasOfferCatalog?.itemListElement[0]?.priceSpecification).toMatchObject({ price: 5000, priceCurrency: "INR", unitText: "month" });
+  });
+  it("splits the team into founders and employees", () => {
+    const ld = teamJsonLd([{ name: "A", role: "Co-Founder & Head of SEO" }, { name: "B", role: "Developer" }]);
+    expect(ld.mainEntity).toMatchObject({ founder: [{ name: "A" }], employee: [{ name: "B" }] });
+  });
+});
+
+describe("content rules", () => {
+  const empty: CmsContent = { services: [], packages: [], projects: [], posts: [], testimonials: [], faqs: [], stats: [], team: [], jobs: [], lists: [], settings: {} };
+  it("hides the project counter until a project is published", () => {
+    const stats = [{ group_name: "home", value: "auto", label: "Projects delivered" }];
+    expect(mapStats({ ...empty, stats }, "home")).toEqual([]);
+    expect(mapStats({ ...empty, stats, projects: [{}] }, "home")).toEqual([{ value: "1", label: "Projects delivered" }]);
+  });
+  it("gives each service its own questions", () => {
+    const faq = (group_name: string, question: string, quick = 0) => ({ group_name, question, answer: "A", quick });
+    const faqs = [faq("SEO & AEO", "seo"), faq("Pricing & contracts", "contract"), faq("Quick answers", "quick", 1)];
+    expect(mapServiceFaqs({ ...empty, faqs }, "seo").map((f) => f.q)).toEqual(["seo", "contract"]);
+    expect(mapServiceFaqs({ ...empty, faqs }, "custom").map((f) => f.q)).toEqual(["quick"]);
+  });
+  it("reads the questions typed under an article", () => {
+    expect(mapPosts({ ...empty, posts: [{ slug: "a", title: "T", content: "x", faq: "Q: One?\nA: Yes.\n\nQ: Two?\nA: No." }] })[0]?.faq).toEqual([{ q: "One?", a: "Yes." }, { q: "Two?", a: "No." }]);
+  });
+});
+
+describe("imageLoader", () => {
+  it("uses the smaller copies only where they exist", () => {
+    expect(imageLoader({ src: "/assets/team.webp", width: 640 })).toBe("/assets/640/team.webp");
+    expect(imageLoader({ src: "/assets/team.webp", width: 1536 })).toBe("/assets/team.webp");
+    expect(imageLoader({ src: "/api/uploads/x.webp", width: 640 })).toBe("/api/uploads/x.webp");
   });
 });

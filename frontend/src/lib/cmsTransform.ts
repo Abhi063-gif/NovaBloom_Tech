@@ -23,7 +23,7 @@ export type CmsContent = {
 const CATEGORIES: Post["category"][] = ["Web Dev", "SEO", "AEO", "Social", "Case Insights"];
 const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const placeholder = (t: string) => !t || t.includes("TODO(copy)");
-const KEYS: Record<string, ServiceKey> = { "web-development": "web", "seo-aeo": "seo", "social-media": "social" };
+const KEYS: Record<string, ServiceKey> = { "web-development": "web", "seo-aeo": "seo", "social-media": "social", "brand-kit-design": "brand" };
 
 function toBody(md: string): Post["body"] {
   return md.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
@@ -34,6 +34,13 @@ function toBody(md: string): Post["body"] {
     return { type: "p" as const, text: b.replace(/\n/g, " ") };
   });
 }
+
+/** "Q: … / A: …" pairs, as typed in the admin. */
+const toFaq = (text: string): FaqItem[] =>
+  text.split(/^Q:/m).slice(1).map((x) => {
+    const [q = "", ...a] = x.split(/^A:/m);
+    return { q: q.trim(), a: a.join("A:").trim() };
+  }).filter((x) => x.q && x.a);
 
 function toPost(r: CmsRow): Post {
   const content = s(r.content);
@@ -50,6 +57,8 @@ function toPost(r: CmsRow): Post {
     date: (Number.isNaN(created.getTime()) ? new Date() : created).toISOString().slice(0, 10),
     cover: s(r.cover_image),
     body: toBody(content),
+    metaTitle: s(r.meta_title) || s(r.title),
+    faq: toFaq(s(r.faq)),
     ready: !placeholder(content) && !placeholder(s(r.excerpt)),
   };
 }
@@ -95,7 +104,7 @@ function toOffers(text: string, fallbackIcon: string): Offer[] {
 }
 
 /** A stat still at zero ("0", "0%", "0+") has no real number yet, so the site leaves it out until the admin panel has one. */
-const hasNumber = (r: CmsRow) => !/^\D*0+([.,]0+)?\D*$/.test(s(r.value));
+const hasNumber = (r: CmsRow, projectCount: number) => (s(r.value) === "auto" ? projectCount > 0 : !/^\D*0+([.,]0+)?\D*$/.test(s(r.value)));
 
 function toService(r: CmsRow, stats: CmsRow[], projectCount: number): ServicePageData {
   const slug = s(r.slug);
@@ -118,7 +127,7 @@ function toService(r: CmsRow, stats: CmsRow[], projectCount: number): ServicePag
     offerings: { ...copy.offerings, items: toOffers(s(r.includes), s(r.icon) || "layers") },
     stats: {
       ...copy.stats,
-      items: stats.filter((x) => s(x.group_name) === slug && hasNumber(x)).map((x) => ({
+      items: stats.filter((x) => s(x.group_name) === slug && hasNumber(x, projectCount)).map((x) => ({
         value: s(x.value) === "auto" ? String(projectCount) : s(x.value),
         label: s(x.label),
       })),
@@ -174,6 +183,16 @@ export function mapSite(data: CmsContent | null) {
 export const mapFaqs = (data: CmsContent | null, quick = false): { group: string; item: FaqItem }[] =>
   (data?.faqs ?? []).filter((r) => !quick || Number(r.quick) === 1).map((r) => ({ group: s(r.group_name), item: { q: s(r.question), a: s(r.answer) } }));
 
+const SERVICE_FAQ_GROUP: Partial<Record<ServiceKey, string>> = { web: "Working with us", seo: "SEO & AEO", social: "Social media", brand: "Brand kit design" };
+
+/** Questions about one service, then the contract questions that apply to all. Falls back to the quick answers. */
+export function mapServiceFaqs(data: CmsContent | null, key: ServiceKey): FaqItem[] {
+  const all = mapFaqs(data);
+  const own = all.filter((f) => f.group === SERVICE_FAQ_GROUP[key]);
+  const picked = own.length ? [...own, ...all.filter((f) => f.group === "Pricing & contracts")] : mapFaqs(data, true);
+  return picked.map((f) => f.item);
+}
+
 export function mapFaqGroups(data: CmsContent | null): { title: string; items: FaqItem[] }[] {
   const groups: { title: string; items: FaqItem[] }[] = [];
   for (const { group, item } of mapFaqs(data)) {
@@ -184,9 +203,9 @@ export function mapFaqGroups(data: CmsContent | null): { title: string; items: F
 }
 
 export function mapStats(data: CmsContent | null, group: string): { value: string; label: string }[] {
-  const done = String(data?.projects.length ?? 0);
-  return (data?.stats ?? []).filter((r) => s(r.group_name) === group && hasNumber(r)).map((r) => ({
-    value: s(r.value) === "auto" ? done : s(r.value),
+  const done = data?.projects.length ?? 0;
+  return (data?.stats ?? []).filter((r) => s(r.group_name) === group && hasNumber(r, done)).map((r) => ({
+    value: s(r.value) === "auto" ? String(done) : s(r.value),
     label: s(r.label),
   }));
 }

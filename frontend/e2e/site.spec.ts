@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const routes = ["/", "/services", "/services/web-development", "/services/seo-aeo", "/services/social-media", "/portfolio", "/portfolio/atlas-realty", "/pricing", "/free-audit", "/blog", "/blog/category/seo", "/blog/how-to-get-cited-in-ai-overviews", "/about", "/contact", "/faq", "/careers", "/privacy-policy", "/terms", "/cookie-policy", "/thank-you/contact", "/thank-you/audit"];
+const routes = ["/", "/services", "/services/web-development", "/services/seo-aeo", "/services/social-media", "/services/brand-kit-design", "/portfolio", "/pricing", "/free-audit", "/blog", "/blog/category/seo", "/blog/how-to-get-cited-in-ai-overviews", "/about", "/contact", "/faq", "/careers", "/privacy-policy", "/terms", "/cookie-policy", "/thank-you/contact", "/thank-you/audit"];
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem("nb_consent", "essential")); });
 
@@ -15,7 +15,7 @@ for (const path of routes) {
     await expect(page.locator("h1")).toHaveCount(1);
     expect((await page.title()).length).toBeGreaterThan(10);
     expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
-    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(path === "/" ? "localhost:3000" : path);
+    expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(path === "/" ? new URL(page.url()).host : path);
     expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toBeTruthy();
     for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) expect(() => JSON.parse(json)).not.toThrow();
     await expect(page.locator("main")).toBeVisible();
@@ -40,7 +40,10 @@ test("sitemap and robots", async ({ request }) => {
   const sm = await (await request.get("/sitemap.xml")).text();
   expect(sm).toContain("/services/seo-aeo");
   expect(sm).not.toContain("/thank-you");
-  expect(sm).toContain("/portfolio/verde-clinic");
+  // No published projects or open roles yet, so those pages are noindex and stay out of the sitemap.
+  expect(sm).not.toContain("/portfolio");
+  expect(sm).not.toContain("/careers");
+  expect(sm.match(/<loc>[^<]*[^/]<\/loc>/g)).toBeNull(); // every address ends with a slash, as served
   expect(sm).not.toContain("/admin");
   expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
 });
@@ -148,12 +151,53 @@ test("FAQ accordion: one open at a time", async ({ page }) => {
   await expect(group.getByRole("button", { expanded: true })).toHaveCount(1);
 });
 
+/** Adds published sample work and reviews to what the browser receives, because a fresh site has none. */
+async function withSampleProof(page: Page) {
+  const project = (slug: string, client: string, industry: string, headline_result: string, metrics: string) => ({ id: slug, slug, title: client, client, industry, services_delivered: "Web", headline_result, metrics, challenge: "C", strategy: "S", cover_image: "", published: 1 });
+  await page.route("**/api/public/content", async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    json.projects = [project("clinic", "Test Clinic", "Healthcare", "#1 local pack", "#1 | local pack ranking"), project("homes", "Test Homes", "Real estate", "+212% leads", "+212% | organic leads")];
+    json.testimonials = [1, 2].map((id) => ({ id, client_name: `Client ${id}`, company: "Test", rating: 5, review: `Review ${id}`, visible: 1 }));
+    await route.fulfill({ response: res, json });
+  });
+}
+
+test("no sample clients, reviews or badges are shown until real ones are published", async ({ page }) => {
+  await page.goto("/portfolio");
+  await expect(page.getByRole("heading", { name: "Case studies are on the way" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Portfolio" })).toHaveCount(0);
+  for (const path of ["/", "/about"]) {
+    await page.goto(path);
+    await expect(page.locator("body")).not.toContainText(/Clutch|\+212%|Google Partner|Atlas Realty|Projects delivered/);
+  }
+});
+
+test("articles link to related pages and answer questions", async ({ page }) => {
+  await page.goto("/blog/how-to-get-cited-in-ai-overviews");
+  await expect(page.getByRole("article").getByRole("link", { name: "Core Web Vitals" })).toHaveAttribute("href", /\/blog\/why-core-web-vitals-matter-for-rankings/);
+  await expect(page.getByRole("region", { name: "Questions", exact: true })).toBeVisible();
+  await expect(page.getByRole("article")).not.toContainText("](/");
+});
+
 test("portfolio filter narrows the grid", async ({ page }) => {
+  await withSampleProof(page);
   await page.goto("/portfolio");
   await expect(page.getByRole("list", { name: "" }).locator("li").first()).toBeVisible();
   await page.getByRole("button", { name: "Healthcare" }).click();
   await expect(page.getByRole("link", { name: /#1 local pack/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /\+212%/ })).toHaveCount(0);
+});
+
+test("brand kit design is offered next to the other services", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Services", exact: true }).getByRole("link", { name: /Explore brand identity/ })).toHaveAttribute("href", /\/services\/brand-kit-design/);
+  await page.goto("/services/brand-kit-design");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("More than a logo. An identity that speaks.");
+  await expect(page.getByRole("region", { name: "Packages" })).toContainText("₹4,999");
+  await page.goto("/contact");
+  await expect(page.getByLabel("Service needed")).toContainText("Brand Kit Design");
 });
 
 test("services selector cards link to the matching service", async ({ page }) => {
@@ -163,6 +207,7 @@ test("services selector cards link to the matching service", async ({ page }) =>
 });
 
 test("home shows the 3D service showcase and rotating reviews", async ({ page }) => {
+  await withSampleProof(page);
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Service showcase" }).getByRole("link")).not.toHaveCount(0);
   await expect(page.getByRole("button", { name: /Show review 2/ })).toBeVisible();

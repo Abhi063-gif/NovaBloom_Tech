@@ -4,8 +4,8 @@ import { getFaqs, getPricing, getServices } from "@/lib/cms";
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Digital marketing services: web, SEO & AEO, social media",
-  description: "Web development, SEO & AEO and social media management from one accountable team. Choose one service or bundle all three with Launch, Grow and Bloom 360.",
+  title: "Services: web, SEO & AEO, social and branding",
+  description: "Web development, SEO & AEO, social media management and brand kit design from one accountable team. Choose one service, or save time with a bundle.",
   path: "/services",
 });
 

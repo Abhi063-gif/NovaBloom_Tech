@@ -55,7 +55,7 @@ export function AboutLive({ initial }: AboutLiveProps) {
           ))}
         </ul>
       </Section>}
-      {tools.length > 0 && <Section tone="tint" label="Tools and certifications" className="py-14!">
+      {tools.length > 0 && <Section tone="tint" label="Tools" className="py-14!">
         <p className="t-label text-center text-blue" data-reveal>{about.tools.label}</p>
         <ul className="mt-8 flex flex-wrap justify-center gap-3" data-stagger>{tools.map((t) => <li key={t.title} className="chip cursor-default! border-line! bg-bg text-muted!">{t.title}</li>)}</ul>
       </Section>}
