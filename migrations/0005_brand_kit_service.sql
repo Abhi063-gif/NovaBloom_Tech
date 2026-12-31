@@ -1,0 +1,17 @@
+-- Fourth service: Brand Kit Design, with its starter package and questions. Edit everything in the admin panel.
+
+INSERT INTO services (name, slug, tagline, starting_price, billing, icon, visible, display_order, image, best_for, timeline, meta_title, meta_description, description, cta_title, cta_text, includes) SELECT 'Brand Kit Design', 'brand-kit-design', 'More than a logo. An identity that speaks.', 'From ₹4,999', 'One-time', 'palette', 1, 4, '/assets/service-brand.webp', 'Startups, entrepreneurs, small businesses, personal brands and businesses looking to establish or refresh their visual identity', '5–10 business days', 'Brand kit design: logo, colours and guidelines', 'NovaBloom designs brand kits: custom logos, colour palettes, typography and brand guidelines that keep your brand consistent on every platform.', 'We build brand identities that go beyond logos. From defining your visual direction to creating a cohesive design system, we bring your brand’s personality, values and vision to life. Every element is thoughtfully designed to make your brand distinctive, consistent and instantly recognisable across every platform.', 'Give your brand a look worth remembering', 'Tell us about your project and get a scoped quote.', 'Brand Strategy & Direction: Define your brand’s personality, positioning and visual direction. | compass
+Logo Design & Variations: Create distinctive logos with versatile variations for every application. | pen-tool
+Colour Palette: Develop a strategic colour system that reflects your brand identity. | palette
+Typography System: Select and pair fonts that establish a consistent brand voice. | type
+Visual Identity Elements: Design patterns, icons, graphics and supporting visual assets. | shapes
+Brand Guidelines: Build a comprehensive guide for consistent brand application across platforms. | book-open
+Brand Applications: Extend your identity across social media, stationery and marketing materials. | layers' WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = 'brand-kit-design');
+INSERT INTO packages (group_name, name, slug, price, period, points, cta, featured, visible, display_order) SELECT 'Brand Kit Design', 'Starter', 'brand-kit-design-starter', '₹4,999', 'One-time', 'Logo design
+Colour palette
+Typography
+Essential brand guidelines
+Brand strategy and applications quoted separately', 'Choose Starter', 0, 1, 13 WHERE NOT EXISTS (SELECT 1 FROM packages WHERE slug = 'brand-kit-design-starter');
+INSERT INTO faqs (group_name, question, answer, quick, visible, display_order) SELECT 'Brand kit design', 'What is included in a brand kit?', 'The starter package covers logo design, a colour palette, typography and essential brand guidelines. Brand strategy, stationery and social media designs can be added.', 0, 1, 17 WHERE NOT EXISTS (SELECT 1 FROM faqs WHERE question = 'What is included in a brand kit?');
+INSERT INTO faqs (group_name, question, answer, quick, visible, display_order) SELECT 'Brand kit design', 'How much does a brand kit cost?', 'Brand kits start at ₹4,999, excluding 18% GST. The final quote depends on how many brand applications you need.', 0, 1, 18 WHERE NOT EXISTS (SELECT 1 FROM faqs WHERE question = 'How much does a brand kit cost?');
+INSERT INTO faqs (group_name, question, answer, quick, visible, display_order) SELECT 'Brand kit design', 'How long does a brand kit take?', 'A brand kit typically takes 5–10 business days.', 0, 1, 19 WHERE NOT EXISTS (SELECT 1 FROM faqs WHERE question = 'How long does a brand kit take?');

@@ -192,9 +192,18 @@ describe("public content, tracking and settings", () => {
     const res = await request(app).get("/api/public/content");
     expect(res.status).toBe(200);
     expect(res.body.posts.some((p: { slug: string }) => p.slug === "secret")).toBe(false);
-    expect(res.body.services).toHaveLength(3);
+    expect(res.body.services).toHaveLength(4);
     expect(res.body.settings.site_name).toBe("NovaBloom");
     expect(res.body.settings.notify_leads).toBeUndefined();
+  });
+  it("starts without fictional clients, reviews or partner badges on the public site", async () => {
+    await seedContent(store);
+    const body = (await request(app).get("/api/public/content")).body;
+    expect(body.projects).toEqual([]);
+    expect(body.testimonials).toEqual([]);
+    expect(body.lists.filter((x: { group_name: string }) => x.group_name === "trusted")).toEqual([]);
+    expect(JSON.stringify(body.lists)).not.toContain("Google Partner");
+    expect(await store.list("portfolio")).toHaveLength(6); // still in the admin panel
   });
   it("serves every admin-managed content list and hides what is switched off", async () => {
     await seedContent(store);
@@ -207,7 +216,7 @@ describe("public content, tracking and settings", () => {
       expect(pub.some((r) => Object.values(r).includes(made.body.id) && r.id === made.body.id)).toBe(false);
     }
     const body = (await request(app).get("/api/public/content")).body;
-    expect(new Set(body.packages.map((p: { group_name: string }) => p.group_name))).toEqual(new Set(["Web Development", "SEO & AEO", "Social Media Management", "Bundles"]));
+    expect(new Set(body.packages.map((p: { group_name: string }) => p.group_name))).toEqual(new Set(["Web Development", "SEO & AEO", "Social Media Management", "Bundles", "Brand Kit Design"]));
   });
   it("tracks page views and reports them in analytics", async () => {
     await request(app).post("/api/public/track").set(H).send({ path: "/pricing" });

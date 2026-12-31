@@ -1,3 +1,4 @@
+import { articles } from "./seedArticles.js";
 import { faqs, jobs, lists, projectExtras, services, stats, team } from "./seedExtras.js";
 import { faqAnswers, projectFill, sampleProjects, samplePosts, sampleReviews, sampleTeam } from "./seedSample.js";
 import type { Row, Store } from "./store.js";
@@ -13,12 +14,13 @@ const packages: Row[] = [
   plan("SEO & AEO", "Starter", "₹5,000", "Per month", ["Technical SEO audit", "On-page SEO for 5 pages", "Google Business Profile setup", "Monthly reporting"], 4),
   plan("SEO & AEO", "Growth", "₹10,000", "Per month", ["Content strategy and 2 articles a month", "Link building", "Schema markup", "AEO: FAQ and entity content"], 5, 1),
   plan("SEO & AEO", "Scale", "₹15,000", "Per month", ["Local SEO for up to 3 locations", "4 articles a month", "AEO across AI answers", "Priority support"], 6),
-  plan("Social Media Management", "Starter", "₹5,000", "Per month", ["3 posts / week", "1 platform", "Monthly report", "Ad spend billed separately"], 7),
-  plan("Social Media Management", "Growth", "₹10,000", "Per month", ["5 posts / week", "2 platforms", "Community care", "Monthly strategy call"], 8, 1),
+  plan("Social Media Management", "Starter", "₹6,000", "Per month", ["3 posts / week", "1 platform", "Monthly report", "Ad spend billed separately"], 7),
+  plan("Social Media Management", "Growth", "₹12,000", "Per month", ["5 posts / week", "2 platforms", "Community care", "Monthly strategy call"], 8, 1),
   plan("Social Media Management", "Scale", "₹15,000", "Per month", ["Daily content and 8 reels", "3 platforms", "Paid social management", "Priority support"], 9),
   plan("Bundles", "Launch", "₹12,000", "One-time", ["Up to 7 pages", "On-page SEO setup", "Analytics & tracking", "30 days of post-launch support"], 10),
   plan("Bundles", "Grow", "₹12,000", "Per month", ["SEO & AEO Growth", "Monthly content", "Link building", "Monthly reporting"], 11, 1),
   plan("Bundles", "Bloom 360", "₹18,000", "Per month", ["Everything in Grow", "Social management, 2 platforms", "Quarterly strategy", "One accountable team"], 12),
+  plan("Brand Kit Design", "Starter", "₹4,999", "One-time", ["Logo design", "Colour palette", "Typography", "Essential brand guidelines", "Brand strategy and applications quoted separately"], 13),
 ];
 
 const baseProjects: Row[] = [
@@ -32,7 +34,8 @@ const baseProjects: Row[] = [
     headline_result: "4.1x social engagement", cover_image: "/assets/project-nova.webp", published: 1 },
 ];
 
-const projects: Row[] = [...baseProjects, ...sampleProjects];
+// The projects and reviews are fictional, so they start switched off: an editor replaces them with real work and publishes that.
+const projects: Row[] = [...baseProjects, ...sampleProjects].map((x) => ({ ...x, published: 0 }));
 
 const baseTestimonials: Row[] = [
   { client_name: "Meera Joshi", company: "Atlas Realty", rating: 5, visible: 1, review: "NovaBloom rebuilt our site and our leads doubled in three months." },
@@ -53,8 +56,9 @@ const basePosts: Row[] = [
     faq: "Q: How long does local SEO take?\nA: Most businesses see movement over a few months, depending on competition and how complete the profile and site are." },
 ];
 
-const testimonials: Row[] = [...baseTestimonials, ...sampleReviews];
-const posts: Row[] = [...basePosts.map((x, i) => ({ ...x, cover_image: ['/assets/service-seo.webp', '/assets/project-nova.webp', '/assets/project-verde.webp'][i] })), ...samplePosts];
+const testimonials: Row[] = [...baseTestimonials, ...sampleReviews].map((x) => ({ ...x, visible: 0 }));
+const posts: Row[] = [...basePosts.map((x, i) => ({ ...x, cover_image: ['/assets/service-seo.webp', '/assets/project-nova.webp', '/assets/project-verde.webp'][i] })), ...samplePosts]
+  .map((x: Row) => ({ ...x, ...articles.find((a) => a.slug === x.slug) }));
 
 /** Fills empty fields of an existing row from the starter data, so upgraded databases get the new columns without losing edits. */
 async function fillEmpty(store: Store, table: "services" | "portfolio" | "blog_posts", row: Row, extra: Row): Promise<void> {
