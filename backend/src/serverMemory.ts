@@ -16,4 +16,6 @@ const store = createMemoryStore();
 await store.create("users", { full_name: "Demo Admin", email: adminEmail, password_hash: await bcrypt.hash(password, 10), role: "admin", status: "active", is_main: 1 });
 await store.create("users", { full_name: "Demo Editor", email: "editor@novabloom.example", password_hash: await bcrypt.hash(password, 10), role: "editor", status: "active", is_main: 0 });
 await seedContent(store);
-createApp(store, createMailer()).listen(config.port, () => console.warn(`NovaBloom API (in-memory) on :${config.port}`));
+// Keep idle connections open longer than the Next.js proxy does, so it never reuses one that has just closed (that shows up as a random 500).
+const server = createApp(store, createMailer()).listen(config.port, () => console.warn(`NovaBloom API (in-memory) on :${config.port}`));
+server.keepAliveTimeout = 120_000;

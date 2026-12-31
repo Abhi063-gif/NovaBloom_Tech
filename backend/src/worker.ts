@@ -1,4 +1,5 @@
 import { connect } from "cloudflare:sockets";
+import { canonicalRedirect, permanentSlash } from "./canonical.js";
 import { checkD1RateLimit, createD1Store, d1Uploads, type D1Like } from "./d1Store.js";
 import { createResendMailer } from "./resendMailer.js";
 import { createWorkerApiApp, type WorkerContextLike } from "./workerApp.js";
@@ -57,6 +58,10 @@ function withSecurityHeaders(res: Response, hostname = ""): Response {
 export default {
   async fetch(request: Request, env: Env, ctx: WorkerContextLike): Promise<Response> {
     const url = new URL(request.url);
+
+    // 0. One address per page: http and www go to the real domain.
+    const redirect = canonicalRedirect(request, env.SITE_URL);
+    if (redirect) return redirect;
 
     // 1. Handle all /api/* endpoints via Cloudflare D1 SQL.
     if (url.pathname.startsWith("/api/")) {
@@ -121,7 +126,7 @@ export default {
       return withSecurityHeaders(shell, url.hostname);
     }
 
-    const assetRes = await env.ASSETS.fetch(request);
+    const assetRes = permanentSlash(await env.ASSETS.fetch(request), url);
     if (assetRes.status === 404) {
       const notFound = await env.ASSETS.fetch(new Request(new URL("/404.html", url.origin).toString(), request));
       if (notFound.status === 200) {
