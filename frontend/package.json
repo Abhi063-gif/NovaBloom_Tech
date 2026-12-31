@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
+    "images": "node scripts/make-images.mjs",
     "build:cf": "node -e \"process.env.NEXT_OUTPUT='export'; process.exit(require('child_process').spawnSync('npx', ['next', 'build'], {stdio:'inherit', shell:process.platform==='win32'}).status ?? 1)\"",
     "start": "next start -p 3000",
     "lint": "eslint .",

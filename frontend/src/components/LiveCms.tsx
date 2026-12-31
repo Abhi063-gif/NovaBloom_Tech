@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, startTransition, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CmsContent } from "@/lib/cmsTransform";
 
 const CmsContext = createContext<CmsContent | null>(null);
@@ -22,7 +22,8 @@ export function LiveCmsProvider({ children }: { children: ReactNode }) {
         if (!res.ok || !alive) return;
         const json = (await res.json()) as CmsContent;
         if (!alive || !json || !Array.isArray(json.services)) return;
-        setContent(json);
+        // Low priority: redrawing the page with fresh content must not block a tap or scroll.
+        startTransition(() => setContent(json));
         requestAnimationFrame(() => window.dispatchEvent(new Event("nb-cms-updated")));
       } catch {
         // Keep build-time content if offline or API is unavailable.

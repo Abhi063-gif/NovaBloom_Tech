@@ -8,6 +8,8 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const rise = { y: 24, opacity: 0 };
 const ease = "power2.out";
+/** The first page is already painted when motion starts: fading it again would hide it and delay the largest paint. */
+let firstPage = true;
 
 /** One place for all scroll/entrance motion. Transform + opacity only; reduced motion shows everything instantly. */
 export function Motion() {
@@ -79,7 +81,7 @@ export function Motion() {
         // zoom-out images and a slow hero zoom. Skips anything already animated by data-* attributes.
         const skip = "[data-hero], [data-reveal], [data-stagger], [data-fly], [data-tilt]";
         const taken = new Set<Element>();
-        const free = (el: Element) => !el.closest(skip) && ![...taken].some((t) => t.contains(el) || el.contains(t));
+        const free = (el: Element) => !(phone && el.getBoundingClientRect().top < window.innerHeight) && !el.closest(skip) && ![...taken].some((t) => t.contains(el) || el.contains(t));
         const onScroll = (el: Element, start = "top 90%") => ({ trigger: el, start, toggleActions: "restart none restart reset" });
         if (!phone) gsap.utils.toArray<HTMLElement>("main section [class*='grid-cols-']").forEach((row) => {
           const kids = [...row.children] as HTMLElement[];
@@ -102,9 +104,14 @@ export function Motion() {
         ScrollTrigger.refresh();
         };
         const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
-        const idle = ric(() => ctx.add(auto), { timeout: 1200 } as never) as number;
-        if (main) gsap.fromTo(main, { opacity: 0.001 }, { opacity: 1, duration: 0.4, ease, clearProps: "opacity" });
-        return () => { if (window.cancelIdleCallback) window.cancelIdleCallback(idle); else window.clearTimeout(idle); };
+        // Phones set these up on the first scroll, so loading the page stays light.
+        let idle = 0;
+        const begin = () => { idle = ric(() => ctx.add(auto), { timeout: 1200 } as never) as number; };
+        if (phone) window.addEventListener("scroll", begin, { once: true, passive: true });
+        else begin();
+        if (main && !firstPage) gsap.fromTo(main, { opacity: 0.001 }, { opacity: 1, duration: 0.4, ease, clearProps: "opacity" });
+        firstPage = false;
+        return () => { window.removeEventListener("scroll", begin); if (window.cancelIdleCallback) window.cancelIdleCallback(idle); else window.clearTimeout(idle); };
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {

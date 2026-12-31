@@ -12,7 +12,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   ...(isExport ? { output: "export", trailingSlash: true } : {}),
   images: isExport
-    ? { unoptimized: true }
+    ? { loader: "custom", loaderFile: "./src/lib/imageLoader.ts", deviceSizes: [640, 828, 1080, 1536], imageSizes: [384] }
     : { formats: ["image/avif", "image/webp"], qualities: [90] },
   ...(!isExport
     ? {
