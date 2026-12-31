@@ -24,7 +24,6 @@ export function LiveCmsProvider({ children }: { children: ReactNode }) {
         if (!alive || !json || !Array.isArray(json.services)) return;
         // Low priority: redrawing the page with fresh content must not block a tap or scroll.
         startTransition(() => setContent(json));
-        requestAnimationFrame(() => window.dispatchEvent(new Event("nb-cms-updated")));
       } catch {
         // Keep build-time content if offline or API is unavailable.
       }
@@ -37,6 +36,11 @@ export function LiveCmsProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus);
     };
   }, [pathname]);
+
+  // Tell the motion layer only once the fresh content is really on the page.
+  useEffect(() => {
+    if (content) window.dispatchEvent(new Event("nb-cms-updated"));
+  }, [content]);
 
   return <CmsContext.Provider value={content}>{children}</CmsContext.Provider>;
 }

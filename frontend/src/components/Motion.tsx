@@ -130,7 +130,10 @@ export function Motion() {
     const onCms = () => {
       const hidden = document.querySelectorAll("main [data-reveal], main [data-stagger] > *");
       hidden.forEach((el) => {
-        if (getComputedStyle(el).opacity === "0" && el.getBoundingClientRect().top < window.innerHeight * 0.95) {
+        // Added by live content after motion was set up, so no scroll trigger will ever reveal it.
+        const added = document.documentElement.dataset.motion && !(el as HTMLElement).style.opacity;
+        if (added) gsap.set(el, { opacity: 1 });
+        else if (getComputedStyle(el).opacity === "0" && el.getBoundingClientRect().top < window.innerHeight * 0.95) {
           gsap.to(el, { opacity: 1, y: 0, scale: 1, rotationX: 0, duration: 0.4, ease });
         }
       });

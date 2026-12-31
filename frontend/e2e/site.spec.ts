@@ -40,9 +40,10 @@ test("sitemap and robots", async ({ request }) => {
   const sm = await (await request.get("/sitemap.xml")).text();
   expect(sm).toContain("/services/seo-aeo");
   expect(sm).not.toContain("/thank-you");
-  // No published projects or open roles yet, so those pages are noindex and stay out of the sitemap.
+  // Pages with nothing to show are noindex and stay out of the sitemap: no project is published, and careers depends on open roles.
   expect(sm).not.toContain("/portfolio");
-  expect(sm).not.toContain("/careers");
+  const { jobs } = (await (await request.get("/api/public/content")).json()) as { jobs: unknown[] };
+  expect(sm.includes("/careers/")).toBe(jobs.length > 0);
   expect(sm.match(/<loc>[^<]*[^/]<\/loc>/g)).toBeNull(); // every address ends with a slash, as served
   expect(sm).not.toContain("/admin");
   expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
@@ -220,13 +221,14 @@ test("pricing tabs switch tiers", async ({ page }) => {
 });
 
 test("scroll reveal animations complete and count-up reaches its target", async ({ page }) => {
+  await withSampleProof(page);
   await page.goto("/");
   await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } });
   await page.waitForTimeout(2200);
   const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal],[data-stagger]>*,[data-hero]>*")].filter((e) => Number(getComputedStyle(e).opacity) < 0.99).length);
   expect(hidden).toBe(0);
   const counts = await page.locator("[data-count]").allTextContents();
-  expect(counts).toEqual(["6", "6"]); // hero and results band; stats still at zero are left out
+  expect(counts).toEqual(["2", "2"]); // the two sample projects in the hero and results band; stats still at zero are left out
 });
 
 test("reduced motion shows all content immediately", async ({ browser }) => {
