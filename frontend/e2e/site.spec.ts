@@ -196,7 +196,7 @@ test("brand kit design is offered next to the other services", async ({ page }) 
   await expect(page.getByRole("region", { name: "Services", exact: true }).getByRole("link", { name: /Explore brand identity/ })).toHaveAttribute("href", /\/services\/brand-kit-design/);
   await page.goto("/services/brand-kit-design");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("More than a logo. An identity that speaks.");
-  await expect(page.getByRole("region", { name: "Packages" })).toContainText("₹4,999");
+  await expect(page.getByRole("region", { name: "Packages" })).toContainText("₹11,999");
   await page.goto("/contact");
   await expect(page.getByLabel("Service needed")).toContainText("Brand Kit Design");
 });
@@ -217,7 +217,10 @@ test("home shows the 3D service showcase and rotating reviews", async ({ page })
 test("pricing tabs switch tiers", async ({ page }) => {
   await page.goto("/pricing");
   await page.getByRole("tab", { name: "Social" }).click();
-  await expect(page.getByText("3 posts / week")).toBeVisible();
+  await expect(page.getByText("12 social media posts per month")).toBeVisible();
+  await page.getByRole("tab", { name: "Bundles" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("₹49,999");
+  await expect(page.getByText("Not included: website development and advertising budget").first()).toBeVisible();
 });
 
 test("scroll reveal animations complete and count-up reaches its target", async ({ page }) => {

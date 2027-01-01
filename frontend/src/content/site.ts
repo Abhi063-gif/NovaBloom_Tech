@@ -12,7 +12,7 @@ export const site = {
   founded: "2026",
   address: { locality: "Jalandhar", region: "Punjab", country: "India", countryCode: "IN" },
   /** Lowest and highest published package price. */
-  priceRange: "₹4,999–₹18,000",
+  priceRange: "₹5,000–₹49,999",
   /** Other names people search for, used in structured data so "Nova Bloom" and "NovaBloom Tech" resolve to this brand. */
   alternateNames: ["Nova Bloom", "NovaBloom Tech", "Nova Bloom Tech", "NovaBloomTech", "novabloomtech", "Novabloom", "novabloom"],
   /** Official profiles: shown in the footer and used for the Organization "sameAs" list. `icon` is a name in components/Icon.tsx. */

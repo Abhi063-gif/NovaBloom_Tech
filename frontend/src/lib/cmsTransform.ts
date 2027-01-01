@@ -139,14 +139,19 @@ function toService(r: CmsRow, stats: CmsRow[], projectCount: number): ServicePag
 export const mapServices = (data: CmsContent | null): ServicePageData[] =>
   (data?.services ?? []).map((r) => toService(r, data?.stats ?? [], data?.projects.length ?? 0));
 
+/** Plan lines that describe who it suits or what costs extra: shown as notes, never with a tick. */
+const isNote = (line: string) => /^(best for|not included)/i.test(line);
+
 export function mapPricing(data: CmsContent | null): Record<string, Tier[]> {
   const out: Record<string, Tier[]> = {};
   for (const r of data?.packages ?? []) {
+    const lines = s(r.points).split("\n").map((x) => x.trim()).filter(Boolean);
     (out[s(r.group_name)] ??= []).push({
       name: s(r.name),
       price: s(r.price),
       period: s(r.period),
-      points: s(r.points).split("\n").map((x) => x.trim()).filter(Boolean),
+      points: lines.filter((l) => !isNote(l)),
+      notes: lines.filter(isNote),
       cta: s(r.cta) || `Choose ${s(r.name)}`,
       featured: Number(r.featured) === 1,
     });

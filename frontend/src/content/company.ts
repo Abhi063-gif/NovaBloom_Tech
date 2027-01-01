@@ -1,6 +1,6 @@
 import { img } from "./site";
 
-export type Tier = { name: string; price: string; period: string; points: string[]; cta: string; featured?: boolean };
+export type Tier = { name: string; price: string; period: string; points: string[]; notes?: string[]; cta: string; featured?: boolean };
 
 export const pricing = {
   hero: { label: "Pricing", title: "Clear packages, *honest* pricing", text: "Packages for every service, plus bundles. Final quotes depend on scope." },

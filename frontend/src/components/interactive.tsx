@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "./Button";
 import { Field } from "./Field";
+import { PlanNotes } from "./blocks";
 import { Icon } from "./Icon";
 import { Section } from "./Section";
 import { SectionHeader } from "./Heading";
@@ -131,7 +132,7 @@ export function CostEstimator() {
   );
 }
 
-export function PricingTabs({ tiers }: { tiers: Record<string, { name: string; price: string; period: string; points: string[]; cta: string; featured?: boolean }[]> }) {
+export function PricingTabs({ tiers }: { tiers: Record<string, { name: string; price: string; period: string; points: string[]; notes?: string[]; cta: string; featured?: boolean }[]> }) {
   const keys = Object.keys(tiers);
   const [tab, setTab] = useState(keys[0] as string);
   return (
@@ -146,7 +147,7 @@ export function PricingTabs({ tiers }: { tiers: Record<string, { name: string; p
             <h3>{p.name}</h3>
             <p className="mt-3 text-4xl font-bold">{p.price}</p>
             <p className="t-small text-muted">{p.period}</p>
-            <ul className="my-6 space-y-3">{p.points.map((pt) => <li key={pt} className="flex gap-3"><Icon name="check" className="shrink-0 text-coral" size={22} />{pt}</li>)}</ul>
+            <div className="my-6"><ul className="space-y-3">{p.points.map((pt) => <li key={pt} className="flex gap-3"><Icon name="check" className="shrink-0 text-coral" size={22} />{pt}</li>)}</ul><PlanNotes items={p.notes} /></div>
             <Button href="/contact" variant={p.featured ? "primary" : "ghost"} className="mt-auto">{p.cta}</Button>
           </div>
         ))}

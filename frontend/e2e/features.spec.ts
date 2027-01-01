@@ -142,8 +142,8 @@ test("each service page shows only its own packages", async ({ page }) => {
   const cases = [
     { path: "/services/web-development", price: "₹5,000", other: "₹10,000" },
     { path: "/services/seo-aeo", price: "₹5,000", other: "₹9,000" },
-    { path: "/services/social-media", price: "₹6,000", other: "₹9,000" },
-    { path: "/services/brand-kit-design", price: "₹4,999", other: "₹5,000" },
+    { path: "/services/social-media", price: "₹8,000", other: "₹9,000" },
+    { path: "/services/brand-kit-design", price: "₹6,999", other: "₹5,000" },
   ];
   for (const c of cases) {
     await page.goto(c.path);
@@ -151,7 +151,7 @@ test("each service page shows only its own packages", async ({ page }) => {
     await expect(section).toContainText(c.price);
     await expect(section).not.toContainText(c.other);
     await expect(section).not.toContainText("Bloom 360");
-    await expect(section).not.toContainText("₹18,000");
+    await expect(section).not.toContainText("₹49,999");
   }
   await page.goto("/services/web-development");
   await expect(page.getByText("one-time", { exact: false }).first()).toBeVisible();

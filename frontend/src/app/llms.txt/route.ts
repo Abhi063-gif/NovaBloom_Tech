@@ -18,7 +18,7 @@ export async function GET() {
     ...services.map((s) => `- [${s.name}](${pageUrl(`/services/${s.slug}`)}): ${s.metaDescription}`),
     "",
     "## Prices (INR, excluding 18% GST)",
-    ...Object.entries(pricing).map(([group, plans]) => `- ${group}: ${plans.map((p) => `${p.name} ${p.price} ${p.period.toLowerCase()}`).join("; ")}`),
+    ...Object.entries(pricing).map(([group, plans]) => `- ${group}: ${plans.map((p) => `${p.name} ${p.price} (${p.period})`).join("; ")}`),
     "",
     "## Key pages",
     `- [Pricing](${pageUrl("/pricing")}): packages for web development, SEO & AEO and social media`,

@@ -43,7 +43,7 @@ export const resources: Record<string, ResourceDef> = {
     createFields: [
       { name: "group_name", label: "Service (exactly as named in Services) or Bundles", required: true, placeholder: "Web Development" }, { name: "name", label: "Plan name", required: true }, { name: "slug", label: "Slug", required: true },
       { name: "price", label: "Price", required: true, placeholder: "₹5,000" }, { name: "period", label: "Billing note", placeholder: "Per month" },
-      { name: "points", label: "What is included: one point per line", type: "textarea" }, { name: "cta", label: "Button text" },
+      { name: "points", label: "What is included: one point per line. Lines starting with “Best for” or “Not included” show as small notes", type: "textarea" }, { name: "cta", label: "Button text" },
       { name: "featured", label: "Mark as popular", type: bool }, { name: "visible", label: "Show on website", type: bool }, { name: "display_order", label: "Display order", type: "number" },
     ],
     editFields: [],

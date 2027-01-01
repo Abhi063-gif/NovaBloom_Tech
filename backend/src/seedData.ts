@@ -4,7 +4,7 @@ import { faqAnswers, projectFill, sampleProjects, samplePosts, sampleReviews, sa
 import type { Row, Store } from "./store.js";
 
 // Starter content, taken from the Figma copy. Edit or replace everything in the admin panel.
-// INR pricing (excl. 18% GST): single services ₹5,000–₹15,000, all-service bundle ₹15,000–₹25,000. Edit in Admin → Pricing plans.
+// INR pricing (excl. 18% GST). Points starting "Best for" or "Not included" show as notes under the list. Edit in Admin → Pricing plans.
 const plan = (group_name: string, name: string, price: string, period: string, points: string[], display_order: number, featured = 0): Row =>
   ({ group_name, name, slug: `${group_name}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"), price, period, points: points.join("\n"), cta: group_name === "Bundles" ? "Get this bundle" : `Choose ${name}`, featured, visible: 1, display_order });
 const packages: Row[] = [
@@ -14,13 +14,15 @@ const packages: Row[] = [
   plan("SEO & AEO", "Starter", "₹5,000", "Per month", ["Technical SEO audit", "On-page SEO for 5 pages", "Google Business Profile setup", "Monthly reporting"], 4),
   plan("SEO & AEO", "Growth", "₹10,000", "Per month", ["Content strategy and 2 articles a month", "Link building", "Schema markup", "AEO: FAQ and entity content"], 5, 1),
   plan("SEO & AEO", "Scale", "₹15,000", "Per month", ["Local SEO for up to 3 locations", "4 articles a month", "AEO across AI answers", "Priority support"], 6),
-  plan("Social Media Management", "Starter", "₹6,000", "Per month", ["3 posts / week", "1 platform", "Monthly report", "Ad spend billed separately"], 7),
-  plan("Social Media Management", "Growth", "₹12,000", "Per month", ["5 posts / week", "2 platforms", "Community care", "Monthly strategy call"], 8, 1),
-  plan("Social Media Management", "Scale", "₹15,000", "Per month", ["Daily content and 8 reels", "3 platforms", "Paid social management", "Priority support"], 9),
-  plan("Bundles", "Launch", "₹12,000", "One-time", ["Up to 7 pages", "On-page SEO setup", "Analytics & tracking", "30 days of post-launch support"], 10),
-  plan("Bundles", "Grow", "₹12,000", "Per month", ["SEO & AEO Growth", "Monthly content", "Link building", "Monthly reporting"], 11, 1),
-  plan("Bundles", "Bloom 360", "₹18,000", "Per month", ["Everything in Grow", "Social management, 2 platforms", "Quarterly strategy", "One accountable team"], 12),
-  plan("Brand Kit Design", "Starter", "₹4,999", "One-time", ["Logo design", "Colour palette", "Typography", "Essential brand guidelines", "Brand strategy and applications quoted separately"], 13),
+  plan("Social Media Management", "Starter", "₹8,000", "Social Presence · Per month", ["12 social media posts per month", "4 professionally designed reels", "Management of 1 platform (Instagram or Facebook)", "Captions, hashtags and content scheduling", "Basic audience engagement", "Monthly performance report", "Best for small businesses"], 7),
+  plan("Social Media Management", "Growth", "₹15,000", "Social Media Marketing · Per month", ["16 social media posts per month", "8 professionally edited reels", "Management of 2 platforms (Instagram and Facebook)", "Instagram and Facebook Ads campaign management", "Audience targeting and campaign optimisation", "Community management and audience engagement", "Monthly content and promotional strategy", "Detailed monthly analytics and reporting", "Best for growing businesses", "Not included: advertising budget, paid separately to Meta"], 8, 1),
+  plan("Social Media Management", "Scale", "₹25,000", "Brand Acceleration · Per month", ["20 social media posts per month", "12 professionally edited reels", "Management of 3 platforms", "Advanced Instagram and Facebook Ads management", "Multiple advertising campaign strategies", "Audience retargeting and lead generation campaigns", "Competitor and market analysis", "Priority community management", "Weekly performance monitoring", "Monthly growth strategy consultation", "Best for ambitious brands", "Not included: advertising budget, paid separately to Meta"], 9),
+  plan("Bundles", "Launch", "₹24,999", "Digital Foundation · One-time payment", ["Professional website up to 7 pages", "Responsive mobile-first design", "Basic on-page SEO setup", "Google Analytics and tracking integration", "Basic brand identity integration", "30 days of post-launch technical support", "Best for startups and newly established businesses"], 10),
+  plan("Bundles", "Grow", "₹29,999", "Digital Growth Engine · Per month", ["Complete SEO and AEO management", "12 monthly social media posts", "6 professionally edited reels", "Instagram and Facebook management", "Meta Ads campaign management", "Monthly content strategy", "Link building and search visibility optimisation", "Monthly analytics and performance reporting", "Best for businesses looking to increase visibility, enquiries and customer acquisition", "Not included: website development and advertising budget"], 11, 1),
+  plan("Bundles", "Bloom 360", "₹49,999", "Complete Digital Domination · Per month", ["Everything included in Grow", "Advanced SEO and AEO strategy", "Social media management across 3 platforms", "20 posts and 12 reels monthly", "Advanced Meta Ads campaign management", "Lead generation and retargeting strategies", "Conversion rate optimisation", "Competitor research and market positioning", "Quarterly strategic planning", "Dedicated account management", "Priority support", "Best for established brands seeking comprehensive digital marketing and scalable growth", "Not included: website development and advertising budget"], 12),
+  plan("Brand Kit Design", "Starter Brand Identity", "₹6,999", "One-time", ["Logo design", "Colour palette", "Typography", "Basic brand guidelines"], 13),
+  plan("Brand Kit Design", "Professional Brand Kit", "₹11,999", "One-time", ["Everything in Starter", "Business card", "Social media templates", "Stationery", "Brand usage guidelines"], 14),
+  plan("Brand Kit Design", "Complete Brand Identity", "₹19,999", "One-time", ["Everything in Professional", "Brand strategy", "Multiple logo variations", "Marketing collateral", "Comprehensive brand guidelines"], 15),
 ];
 
 const baseProjects: Row[] = [
