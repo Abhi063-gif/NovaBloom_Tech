@@ -217,9 +217,9 @@ test("home shows the 3D service showcase and rotating reviews", async ({ page })
 test("pricing tabs switch tiers", async ({ page }) => {
   await page.goto("/pricing");
   await page.getByRole("tab", { name: "Social" }).click();
-  await expect(page.getByText("12 social media posts per month")).toBeVisible();
+  await expect(page.getByText("12 posts per month")).toBeVisible();
   await page.getByRole("tab", { name: "Bundles" }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("₹49,999");
+  await expect(page.getByRole("tabpanel")).toContainText("₹24,999");
   await expect(page.getByText("Not included: website development and advertising budget").first()).toBeVisible();
 });
 

@@ -17,7 +17,7 @@ Link building: Authority links from relevant sites. | link
 Schema markup: Rich results and entity clarity. | schema
 AEO: FAQ/HowTo, entities, conversational content. | chat
 Monthly reporting: Clear rankings, traffic and leads. | chart', 'Rank in results and become the answer in Google AI Overviews, ChatGPT and Perplexity.', 'Monthly', 'search', '/assets/service-seo.webp', 'SEO & AEO agency: rank on Google, be cited by AI', 'Technical SEO, local SEO, schema and Answer Engine Optimization (AEO) so you rank in Google and get cited in AI Overviews, ChatGPT and Perplexity.', 'More organic leads', '3–6 months', 'Get found — and cited', 'Start with a free SEO & AEO audit.', 1, 2) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "services" ("name", "slug", "tagline", "starting_price", "includes", "description", "billing", "icon", "image", "meta_title", "meta_description", "best_for", "timeline", "cta_title", "cta_text", "visible", "display_order") VALUES ('Social Media Management', 'social-media', 'Content that connects', 'From ₹8,000 / mo', 'Strategy & calendars: Plans built around your goals. | calendar
+INSERT INTO "services" ("name", "slug", "tagline", "starting_price", "includes", "description", "billing", "icon", "image", "meta_title", "meta_description", "best_for", "timeline", "cta_title", "cta_text", "visible", "display_order") VALUES ('Social Media Management', 'social-media', 'Content that connects', 'From ₹5,999 / mo', 'Strategy & calendars: Plans built around your goals. | calendar
 Reels & short video: Scroll-stopping short-form video. | video
 Carousels & posts: Designed static and carousel content. | image
 Community management: Replies, DMs and moderation. | users
@@ -57,43 +57,41 @@ INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points
 4 articles a month
 AEO across AI answers
 Priority support', 'Choose Scale', 0, 1, 6) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Starter', 'social-media-management-starter', '₹8,000', 'Social Presence · Per month', '12 social media posts per month
-4 professionally designed reels
-Management of 1 platform (Instagram or Facebook)
-Captions, hashtags and content scheduling
-Basic audience engagement
-Monthly performance report
-Best for small businesses', 'Choose Starter', 0, 1, 7) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Growth', 'social-media-management-growth', '₹15,000', 'Social Media Marketing · Per month', '16 social media posts per month
-8 professionally edited reels
-Management of 2 platforms (Instagram and Facebook)
-Instagram and Facebook Ads campaign management
+INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Starter', 'social-media-management-starter', '₹5,999', 'Social Presence · Per month', '12 posts per month
+4 reels per month
+1 platform (Instagram or Facebook)
+Content planning and scheduling
+Captions and hashtag optimisation
+Monthly performance report', 'Choose Starter', 0, 1, 7) ON CONFLICT("slug") DO NOTHING;
+INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Growth', 'social-media-management-growth', '₹9,999', 'Social Media Promotion · Per month', '16 posts per month
+6 reels per month
+2 platforms (Instagram and Facebook)
+Instagram and Facebook Ads management
 Audience targeting and campaign optimisation
-Community management and audience engagement
-Monthly content and promotional strategy
-Detailed monthly analytics and reporting
-Best for growing businesses
-Not included: advertising budget, paid separately to Meta', 'Choose Growth', 1, 1, 8) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Scale', 'social-media-management-scale', '₹25,000', 'Brand Acceleration · Per month', '20 social media posts per month
-12 professionally edited reels
-Management of 3 platforms
+Community management
+Monthly promotional strategy
+Performance analytics and reporting
+Not included: advertising budget, paid separately to Meta', 'Choose Growth', 0, 1, 1) ON CONFLICT("slug") DO NOTHING;
+INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Scale', 'social-media-management-scale', '₹14,999', 'Brand Growth · Per month', '20 posts per month
+8 reels per month
+3 platforms
 Advanced Instagram and Facebook Ads management
-Multiple advertising campaign strategies
-Audience retargeting and lead generation campaigns
-Competitor and market analysis
+Lead generation campaigns
+Audience retargeting
+Competitor analysis
 Priority community management
 Weekly performance monitoring
-Monthly growth strategy consultation
-Best for ambitious brands
+Monthly growth strategy
 Not included: advertising budget, paid separately to Meta', 'Choose Scale', 0, 1, 9) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Bundles', 'Launch', 'bundles-launch', '₹24,999', 'Digital Foundation · One-time payment', 'Professional website up to 7 pages
+INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Bundles', 'Launch', 'bundles-launch', '₹14,999', 'Digital Foundation · One-time payment', 'Professional website up to 7 pages
 Responsive mobile-first design
 Basic on-page SEO setup
 Google Analytics and tracking integration
 Basic brand identity integration
 30 days of post-launch technical support
-Best for startups and newly established businesses', 'Get this bundle', 0, 1, 10) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Bundles', 'Grow', 'bundles-grow', '₹29,999', 'Digital Growth Engine · Per month', 'Complete SEO and AEO management
+Best for startups and newly established businesses
+Not included: domain and hosting', 'Get this bundle', 0, 1, 10) ON CONFLICT("slug") DO NOTHING;
+INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Bundles', 'Grow', 'bundles-grow', '₹17,999', 'Digital Growth Engine · Per month', 'Complete SEO and AEO management
 12 monthly social media posts
 6 professionally edited reels
 Instagram and Facebook management
@@ -103,7 +101,7 @@ Link building and search visibility optimisation
 Monthly analytics and performance reporting
 Best for businesses looking to increase visibility, enquiries and customer acquisition
 Not included: website development and advertising budget', 'Get this bundle', 1, 1, 11) ON CONFLICT("slug") DO NOTHING;
-INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Bundles', 'Bloom 360', 'bundles-bloom-360', '₹49,999', 'Complete Digital Domination · Per month', 'Everything included in Grow
+INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Bundles', 'Bloom 360', 'bundles-bloom-360', '₹24,999', 'Complete Digital Domination · Per month', 'Everything included in Grow
 Advanced SEO and AEO strategy
 Social media management across 3 platforms
 20 posts and 12 reels monthly
@@ -594,8 +592,8 @@ INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "dis
 INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'SEO & AEO', 'What is the difference between SEO and AEO?', 'SEO helps your pages rank in search results. AEO helps AI assistants and featured snippets quote your brand in their answers. The two work together, because answer engines rely on pages they can find and trust.', 0, 1, 12 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'What is the difference between SEO and AEO?');
 INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'SEO & AEO', 'How much do SEO and AEO cost?', 'Our SEO & AEO plans cost ₹5,000, ₹10,000 or ₹15,000 per month, excluding 18% GST, with a three-month minimum. The plans differ in the number of articles, link building and local SEO.', 0, 1, 13 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'How much do SEO and AEO cost?');
 INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'SEO & AEO', 'What is in the free audit?', 'A technical SEO score, a Core Web Vitals check, an AEO and AI visibility review, and your top five quick wins. It also includes a free 20-minute walkthrough call.', 0, 1, 14 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'What is in the free audit?');
-INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Social media', 'What does social media management include?', 'Every plan covers posts, reels, captions, scheduling, audience engagement and monthly reporting. Growth and Scale add Instagram and Facebook Ads management. Your advertising budget is paid separately to Meta.', 0, 1, 15 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'What does social media management include?');
-INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Social media', 'How much does social media management cost?', 'Plans cost ₹8,000 per month for 12 posts and 4 reels on 1 platform, ₹15,000 for 16 posts and 8 reels on 2 platforms with ads management, and ₹25,000 for 20 posts and 12 reels on 3 platforms with advanced ads. Prices exclude 18% GST and your advertising budget.', 0, 1, 16 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'How much does social media management cost?');
+INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Social media', 'What does social media management include?', 'Every plan covers posts, reels, content planning, captions, scheduling and a monthly report. Growth and Scale add community management and Instagram and Facebook Ads management. Your advertising budget is paid separately to Meta.', 0, 1, 15 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'What does social media management include?');
+INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Social media', 'How much does social media management cost?', 'Plans cost ₹5,999 per month for 12 posts and 4 reels on 1 platform, ₹9,999 for 16 posts and 6 reels on 2 platforms with ads management, and ₹14,999 for 20 posts and 8 reels on 3 platforms with advanced ads. Prices exclude 18% GST and your advertising budget.', 0, 1, 16 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'How much does social media management cost?');
 INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Brand kit design', 'What is included in a brand kit?', 'Starter covers logo design, a colour palette, typography and basic brand guidelines. Professional adds a business card, social media templates, stationery and usage guidelines. Complete adds brand strategy, multiple logo variations and marketing collateral.', 0, 1, 17 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'What is included in a brand kit?');
 INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Brand kit design', 'How much does a brand kit cost?', 'Starter Brand Identity costs ₹6,999, Professional Brand Kit ₹11,999 and Complete Brand Identity ₹19,999. Each is a one-time price, excluding 18% GST.', 0, 1, 18 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'How much does a brand kit cost?');
 INSERT INTO "faqs" ("group_name", "question", "answer", "quick", "visible", "display_order") SELECT 'Brand kit design', 'How long does a brand kit take?', 'A brand kit typically takes 5–10 business days.', 0, 1, 19 WHERE NOT EXISTS (SELECT 1 FROM "faqs" WHERE "question" = 'How long does a brand kit take?');
