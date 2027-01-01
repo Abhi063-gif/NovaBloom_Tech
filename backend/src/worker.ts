@@ -128,7 +128,7 @@ export default {
 
     const assetRes = permanentSlash(await env.ASSETS.fetch(request), url);
     if (assetRes.status === 404) {
-      const notFound = await env.ASSETS.fetch(new Request(new URL("/404.html", url.origin).toString(), request));
+      const notFound = await env.ASSETS.fetch(new Request(new URL("/404/", url.origin).toString(), request));
       if (notFound.status === 200) {
         return withSecurityHeaders(new Response(notFound.body, { status: 404, headers: notFound.headers }), url.hostname);
       }

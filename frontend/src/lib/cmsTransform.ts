@@ -67,6 +67,9 @@ function toPost(r: CmsRow): Post {
 const toMetrics = (text: string) =>
   text.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter(([v]) => v).map(([value = "", label = ""]) => ({ value, label }));
 
+/** The quote that shipped with the made-up sample project. It must never appear under a real client's name. */
+const SAMPLE_QUOTE = "our leads doubled in three months";
+
 function toProject(r: CmsRow): Project {
   const result = s(r.headline_result);
   const metrics = toMetrics(s(r.metrics));
@@ -88,7 +91,7 @@ function toProject(r: CmsRow): Project {
     challenge,
     solution,
     metrics,
-    quote: quote ? { text: quote, by: s(r.quote_author) } : undefined,
+    quote: quote && !quote.includes(SAMPLE_QUOTE) ? { text: quote, by: s(r.quote_author) } : undefined,
     ready: !placeholder(challenge) && !placeholder(solution),
   };
 }
