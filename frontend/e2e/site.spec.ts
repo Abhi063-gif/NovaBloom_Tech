@@ -177,9 +177,31 @@ test("no sample clients, reviews or badges are shown until real ones are publish
 
 test("articles link to related pages and answer questions", async ({ page }) => {
   await page.goto("/blog/how-to-get-cited-in-ai-overviews");
-  await expect(page.getByRole("article").getByRole("link", { name: "Core Web Vitals" })).toHaveAttribute("href", /\/blog\/why-core-web-vitals-matter-for-rankings/);
+  const article = page.getByRole("region", { name: "Article", exact: true }).getByRole("article");
+  await expect(article.getByRole("link", { name: "Core Web Vitals" })).toHaveAttribute("href", /\/blog\/why-core-web-vitals-matter-for-rankings/);
   await expect(page.getByRole("region", { name: "Questions", exact: true })).toBeVisible();
-  await expect(page.getByRole("article")).not.toContainText("](/");
+  await expect(article).not.toContainText("](/");
+});
+
+test("articles have a cover, contents, real photos, sources and related articles", async ({ page }) => {
+  for (const slug of ["website-launch-checklist", "schema-markup-starter-guide"]) {
+    await page.goto(`/blog/${slug}`);
+    const contents = page.getByRole("navigation", { name: "On this page" });
+    if ((page.viewportSize()?.width ?? 0) < 1024) await contents.locator("summary").click();
+    await contents.getByRole("link", { name: "Questions, answered" }).click();
+    await expect(page.getByRole("heading", { name: "Questions, answered" })).toBeInViewport();
+    const article = page.getByRole("region", { name: "Article", exact: true }).getByRole("article");
+    await expect(article.getByRole("region", { name: "Key takeaways" })).toBeVisible();
+    await expect(article.getByRole("region", { name: "Sources" }).getByRole("link").first()).toBeVisible();
+    await expect(article.getByRole("table").first()).toBeVisible();
+    for (const photo of await article.getByRole("figure").getByRole("img").all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(300);
+    }
+    await expect(page.getByRole("region", { name: "Related articles" }).getByRole("article")).toHaveCount(3);
+    await expect(article).not.toContainText(/\*\*|\]\(|^\|/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  }
 });
 
 test("portfolio filter narrows the grid", async ({ page }) => {

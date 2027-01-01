@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postJson } from "./api";
-import { mapPosts, mapServiceFaqs, mapStats, type CmsContent } from "./cmsTransform";
+import { mapPosts, mapServiceFaqs, mapStats, toBody, type CmsContent } from "./cmsTransform";
 import { analyticsAllowed, getConsent, setConsent } from "./consent";
 import imageLoader from "./imageLoader";
 import { faqJsonLd, pageMetadata, pageUrl, serviceJsonLd, teamJsonLd } from "./seo";
@@ -20,6 +20,19 @@ describe("pageMetadata", () => {
   });
   it("does not suffix the home title", () => {
     expect((pageMetadata({ title: "NovaBloom: Home", description: "D", path: "/" }).title as { absolute: string }).absolute).toBe("NovaBloom: Home");
+  });
+});
+
+describe("toBody", () => {
+  it("reads every article mark", () => {
+    const body = toBody('Intro\nline\n\n## Key takeaways\n\n- a\n- b\n\n## Same name\n\n### Small\n\n- tick\n\n1. one\n2. two\n\n> Words\n\n> Tip: do it\n\n| A | B |\n| --- | --- |\n| 1 |  |\n\n![Alt](/x.webp "Cap")\n\n## Same name\n\n## Sources\n\n- s');
+    expect(body.map((b) => b.type)).toEqual(["p", "takeaways", "h2", "h3", "list", "steps", "quote", "note", "table", "image", "h2", "sources"]);
+    expect(body[0]!.text).toBe("Intro line");
+    expect([body[2]!.id, body[10]!.id]).toEqual(["same-name", "same-name--2"]);
+    expect(body[5]!.items).toEqual(["one", "two"]);
+    expect(body[7]).toMatchObject({ label: "Tip", text: "do it" });
+    expect(body[8]!.rows).toEqual([["A", "B"], ["1", ""]]);
+    expect(body[9]).toMatchObject({ alt: "Alt", src: "/x.webp", caption: "Cap" });
   });
 });
 

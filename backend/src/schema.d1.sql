@@ -114,6 +114,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   content TEXT,
   faq TEXT,
   cover_image TEXT,
+  updated_at TEXT,
   created_at TEXT DEFAULT (datetime('now'))
 );
 

@@ -2,7 +2,7 @@
 import { EmptyState } from "@/components/EmptyState";
 import { useLiveCms } from "@/components/LiveCms";
 import { Section } from "@/components/Section";
-import { mapPosts, mapProjects, mapSite } from "@/lib/cmsTransform";
+import { mapPosts, mapProjects } from "@/lib/cmsTransform";
 import { ArticleLive, CaseStudyLive } from "./MarketingPagesLive";
 
 /** The worker swaps this mark for the page's own text, so visitors and crawlers can read it before the live content loads. */
@@ -23,7 +23,7 @@ export function LiveShell({ kind }: { kind: "portfolio" | "blog" }) {
     if (project) return <CaseStudyLive slug={slug} initialProject={project} />;
   } else {
     const post = mapPosts(live).find((x) => x.slug === slug);
-    if (post) return <ArticleLive slug={slug} initialPost={post} initialSiteName={mapSite(live).name} />;
+    if (post) return <ArticleLive slug={slug} initialPost={post} initialRelated={[]} />;
   }
   return <Section label="Not found" className="pt-44!"><EmptyState title="This page is not available" text="It may have been moved or taken down." action={{ label: kind === "portfolio" ? "See our work" : "Read the blog", href: `/${kind}` }} /></Section>;
 }

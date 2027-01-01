@@ -113,7 +113,7 @@ export const resources: Record<string, ResourceDef> = {
     createFields: [
       { name: "title", label: "Title", required: true }, { name: "slug", label: "Slug", required: true }, { name: "category", label: "Category", type: "select", options: ["Web Dev", "SEO", "AEO", "Social", "Case Insights"] },
       { name: "status", label: "Status", type: "select", options: ["draft", "published", "hidden"] }, { name: "author", label: "Author" }, { name: "cover_image", label: "Cover image", type: "image" }, { name: "meta_title", label: "Meta title" },
-      { name: "excerpt", label: "Excerpt / meta description", type: "textarea" }, { name: "content", label: "Article content", type: "textarea" }, { name: "faq", label: "FAQ (optional)", type: "textarea" },
+      { name: "excerpt", label: "Excerpt / meta description", type: "textarea" }, { name: "content", label: 'Article content. Leave an empty line between blocks: ## heading, ### smaller heading, - list, 1. steps, > quote, > Tip: box, **bold**, [link](/page), | table | cells |, ![what the photo shows](/address "caption"). "## Key takeaways" and "## Sources" get their own box', type: "textarea" }, { name: "faq", label: "FAQ (optional)", type: "textarea" },
     ],
     editFields: [],
   },

@@ -7,5 +7,5 @@ const sized = new Set<string>(Object.values(img));
  * Logos, uploads and the largest size use the original file.
  */
 export default function imageLoader({ src, width }: { src: string; width: number }) {
-  return sized.has(src) && width < 1536 ? src.replace("/assets/", `/assets/${width}/`) : src;
+  return (sized.has(src) || src.startsWith("/assets/blog/")) && width < 1536 ? src.replace("/assets/", `/assets/${width}/`) : src;
 }

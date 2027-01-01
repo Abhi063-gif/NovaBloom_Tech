@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS testimonials (
 CREATE TABLE IF NOT EXISTS blog_posts (
   id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(200) NOT NULL, slug VARCHAR(200) NOT NULL UNIQUE, category VARCHAR(40),
   status ENUM('published','draft','hidden') NOT NULL DEFAULT 'draft', author VARCHAR(120), meta_title VARCHAR(120),
-  excerpt VARCHAR(320), content MEDIUMTEXT, faq TEXT, cover_image VARCHAR(255), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+  excerpt VARCHAR(320), content MEDIUMTEXT, faq TEXT, cover_image VARCHAR(255), updated_at VARCHAR(40) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   id INT AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE, confirmed TINYINT(1) NOT NULL DEFAULT 0,
   token VARCHAR(64), unsub_token VARCHAR(64), status ENUM('active','hidden') NOT NULL DEFAULT 'active', reset_token VARCHAR(100) NULL, reset_expires BIGINT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);

@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { ArticleBody, ArticleContents, RichText, ShareArticle } from "@/components/ArticleBody";
 import { Button } from "@/components/Button";
 import { CategoryChips } from "@/components/CategoryChips";
 import { CtaBand } from "@/components/CtaBand";
 import { EmptyState } from "@/components/EmptyState";
 import { Faq } from "@/components/Faq";
+import { FramedCover, FramedCoverGap } from "@/components/FramedCover";
 import { Heading, SectionHeader } from "@/components/Heading";
 import { Hero } from "@/components/Hero";
 import { useLiveCms } from "@/components/LiveCms";
@@ -15,7 +16,7 @@ import { Stat } from "@/components/Stat";
 import { PostCard } from "@/components/blocks";
 import { ContactForm } from "@/components/forms";
 import { CostEstimator, PortfolioGrid, PricingTabs } from "@/components/interactive";
-import type { Post } from "@/content/blog";
+import { relatedPosts, type Post } from "@/content/blog";
 import { careers, pricing, type Tier } from "@/content/company";
 import type { FaqItem } from "@/content/faq";
 import { img, site as siteContent } from "@/content/site";
@@ -26,20 +27,6 @@ const accentTitle = (t: string) => {
   const w = t.split(" ");
   return w.length < 4 ? t : `${w.slice(0, -2).join(" ")} *${w.slice(-2).join(" ")}*`;
 };
-
-const LINK = /\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g;
-
-/** Article text with [words](/page) links turned into real links. */
-function RichText({ text }: { text: string }) {
-  const parts = text.split(LINK);
-  return parts.map((part, i) => {
-    if (i % 3 === 0) return part;
-    if (i % 3 === 2) return null;
-    const href = parts[i + 1] ?? "/";
-    const className = "font-semibold text-blue underline underline-offset-4 hover:text-navy";
-    return href.startsWith("/") ? <Link key={i} href={href} className={className}>{part}</Link> : <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={className}>{part}</a>;
-  });
-}
 
 const numbers = (list: string) => list.split(";").map((x) => x.trim()).filter(Boolean);
 const firstNumber = (list: string) => numbers(list)[0] ?? "";
@@ -81,14 +68,12 @@ export function CaseStudyLive({ slug, initialProject }: { slug: string; initialP
   return (
     <>
       <Hero tags={[p.industry, ...p.services]} title={accentTitle(p.title)} text={p.summary} image={img.wave} actions={false} compact>
-        <div className="h-16 md:h-36" aria-hidden="true" />
+        <FramedCoverGap />
       </Hero>
       {/* The cover keeps its own colours, so it sits whole in a frame instead of behind the text. */}
       <div className="bg-tint">
         <div className="container-nb">
-          <div className="relative z-10 mx-auto -mt-20 max-w-6xl rounded-hero bg-bg p-4 shadow-soft max-md:p-2 md:-mt-44">
-            <Image src={p.cover} alt={`${p.client} project showcase`} width={1600} height={900} sizes="(min-width:1200px) 1120px, 100vw" className="h-auto max-h-180 w-full rounded-card object-cover object-top" priority />
-          </div>
+          <FramedCover src={p.cover} alt={`${p.client} project showcase`} />
         </div>
       </div>
       <Section tone="tint" label="Metrics" className="pb-16! pt-8! max-md:pb-12! max-md:pt-6!">
@@ -137,33 +122,57 @@ export function BlogListLive({ initialPosts, categoryLabel, categorySlug }: { in
   );
 }
 
-export function ArticleLive({ slug, initialPost, initialSiteName }: { slug: string; initialPost: Post; initialSiteName: string }) {
+const longDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export function ArticleLive({ slug, initialPost, initialRelated }: { slug: string; initialPost: Post; initialRelated: Post[] }) {
   const live = useLiveCms();
-  const p = live ? (mapPosts(live).find((x) => x.slug === slug) ?? initialPost) : initialPost;
-  const siteName = live ? mapSite(live).name : initialSiteName;
-  const date = new Date(p.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const posts = live ? mapPosts(live) : [];
+  const found = posts.find((x) => x.slug === slug);
+  const p = found ?? initialPost;
+  const related = found ? relatedPosts(posts, found) : initialRelated;
+  const sources = p.body.find((b) => b.type === "sources")?.items ?? [];
+  const contents = p.body.flatMap((b) => (b.type === "h2" && b.id ? [{ id: b.id, text: b.text ?? "" }] : []));
+  if (p.faq.length) contents.push({ id: "questions", text: "Questions, answered" });
 
   return (
     <>
-      <Hero label={p.category} title={accentTitle(p.title)} text={`${p.read} · ${siteName} · ${date}`} image={p.cover || img.hero} actions={false} compact />
-      <Section label="Article" className="py-18! max-md:py-14!">
-        <article className="mx-auto max-w-180 space-y-6">
-          {p.body.map((b, i) => b.type === "h2" ? <h2 key={i} className="t-article-h2 pt-3">{b.text}</h2>
-            : b.type === "quote" ? <blockquote key={i} className="border-l-4 border-coral pl-6 font-serif text-[1.75rem] italic leading-10 text-navy">“{b.text}”</blockquote>
-            : b.type === "list" ? <ul key={i} className="space-y-6.5 text-lg">{b.items?.map((it) => <li key={it} className="flex gap-2"><span aria-hidden="true">✓</span><span><RichText text={it} /></span></li>)}</ul>
-            : <p key={i} className="text-muted"><RichText text={b.text ?? ""} /></p>)}
-          {p.faq.length > 0 && (
-            <section aria-label="Questions" className="pt-3">
-              <h2 className="t-article-h2 mb-4">Questions, answered</h2>
-              <Faq items={p.faq} list defaultOpen={0} />
-            </section>
-          )}
-          <footer className="flex items-center gap-4 rounded-card bg-tint p-6">
-            <span className="relative size-14 shrink-0 overflow-hidden rounded-pill bg-bg"><Image src={img.team} alt="" fill sizes="56px" className="object-cover" style={{ transform: "scale(2.6)", transformOrigin: "27% 62%" }} /></span>
-            <div><p className="text-lg font-semibold leading-7">{p.author}</p><p className="text-sm text-muted">Web, SEO & AEO specialists</p></div>
-          </footer>
-        </article>
+      <Hero label={p.category} title={accentTitle(p.title)} text={p.excerpt} image={img.wave} actions={false} compact>
+        <p className="t-small mt-6 text-bg/85 max-md:mt-4">{p.author} · {p.modified ? `Updated ${longDate(p.modified)}` : longDate(p.date)} · {p.read}</p>
+        <FramedCoverGap />
+      </Hero>
+      <div className="container-nb"><FramedCover src={p.cover || img.hero} alt="" width="max-w-5xl" className="aspect-video" /></div>
+      {/* Visible overflow keeps the contents list sticky while the article scrolls. */}
+      <Section label="Article" className="overflow-visible! pb-18! pt-14! max-md:pb-14! max-md:pt-9!">
+        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
+          <div><div className="space-y-8 lg:sticky lg:top-28"><ArticleContents links={contents} /><div className="max-lg:hidden"><ShareArticle url={`${siteContent.url}/blog/${p.slug}/`} title={p.title} /></div></div></div>
+          <article className="min-w-0 space-y-6">
+            <ArticleBody blocks={p.body.filter((b) => b.type !== "sources")} />
+            {p.faq.length > 0 && (
+              <section aria-label="Questions" className="pt-6">
+                <h2 id="questions" className="t-article-h2 mb-4 scroll-mt-28">Questions, answered</h2>
+                <Faq items={p.faq} list defaultOpen={0} />
+              </section>
+            )}
+            {sources.length > 0 && (
+              <section aria-label="Sources" className="border-t border-line pt-6">
+                <p className="t-label mb-3 text-blue">Sources</p>
+                <ul className="t-small space-y-2 text-muted">{sources.map((x) => <li key={x}><RichText text={x} /></li>)}</ul>
+              </section>
+            )}
+            <footer className="flex items-center gap-4 rounded-card bg-tint p-6">
+              <span className="relative size-14 shrink-0 overflow-hidden rounded-pill bg-bg"><Image src={img.team} alt="" fill sizes="56px" className="object-cover" style={{ transform: "scale(2.6)", transformOrigin: "27% 62%" }} /></span>
+              <div><p className="text-lg font-semibold leading-7">{p.author}</p><p className="text-sm text-muted">Web, SEO & AEO specialists</p></div>
+            </footer>
+            <div className="lg:hidden"><ShareArticle url={`${siteContent.url}/blog/${p.slug}/`} title={p.title} /></div>
+          </article>
+        </div>
       </Section>
+      {related.length > 0 && (
+        <Section tone="tint" label="Related articles" className="py-18! max-md:py-14!">
+          <div className="text-center"><Heading text="Keep *reading*" className="t-h2" /></div>
+          <div className="mt-9 grid gap-6 max-md:mt-7 max-md:gap-4 md:grid-cols-3">{related.map((x) => <PostCard key={x.slug} p={x} />)}</div>
+        </Section>
+      )}
       <CtaBand image title="Get the weekly *growth* brief" text="Practical SEO, AEO and social tips. No spam." primary={{ label: "Subscribe", href: "#newsletter" }} secondary={null} />
     </>
   );

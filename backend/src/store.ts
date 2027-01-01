@@ -13,7 +13,7 @@ export const TABLES = {
   jobs: ["title", "details", "visible", "display_order"],
   list_items: ["group_name", "title", "text", "visible", "display_order"],
   testimonials: ["client_name", "company", "rating", "visible", "review", "avatar"],
-  blog_posts: ["title", "slug", "category", "status", "author", "meta_title", "excerpt", "content", "faq", "cover_image"],
+  blog_posts: ["title", "slug", "category", "status", "author", "meta_title", "excerpt", "content", "faq", "cover_image", "updated_at"],
   newsletter_subscribers: ["email", "confirmed", "token", "unsub_token", "status"],
   admin_log: ["user_id", "action", "resource", "status_code", "ip"],
 } as const;

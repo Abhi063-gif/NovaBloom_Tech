@@ -18,7 +18,11 @@ export const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, 
 /** Text inside the page's own data scripts sits in JSON that is itself inside a JavaScript string. */
 const escapeScript = (t: string) => JSON.stringify(JSON.stringify(t).slice(1, -1).replace(/</g, "\\u003c")).slice(1, -1);
 
-export type LivePage = { kind: Kind; slug: string; title: string; description: string; image: string; ready: boolean; date: string; author: string; sections: { heading: string; text: string }[] };
+/** An article's marks (see toBody in frontend/src/lib/cmsTransform.ts) without the ones that only affect looks. Links stay for linkify. */
+const plainMarks = (b: string) => b.replace(/^\|[\s|:-]+\|$\n?/gm, "").replace(/^\|[ \t]*|[ \t]*\|$/gm, "").replace(/[ \t]*\|[ \t]*/g, " · ").replace(/^(>|-)\s?/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").trim();
+const linkify = (html: string) => html.replace(/\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+
+export type LivePage = { kind: Kind; slug: string; title: string; description: string; image: string; ready: boolean; date: string; updated: string; author: string; sections: { heading: string; text: string }[] };
 
 export function toLivePage(kind: Kind, r: PageRow): LivePage {
   if (kind === "portfolio") {
@@ -26,16 +30,17 @@ export function toLivePage(kind: Kind, r: PageRow): LivePage {
     const strategy = s(r.strategy);
     return {
       kind, slug: s(r.slug), title: s(r.title), description: s(r.summary) || challenge.split(". ")[0] || "", image: s(r.cover_image),
-      ready: !blank(challenge) && !blank(strategy), date: "", author: "",
+      ready: !blank(challenge) && !blank(strategy), date: "", updated: "", author: "",
       sections: [{ heading: "The challenge", text: challenge }, { heading: "Our solution", text: strategy }],
     };
   }
   const content = s(r.content);
+  const updated = new Date(s(r.updated_at));
   const created = new Date(`${s(r.created_at).replace(" ", "T")}${/Z|[+-]\d\d:?\d\d$/.test(s(r.created_at)) ? "" : "Z"}`);
   return {
     kind, slug: s(r.slug), title: s(r.meta_title) || s(r.title), description: s(r.excerpt) || content.slice(0, 160), image: s(r.cover_image),
-    ready: !blank(content) && !blank(s(r.excerpt)), date: Number.isNaN(created.getTime()) ? "" : created.toISOString(), author: s(r.author),
-    sections: content.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => (b.startsWith("## ") ? { heading: b.slice(3).trim(), text: "" } : { heading: "", text: b.replace(/^(>|-)\s?/gm, "") })),
+    ready: !blank(content) && !blank(s(r.excerpt)), date: Number.isNaN(created.getTime()) ? "" : created.toISOString(), updated: Number.isNaN(updated.getTime()) ? "" : updated.toISOString(), author: s(r.author),
+    sections: content.split(/\n{2,}/).map((b) => b.trim()).filter((b) => b && !b.startsWith("![")).map((b) => (/^#{2,3} /.test(b) ? { heading: b.replace(/^#+ /, ""), text: "" } : { heading: "", text: plainMarks(b) })),
   };
 }
 
@@ -46,6 +51,7 @@ const fullTitle = (p: LivePage) => `${p.title} | NovaBloom`;
 export function isFresh(html: string, p: LivePage): boolean {
   const wanted = [`<title>${escapeHtml(fullTitle(p))}</title>`, `content="${escapeHtml(p.description)}"`];
   if (p.kind === "portfolio") wanted.push(...p.sections.map((x) => `>${escapeHtml(x.text)}<`));
+  if (p.updated) wanted.push(`"dateModified":"${p.updated}"`);
   return wanted.every((w) => html.includes(w));
 }
 
@@ -61,13 +67,13 @@ export function fillShell(shell: string, p: LivePage, siteUrl: string): string {
     },
     {
       "@context": "https://schema.org", "@type": p.kind === "portfolio" ? "Article" : "BlogPosting", headline: p.title, description: p.description, image, inLanguage: "en-IN",
-      author: org, publisher: org, mainEntityOfPage: url, ...(p.date ? { datePublished: p.date.slice(0, 10), dateModified: p.date.slice(0, 10) } : {}),
+      author: org, publisher: org, mainEntityOfPage: url, ...(p.date ? { datePublished: p.date.slice(0, 10), dateModified: p.updated || p.date.slice(0, 10) } : {}),
     },
   ];
   const body = [
     `<h1 class="t-display">${escapeHtml(p.title)}</h1>`,
     `<p class="t-body-lg">${escapeHtml(p.description)}</p>`,
-    ...p.sections.map((x) => `${x.heading ? `<h2 class="text-2xl font-semibold">${escapeHtml(x.heading)}</h2>` : ""}${x.text ? `<p>${escapeHtml(x.text)}</p>` : ""}`),
+    ...p.sections.map((x) => `${x.heading ? `<h2 class="text-2xl font-semibold">${escapeHtml(x.heading)}</h2>` : ""}${x.text ? `<p>${p.kind === "blog" ? linkify(escapeHtml(x.text)) : escapeHtml(x.text)}</p>` : ""}`),
   ].join("");
   return shell
     .split(/(<script\b[\s\S]*?<\/script>)/)
@@ -129,7 +135,7 @@ export function updateSitemap(xml: string, projects: LivePage[], posts: LivePage
   const added = [
     ...(projects.length ? [entry("/portfolio/", 0.8)] : []),
     ...projects.map((p) => entry(pagePath(p), 0.6)),
-    ...posts.map((p) => entry(pagePath(p), 0.6, p.date)),
+    ...posts.map((p) => entry(pagePath(p), 0.6, p.updated || p.date)),
   ].join("");
   return kept.replace("</urlset>", () => `${added}</urlset>`);
 }

@@ -7,8 +7,8 @@ import sharp from "sharp";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const assets = path.join(root, "public", "assets");
 for (const width of [384, 640, 828, 1080]) {
-  fs.mkdirSync(path.join(assets, String(width)), { recursive: true });
-  for (const file of fs.readdirSync(assets).filter((f) => f.endsWith(".webp"))) {
+  fs.mkdirSync(path.join(assets, String(width), "blog"), { recursive: true });
+  for (const file of ["", "blog/"].flatMap((dir) => fs.readdirSync(path.join(assets, dir)).filter((f) => f.endsWith(".webp")).map((f) => dir + f))) {
     await sharp(path.join(assets, file)).resize({ width, withoutEnlargement: true }).webp({ quality: 72, effort: 6 }).toFile(path.join(assets, String(width), file));
   }
 }

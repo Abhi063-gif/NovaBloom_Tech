@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, projects, services, jobs] = await Promise.all([getPosts(), getProjects(), getServices(), getJobs()]);
   // Pages with nothing to show yet are noindex, so they stay out of the sitemap until they have content.
   const fixed = ["/", "/services", ...(projects.length ? ["/portfolio"] : []), "/pricing", "/free-audit", "/blog", "/about", "/contact", "/faq", ...(jobs.length ? ["/careers"] : []), "/privacy-policy", "/terms", "/cookie-policy"];
-  const dated = new Map(posts.filter((p) => p.ready).map((p) => [`/blog/${p.slug}`, new Date(p.date)]));
+  const dated = new Map(posts.filter((p) => p.ready).map((p) => [`/blog/${p.slug}`, new Date(p.modified || p.date)]));
   const paths = [
     ...fixed,
     ...services.map((s) => `/services/${s.slug}`),

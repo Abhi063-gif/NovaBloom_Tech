@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { D1Like } from "../src/d1Store.js";
-import { escapeHtml, fillShell, serveLiveIndex, serveLivePage, SHELL_SLUG, toLivePage } from "../src/livePages.js";
+import { escapeHtml, fillShell, isFresh, serveLiveIndex, serveLivePage, SHELL_SLUG, toLivePage } from "../src/livePages.js";
 import { slugify, withPageSlug } from "../src/slug.js";
 import { createMemoryStore } from "../src/store.js";
 
@@ -61,6 +61,27 @@ describe("live case studies and articles", () => {
     expect([slash.status, slash.headers.get("location")]).toEqual([301, "/portfolio/new-client/?ref=x"]);
     expect(await serveLivePage(at("/portfolio/removed/"), db, withShell({ "/portfolio/removed/": "old" }), SITE)).toBe("missing");
     expect(await serveLivePage(at("/services/seo-aeo/"), db, withShell(), SITE)).toBeNull();
+  });
+
+  it("turns article marks into plain text with real links, and serves an edited article fresh", async () => {
+    const article = { ...post, updated_at: "2027-01-02T08:00:00.000Z", content: '## One\n\n**Bold** and [a link](/pricing).\n\n![Alt](/assets/blog/x.webp "Cap")\n\n| A | B |\n| --- | --- |\n| c | <d> |\n\n### Two' };
+    const page = toLivePage("blog", article);
+    const html = fillShell(shell, page, SITE);
+    expect(html).toContain('<p>Bold and <a href="/pricing">a link</a>.</p>');
+    expect(html).toContain("<p>A · B\nc · &lt;d&gt;</p>");
+    expect(html).toContain("Two</h2>");
+    expect(html).not.toMatch(/!\[|\*\*|---/);
+    expect(html).toContain('"dateModified":"2027-01-02T08:00:00.000Z"');
+    const built = `<title>New post | NovaBloom</title><meta content="Short."/>`;
+    expect(isFresh(built, page)).toBe(false);
+    expect(isFresh(`${built}{"dateModified":"${page.updated}"}`, page)).toBe(true);
+  });
+
+  it("dates an article only when its words change", async () => {
+    const store = createMemoryStore();
+    const row = await store.create("blog_posts", { title: "T", slug: "t", content: "Old", status: "draft" });
+    expect(await withPageSlug(store, "blog_posts", { status: "published", content: "Old", updated_at: "x" }, row.id)).toEqual({ status: "published", content: "Old" });
+    expect((await withPageSlug(store, "blog_posts", { content: "New" }, row.id)).updated_at).toMatch(/^\d{4}-/);
   });
 
   it("falls back to the built site when the database is down", async () => {
