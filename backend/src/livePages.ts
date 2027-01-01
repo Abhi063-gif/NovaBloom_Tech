@@ -22,6 +22,12 @@ const escapeScript = (t: string) => JSON.stringify(JSON.stringify(t).slice(1, -1
 const plainMarks = (b: string) => b.replace(/^\|[\s|:-]+\|$\n?/gm, "").replace(/^\|[ \t]*|[ \t]*\|$/gm, "").replace(/[ \t]*\|[ \t]*/g, " · ").replace(/^(>|-)\s?/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").trim();
 const linkify = (html: string) => html.replace(/\[([^\]]+)\]\((\/[^)\s]*|https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
 
+/** Opening words of an article, without photo, heading or list marks: used when no excerpt was written. */
+const opening = (md: string): string => {
+  const text = (md.replace(/\r\n/g, "\n").split(/\n{2,}/).map((b) => b.trim()).find((b) => b && !/^(!\[|#|[->|]|\d+\. )/.test(b)) ?? "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ");
+  return text.length > 155 ? `${text.slice(0, 154).replace(/\s+\S*$/, "")}…` : text;
+};
+
 export type LivePage = { kind: Kind; slug: string; title: string; description: string; image: string; ready: boolean; date: string; updated: string; author: string; sections: { heading: string; text: string }[] };
 
 export function toLivePage(kind: Kind, r: PageRow): LivePage {
@@ -38,7 +44,7 @@ export function toLivePage(kind: Kind, r: PageRow): LivePage {
   const updated = new Date(s(r.updated_at));
   const created = new Date(`${s(r.created_at).replace(" ", "T")}${/Z|[+-]\d\d:?\d\d$/.test(s(r.created_at)) ? "" : "Z"}`);
   return {
-    kind, slug: s(r.slug), title: s(r.meta_title) || s(r.title), description: s(r.excerpt) || content.slice(0, 160), image: s(r.cover_image),
+    kind, slug: s(r.slug), title: s(r.meta_title) || s(r.title), description: s(r.excerpt) || opening(content), image: s(r.cover_image),
     ready: !blank(content) && !blank(s(r.excerpt)), date: Number.isNaN(created.getTime()) ? "" : created.toISOString(), updated: Number.isNaN(updated.getTime()) ? "" : updated.toISOString(), author: s(r.author),
     sections: content.split(/\n{2,}/).map((b) => b.trim()).filter((b) => b && !b.startsWith("![")).map((b) => (/^#{2,3} /.test(b) ? { heading: b.replace(/^#+ /, ""), text: "" } : { heading: "", text: plainMarks(b) })),
   };

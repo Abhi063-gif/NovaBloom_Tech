@@ -6,7 +6,17 @@ const LIBRARY: [string, string][] = [
   ["Hero flower", "/assets/hero-flower.webp"], ["Wave backdrop", "/assets/wave-backdrop.webp"], ["Web development cover", "/assets/service-web.webp"], ["SEO & AEO cover", "/assets/service-seo.webp"],
   ["Social media cover", "/assets/service-social.webp"], ["Project: Atlas Realty", "/assets/project-atlas.webp"], ["Project: Verde Clinic", "/assets/project-verde.webp"], ["Project: Nova Foods", "/assets/project-nova.webp"], ["Team photo", "/assets/team.webp"],
 ];
-const ACCEPT = "image/png,image/jpeg,image/webp,image/avif,image/gif";
+export const ACCEPT = "image/png,image/jpeg,image/webp,image/avif,image/gif";
+
+/** Stores one image file and returns its address on the site. Throws a message the admin can act on. */
+export async function uploadImage(file: File): Promise<string> {
+  if (file.size > 5 * 1024 * 1024) throw new Error("That image is over 5 MB. Choose a smaller one.");
+  const res = await fetch("/api/admin/uploads", { method: "POST", headers: { "Content-Type": file.type, "X-Requested-With": "novabloom" }, body: file, credentials: "same-origin" })
+    .catch(() => { throw new Error("Upload failed. Check your connection and try again."); });
+  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !data.url) throw new Error(data.error ?? "Upload failed. Try a PNG, JPG, WebP, AVIF or GIF.");
+  return data.url;
+}
 
 /** Image picker for admin forms: upload a file, choose a site image, or clear it. The chosen path is submitted under `name`. */
 export function ImageField({ name, label, defaultValue, error }: { name: string; label: string; defaultValue: string; error?: string }) {
@@ -18,14 +28,8 @@ export function ImageField({ name, label, defaultValue, error }: { name: string;
   const upload = async (file: File | undefined) => {
     if (!file) return;
     setProblem("");
-    if (file.size > 5 * 1024 * 1024) return setProblem("That image is over 5 MB. Choose a smaller one.");
     setBusy(true);
-    try {
-      const res = await fetch("/api/admin/uploads", { method: "POST", headers: { "Content-Type": file.type, "X-Requested-With": "novabloom" }, body: file, credentials: "same-origin" });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) setProblem(data.error ?? "Upload failed. Try a PNG, JPG, WebP, AVIF or GIF.");
-      else setValue(data.url);
-    } catch { setProblem("Upload failed. Check your connection and try again."); }
+    try { setValue(await uploadImage(file)); } catch (e) { setProblem(e instanceof Error ? e.message : "Upload failed."); }
     setBusy(false);
   };
 

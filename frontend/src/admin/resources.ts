@@ -1,4 +1,4 @@
-export type FieldDef = { name: string; label: string; type?: "text" | "email" | "url" | "textarea" | "select" | "checkbox" | "number" | "image" | "password"; options?: readonly string[]; required?: boolean; placeholder?: string };
+export type FieldDef = { name: string; label: string; type?: "text" | "email" | "url" | "textarea" | "select" | "checkbox" | "number" | "image" | "article" | "password"; options?: readonly string[]; required?: boolean; placeholder?: string };
 export type ColDef = { key: string; label: string; kind?: "pill" | "date" | "bool" | "text" | "sub" };
 export type ResourceDef = {
   key: string; title: string; singular: string; intro?: string; cols: ColDef[]; createFields: FieldDef[]; editFields: FieldDef[];
@@ -50,7 +50,7 @@ export const resources: Record<string, ResourceDef> = {
   },
   faqs: {
     key: "faqs", title: "FAQs", singular: "FAQ", write: ["admin", "editor"], searchKeys: ["question", "group_name"],
-    intro: "Shown on the FAQ page, grouped by the group name. Tick “Short list” to also show a question on the service, services and pricing pages.",
+    intro: "Shown on the FAQ page, grouped by the group name. Tick “Short list” to also show a question on the service, services and pricing pages. The group “About NovaBloom” also shows on the home page.",
     cols: [{ key: "question", label: "Question", kind: "sub" }, { key: "group_name", label: "Group" }, { key: "quick", label: "Short list", kind: "bool" }, { key: "visible", label: "Visible", kind: "bool" }],
     createFields: [
       { name: "group_name", label: "Group", required: true, placeholder: "Working with us" }, { name: "question", label: "Question", required: true }, { name: "answer", label: "Answer", type: "textarea", required: true },
@@ -113,7 +113,7 @@ export const resources: Record<string, ResourceDef> = {
     createFields: [
       { name: "title", label: "Title", required: true }, { name: "slug", label: "Slug", required: true }, { name: "category", label: "Category", type: "select", options: ["Web Dev", "SEO", "AEO", "Social", "Case Insights"] },
       { name: "status", label: "Status", type: "select", options: ["draft", "published", "hidden"] }, { name: "author", label: "Author" }, { name: "cover_image", label: "Cover image", type: "image" }, { name: "meta_title", label: "Meta title" },
-      { name: "excerpt", label: "Excerpt / meta description", type: "textarea" }, { name: "content", label: 'Article content. Leave an empty line between blocks: ## heading, ### smaller heading, - list, 1. steps, > quote, > Tip: box, **bold**, [link](/page), | table | cells |, ![what the photo shows](/address "caption"). "## Key takeaways" and "## Sources" get their own box', type: "textarea" }, { name: "faq", label: "FAQ (optional)", type: "textarea" },
+      { name: "excerpt", label: "Excerpt / meta description", type: "textarea" }, { name: "content", label: "Article content", type: "article" }, { name: "faq", label: "FAQ (optional)", type: "textarea" },
     ],
     editFields: [],
   },

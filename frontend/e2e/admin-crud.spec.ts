@@ -119,7 +119,7 @@ test("blog post form uploads a cover image that the blog card then shows", async
   await dialog.getByLabel("Title", { exact: true }).fill("E2E cover upload");
   await dialog.getByLabel("Slug", { exact: true }).fill("e2e-cover-upload");
   await dialog.getByLabel("Article content").fill("Body text for the upload test.");
-  await dialog.locator('input[type="file"]').setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
+  await dialog.locator('input[type="file"]:not([multiple])').setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
   await expect(dialog.getByRole("button", { name: "Replace image" })).toBeVisible();
   await dialog.getByLabel("Status", { exact: true }).selectOption("published");
   await dialog.getByRole("button", { name: /^Save/ }).click();
@@ -140,9 +140,60 @@ test("lead drawer shows the full enquiry and moves it through the pipeline", asy
   await page.getByRole("button", { name: "View" }).first().click();
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByText("Please call me about a new site.")).toBeVisible();
-  await expect(drawer.getByRole("link", { name: "Reply by email" })).toHaveAttribute("href", /mailto:drawer@example.com/);
+  // Replying: the form stays open with the text kept when sending fails, and confirms when it works.
+  await drawer.getByRole("button", { name: "Reply by email" }).click();
+  await drawer.getByLabel("Your reply").fill("Hello, we can call you tomorrow.");
+  await page.route("**/api/admin/leads/*/reply", (r) => r.fulfill({ status: 502, json: { error: "The email could not be sent." } }), { times: 1 });
+  await drawer.getByRole("button", { name: "Send reply" }).click();
+  await expect(drawer.getByRole("alert")).toHaveText("The email could not be sent.");
+  await expect(drawer.getByLabel("Your reply")).toHaveValue("Hello, we can call you tomorrow.");
+  let sentBody: Record<string, string> = {};
+  await page.route("**/api/admin/leads/*/reply", async (r) => {
+    sentBody = r.request().postDataJSON() as Record<string, string>;
+    const id = Number(new URL(r.request().url()).pathname.split("/").at(-2));
+    await r.fulfill({ json: { id, name: "Drawer Test", email: "drawer@example.com", message: "Please call me about a new site.", service: "Web Development", status: "new", created_at: new Date().toISOString() } });
+  });
+  await drawer.getByRole("button", { name: "Send reply" }).click();
+  await expect(drawer.getByRole("status")).toContainText("Reply sent to drawer@example.com");
+  expect(sentBody).toEqual({ subject: "Re: your NovaBloom enquiry", message: "Hello, we can call you tomorrow." });
   await drawer.getByRole("button", { name: "contacted" }).click();
   await expect(drawer.getByRole("button", { name: "contacted" })).toBeDisabled();
+});
+
+test("blog post form adds several photos inside the article and places them", async ({ page }) => {
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await login(page);
+  await page.goto("/admin/posts");
+  await page.getByRole("button", { name: "+ Add post" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Title", { exact: true }).fill("E2E article photos");
+  await dialog.getByLabel("Slug", { exact: true }).fill("e2e-article-photos");
+  const text = dialog.getByLabel("Article content");
+  await text.fill("First paragraph.\n\n## Second part\n\nLast paragraph.");
+  await dialog.getByLabel("Add photos").setInputFiles([{ name: "a.png", mimeType: "image/png", buffer: png }, { name: "b.png", mimeType: "image/png", buffer: png }]);
+  await expect(dialog.getByRole("listitem")).toHaveCount(2);
+  const first = dialog.getByRole("listitem", { name: "Photo 1" });
+  await first.getByLabel("What the photo shows").fill("A desk with a laptop");
+  await first.getByLabel("Caption (optional)").fill("Our desk");
+  await first.getByLabel("Show after").selectOption({ label: "First paragraph." });
+  await expect(text).toHaveValue(/^First paragraph\.\n\n!\[A desk with a laptop\]\(\/api\/uploads\/[a-f0-9]{24}\.png "Our desk"\)\n\n## Second part\n\nLast paragraph\.\n\n!\[\]\(\/api\/uploads\/[a-f0-9]{24}\.png\)$/);
+  await dialog.getByRole("listitem", { name: "Photo 2" }).getByRole("button", { name: "Remove" }).click();
+  await expect(dialog.getByRole("listitem")).toHaveCount(1);
+  await dialog.getByLabel("Status", { exact: true }).selectOption("published");
+  await dialog.getByRole("button", { name: /^Save/ }).click();
+  const row = page.getByRole("row", { name: /E2E article photos/ });
+  await expect(row).toBeVisible();
+  // live-shell is the page the live site serves for a post published after the last build.
+  await page.route("**/api/public/content", async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace(/"e2e-article-photos(-\d+)?"/, '"live-shell"') }); });
+  await page.goto("/blog/live-shell");
+  await expect(page.getByRole("img", { name: "A desk with a laptop" })).toBeVisible();
+  await expect(page.getByText("Our desk", { exact: true })).toBeVisible();
+  // No excerpt was written, so the opening words stand in for it, without the photo code.
+  await expect(page.locator("header").filter({ has: page.locator("h1") })).not.toContainText("![");
+  await page.goto("/admin/posts");
+  await row.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(row).toHaveCount(0);
 });
 
 test("media library uploads, lists and deletes an image", async ({ page }) => {

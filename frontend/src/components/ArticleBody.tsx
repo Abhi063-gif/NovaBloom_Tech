@@ -57,7 +57,7 @@ function ArticleBlock({ b }: { b: Block }) {
     }
     case "image": return (
       <figure className="py-2">
-        <Image src={b.src ?? ""} alt={b.alt ?? ""} width={960} height={600} sizes="(min-width:1024px) 720px, 100vw" className="h-auto w-full rounded-panel object-cover" loading="lazy" />
+        <Image src={b.src ?? ""} alt={b.alt ?? ""} width={960} height={600} sizes="(min-width:1024px) 720px, 100vw" className="aspect-8/5 h-auto w-full rounded-panel object-cover" loading="lazy" />
         {b.caption && <figcaption className="t-small mt-3 text-center text-muted">{b.caption}</figcaption>}
       </figure>
     );

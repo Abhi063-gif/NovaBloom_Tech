@@ -28,6 +28,15 @@ const KEYS: Record<string, ServiceKey> = { "web-development": "web", "seo-aeo": 
 const NOTE = /^> (Tip|Note|Example|Warning): /;
 const anchor = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+/** Opening words of an article, without photo, heading or list marks: used when no excerpt was written. */
+export const opening = (md: string): string => {
+  const text = (md.replace(/\r\n/g, "\n").split(/\n{2,}/).map((b) => b.trim()).find((b) => b && !/^(!\[|#|[->|]|\d+\. )/.test(b)) ?? "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*/g, "").replace(/\s+/g, " ");
+  return text.length > 155 ? `${text.slice(0, 154).replace(/\s+\S*$/, "")}…` : text;
+};
+
+/** A photo inside an article: ![description](/image "caption") on its own line. */
+export const ARTICLE_IMAGE = /^!\[([^\]]*)\]\((\/[^)\s]+)(?:\s+"([^"]*)")?\)$/;
+
 /**
  * Article marks: "## " and "### " headings, "- " ticks, "1. " steps, "> " quote, "> Tip: " note, **bold**, [link](/page),
  * ![description](/image "caption") and | tables |. "## Key takeaways" and "## Sources" followed by a list get their own box.
@@ -37,7 +46,7 @@ export function toBody(md: string): Post["body"] {
   for (const b of md.replace(/\r\n/g, "\n").split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)) {
     const lines = b.split("\n").map((l) => l.trim());
     const note = NOTE.exec(b);
-    const image = /^!\[([^\]]*)\]\((\/[^)\s]+)(?:\s+"([^"]*)")?\)$/.exec(b);
+    const image = ARTICLE_IMAGE.exec(b);
     if (b.startsWith("### ")) out.push({ type: "h3", text: b.slice(4).trim() });
     else if (b.startsWith("## ")) {
       const text = b.slice(3).trim();
@@ -77,7 +86,7 @@ function toPost(r: CmsRow): Post {
     title: s(r.title),
     category,
     author: s(r.author) || "NovaBloom Team",
-    excerpt: s(r.excerpt) || content.slice(0, 160),
+    excerpt: s(r.excerpt) || opening(content),
     read: `${Math.max(1, Math.round(words / 200))} min read`,
     date: (Number.isNaN(created.getTime()) ? new Date() : created).toISOString().slice(0, 10),
     modified: Number.isNaN(modified.getTime()) ? "" : modified.toISOString(),
@@ -235,6 +244,9 @@ export function mapFaqGroups(data: CmsContent | null): { title: string; items: F
   }
   return groups;
 }
+
+/** The "About NovaBloom" questions, shown on the home page as well as the FAQ page. */
+export const aboutFaqs = (groups: { title: string; items: FaqItem[] }[]) => groups.find((g) => g.title === "About NovaBloom")?.items ?? [];
 
 export function mapStats(data: CmsContent | null, group: string): { value: string; label: string }[] {
   const done = data?.projects.length ?? 0;

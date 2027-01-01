@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { ApiError, adminFetch, type Row } from "./api";
 import { useMe } from "./AdminShell";
 import { AuditReport } from "./AuditReport";
+import { ArticleField } from "./ArticleField";
 import { ImageField } from "./ImageField";
 import { LeadDetail } from "./LeadDetail";
 import { Modal } from "./Modal";
@@ -76,6 +77,7 @@ function RowForm({ fields, row, onSubmit, onCancel, busy, errors, submitLabel }:
           );
         }
         if (f.type === "image") return <div key={`${f.name}-${String(row?.id ?? "new")}`} className="sm:col-span-2"><ImageField name={f.name} label={f.label} defaultValue={String(dv ?? "")} error={errors[f.name]} /></div>;
+        if (f.type === "article") return <div key={`${f.name}-${String(row?.id ?? "new")}`} className="sm:col-span-2"><ArticleField name={f.name} label={f.label} defaultValue={String(dv ?? "")} error={errors[f.name]} /></div>;
         if (f.type === "select") return <div key={f.name} className={span}><Field as="select" label={f.label} name={f.name} error={errors[f.name]} defaultValue={String(dv ?? f.options?.[0] ?? "")}>{f.options?.map((o) => <option key={o}>{o}</option>)}</Field></div>;
         if (f.type === "password") return <div key={f.name} className={span}><Field label={f.label} name={f.name} type="password" required={f.required} minLength={f.required ? 10 : undefined} autoComplete="new-password" defaultValue="" error={errors[f.name]} /></div>;
         return <div key={f.name} className={span}><Field as={f.type === "textarea" ? "textarea" : "input"} label={f.label} name={f.name} type={f.type === "textarea" ? undefined : f.type} required={f.required} placeholder={f.placeholder} defaultValue={dv === null || dv === undefined ? "" : String(dv)} error={errors[f.name]} /></div>;
@@ -220,7 +222,7 @@ export function ResourcePage({ resource }: { resource: string }) {
       )}
       {viewing && def.key === "leads" && (
         <Modal drawer title={String(viewing.name)} onClose={() => setViewing(null)}>
-          <LeadDetail lead={viewing} busy={busy} readOnly={!canWrite} onStatus={(s) => { setBusy(true); void adminFetch<Row>(`/admin/leads/${viewing.id}`, { method: "PATCH", body: { status: s } }).then((u) => { setViewing(u); void load(); }).finally(() => setBusy(false)); }} />
+          <LeadDetail lead={viewing} busy={busy} readOnly={!canWrite} onReplied={(l) => { setViewing(l); void load(); }} onStatus={(s) => { setBusy(true); void adminFetch<Row>(`/admin/leads/${viewing.id}`, { method: "PATCH", body: { status: s } }).then((u) => { setViewing(u); void load(); }).finally(() => setBusy(false)); }} />
           <div className="mt-6 flex justify-end border-t border-line pt-4"><Button variant="ghost" className="min-h-10! px-5! text-sm!" onClick={() => setViewing(null)}>Close</Button></div>
         </Modal>
       )}
