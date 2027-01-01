@@ -11,7 +11,7 @@ import { z } from "zod";
 import { config } from "./config.js";
 import { createSafeFetcher, reportEmail, runAudit, type Fetcher } from "./audit.js";
 import type { Mailer } from "./mailer.js";
-import { auditReportEmail, leadAlertEmail, leadReplyEmail, subscribeConfirmEmail } from "./emailTemplates.js";
+import { MAIL_OFF, mailProblem, mails } from "./mails.js";
 import { MAX_UPLOAD_BYTES, UPLOAD_MIME, UPLOAD_NAME, folderUploads, mimeFor, saveImage, type Uploads } from "./uploads.js";
 import { withPageSlug } from "./slug.js";
 import type { Row, Store, Table } from "./store.js";
@@ -34,6 +34,7 @@ const auditSchema = z.object({
   email: z.string().trim().email().max(190), name: str(120).min(1), hp: z.string().optional(),
 });
 const subscribeSchema = z.object({ email: z.string().trim().email().max(190), hp: z.string().optional() });
+const replySchema = z.object({ subject: str(190).min(1, "Add a subject"), message: str(8000).min(1, "Write your reply") });
 const passwordSchema = z.string().min(10, "Use at least 10 characters").max(200);
 const sha = (v: string) => crypto.createHash("sha256").update(v).digest("hex");
 const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1).max(200) });
@@ -59,7 +60,7 @@ const RESOURCES: Record<string, { table: Table; write: Role[]; read: Role[]; hid
 const USER_SECRETS = ["password_hash", "reset_token", "reset_expires"];
 const clean = (row: Row, hidden: string[] = []): Row => Object.fromEntries(Object.entries(row).filter(([k]) => !hidden.includes(k)));
 
-export type AppOptions = { fetcher?: Fetcher; uploadDir?: string; uploads?: Uploads };
+export type AppOptions = { fetcher?: Fetcher; uploadDir?: string; uploads?: Uploads; mailConfigured?: boolean };
 
 const SETTING_KEYS = ["site_name", "tagline", "public_email", "phone", "whatsapp", "booking_link", "notify_leads", "notify_audits", "auto_reply", "maintenance_mode"] as const;
 const FLAGS = ["notify_leads", "notify_audits", "auto_reply", "maintenance_mode"];
@@ -96,6 +97,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     res.status(422).json({ error: "Please check the highlighted fields.", fields });
     return null;
   };
+  const mailReady = opts.mailConfigured ?? Boolean(config.resendApiKey || config.smtp.host);
   const notify = (m: Parameters<Mailer>[0]) => void mail(m).catch(() => undefined);
 
   /** Runs the SEO/AEO audit for a queued request, stores the report and emails it to the requester. */
@@ -106,7 +108,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     try {
       const report = await runAudit(String(row.website_url), fetcher);
       const done = await store.update("audit_requests", id, { status: "done", score: report.score, report: JSON.stringify(report), report_token: String(row.report_token || crypto.randomBytes(24).toString("hex")), finished_at: new Date() });
-      notify({ to: String(row.email), subject: `Your SEO & AEO audit: ${report.score}/100`, text: reportEmail(String(row.name), report), html: auditReportEmail(String(row.name), report, `${config.siteUrl}/audit/${String(done?.report_token ?? row.report_token)}`) });
+      notify({ to: String(row.email), ...mails.auditReport(String(row.name), report, reportEmail(String(row.name), report), `${config.siteUrl}/audit/${String(done?.report_token ?? row.report_token)}`) });
       return done;
     } catch (e) {
       return store.update("audit_requests", id, { status: "failed", report: JSON.stringify({ error: e instanceof Error ? e.message : "Audit failed" }), finished_at: new Date() });
@@ -133,8 +135,8 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const { hp: _hp, ...data } = d;
     const lead = await store.create("leads", { ...data, status: "new" });
     const cfg = await store.getSettings();
-    if (cfg.notify_leads !== "0") notify({ to: config.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d, config.siteUrl) });
-    if (cfg.auto_reply !== "0") notify({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name, config.siteUrl) });
+    if (cfg.notify_leads !== "0") notify({ to: config.adminEmail, replyTo: d.email, ...mails.leadAlert(d, config.siteUrl) });
+    if (cfg.auto_reply !== "0") notify({ to: d.email, ...mails.leadReceived(d.name, config.siteUrl) });
     res.status(201).json({ ok: true, id: lead.id });
   });
 
@@ -145,7 +147,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const { hp: _hp, ...data } = d;
     const audit = await store.create("audit_requests", { ...data, status: "queued", report_token: crypto.randomBytes(24).toString("hex") });
     const cfg = await store.getSettings();
-    if (cfg.notify_audits !== "0") notify({ to: config.adminEmail, subject: `New audit request: ${d.website_url}`, text: `${d.name} <${d.email}> asked for an audit of ${d.website_url}` });
+    if (cfg.notify_audits !== "0") notify({ to: config.adminEmail, ...mails.auditAlert(d, config.siteUrl) });
     res.status(201).json({ ok: true, id: audit.id });
     void processAudit(audit.id as number);
   });
@@ -160,12 +162,12 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
       const token = crypto.randomBytes(24).toString("hex");
       await store.create("newsletter_subscribers", { email, confirmed: 0, token, unsub_token: crypto.randomBytes(24).toString("hex"), status: "active" });
       const confirmUrl = `${config.siteUrl}/subscribe/confirm?token=${token}`;
-      notify({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) });
+      notify({ to: email, ...mails.subscribeConfirm(confirmUrl) });
     } else if (Number(existing.confirmed) === 0) {
       const token = crypto.randomBytes(24).toString("hex");
       await store.update("newsletter_subscribers", existing.id as number, { token });
       const confirmUrl = `${config.siteUrl}/subscribe/confirm?token=${token}`;
-      notify({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) });
+      notify({ to: email, ...mails.subscribeConfirm(confirmUrl) });
     }
     res.status(201).json({ ok: true });
   });
@@ -259,7 +261,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     if (user && user.status === "active") {
       const token = crypto.randomBytes(32).toString("hex");
       await store.update("users", user.id as number, { reset_token: sha(token), reset_expires: Date.now() + 3600_000 });
-      notify({ to: String(user.email), subject: "Reset your NovaBloom admin password", text: `Reset your password (valid for 1 hour): ${config.siteUrl}/admin/reset?token=${token}\n\nIf you did not ask for this, ignore this email.` });
+      notify({ to: String(user.email), ...mails.passwordReset(`${config.siteUrl}/admin/reset?token=${token}`) });
     }
     res.json({ ok: true });
   });
@@ -317,19 +319,19 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const [leads, audits, subs, posts] = await Promise.all([store.list("leads"), store.list("audit_requests"), store.list("newsletter_subscribers"), store.list("blog_posts")]);
     const byStatus: Record<string, number> = {};
     for (const l of leads) byStatus[String(l.status)] = (byStatus[String(l.status)] ?? 0) + 1;
-    res.json({ leads: leads.length, leadsByStatus: byStatus, audits: audits.length, subscribers: subs.length, posts: posts.length, mailConfigured: Boolean(config.resendApiKey || config.smtp.host) });
+    res.json({ leads: leads.length, leadsByStatus: byStatus, audits: audits.length, subscribers: subs.length, posts: posts.length, mailConfigured: mailReady });
   });
 
   admin.post("/mail/test", async (req: AuthedRequest, res) => {
     if (req.auth?.role !== "admin") return void res.status(403).json({ error: "Forbidden" });
-    if (!config.resendApiKey && !config.smtp.host) return void res.status(400).json({ error: "Mail is not configured on the server." });
+    if (!mailReady) return void res.status(400).json({ error: MAIL_OFF });
     const me = await store.get("users", req.auth.id);
     const to = String(me?.email || config.adminEmail);
     try {
-      await mail({ to, subject: "NovaBloom test email", text: `This is a test email from ${config.siteUrl} confirming your mail configuration works.` });
+      await mail({ to, ...mails.test(config.siteUrl) });
       res.json({ ok: true, to });
     } catch (e) {
-      res.status(502).json({ error: e instanceof Error ? e.message : "Failed to send test email." });
+      res.status(502).json({ error: mailProblem(e) });
     }
   });
 
@@ -389,6 +391,20 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     const row = await processAudit(id);
     res.json(row);
   });
+  /** Answers an enquiry from the panel. Sent from admin@novabloomtech.in, with a copy to that mailbox so the conversation is on record. */
+  admin.post("/leads/:id/reply", async (req, res) => {
+    const d = parse(replySchema, req.body, res);
+    if (!d) return;
+    const lead = await store.get("leads", Number(req.params.id));
+    if (!lead) return void res.status(404).json({ error: "Not found" });
+    if (!mailReady) return void res.status(400).json({ error: MAIL_OFF });
+    try {
+      await mail({ to: String(lead.email), bcc: config.adminEmail, replyTo: config.adminEmail, ...mails.leadAnswer(d.subject, d.message, String(lead.message ?? "")) });
+    } catch (e) {
+      return void res.status(502).json({ error: mailProblem(e) });
+    }
+    res.json(lead.status === "new" ? await store.update("leads", lead.id as number, { status: "contacted" }) : lead);
+  });
   admin.get("/:resource", async (_req, res) => {
     const def = res.locals.def as (typeof RESOURCES)[string];
     res.json((await store.list(def.table)).map((r) => clean(r, def.hidden)));
@@ -406,7 +422,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
       if (await store.findBy("users", "email", email)) return void res.status(409).json({ error: "A user with this email already exists." });
       const rawPassword = d.password ?? crypto.randomBytes(9).toString("base64url");
       const row = await store.create("users", { full_name: d.full_name, email, role: d.role, password_hash: await bcrypt.hash(rawPassword, 10), status: "active", is_main: 0 });
-      if (!d.password) notify({ to: email, subject: "You are invited to NovaBloom admin", text: `Sign in at ${config.siteUrl}/admin/login with temporary password: ${rawPassword}` });
+      if (!d.password) notify({ to: email, ...mails.invite(`${config.siteUrl}/admin/login`, rawPassword) });
       return void res.status(201).json(clean(row, def.hidden));
     }
     if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) return void res.status(422).json({ error: "Invalid status", fields: { status: "Invalid status" } });

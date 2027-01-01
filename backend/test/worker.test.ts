@@ -317,6 +317,41 @@ describe("workerApp (Cloudflare Worker API)", () => {
       method: "POST", headers: { ...H, Cookie: admCookie },
     }));
     expect(testMailRes.status).toBe(502);
-    expect(await testMailRes.json()).toEqual({ error: "SMTP AUTH failed (535)" });
+    expect(await testMailRes.json()).toEqual({ error: expect.stringContaining("did not accept the admin@novabloomtech.in password") });
+  });
+});
+
+describe("every email", () => {
+  it("has a subject, plain text and a branded HTML version, and the worker sends replies like the Node server", async () => {
+    const { mails } = await import("../src/mails.js");
+    const lead = { name: "Lee", email: "lee@example.com", message: "Hi" };
+    const report = { url: "https://a.test", score: 80, checks: [], quickWins: [] } as never;
+    const all = [
+      mails.leadAlert(lead, "https://x.test"), mails.leadReceived("Lee", "https://x.test"), mails.leadAnswer("Re: hi", "Hello", "Hi"),
+      mails.auditAlert({ ...lead, website_url: "https://a.test" }, "https://x.test"), mails.auditReport("Lee", report, "text", "https://x.test/audit/1"),
+      mails.subscribeConfirm("https://x.test/c"), mails.passwordReset("https://x.test/r"), mails.invite("https://x.test/l", "temp"), mails.test("https://x.test"),
+    ];
+    for (const m of all) {
+      expect(m.subject.length).toBeGreaterThan(5);
+      expect(m.text.length).toBeGreaterThan(3);
+      expect(m.html).toContain("https://novabloomtech.in/brand/horizontal-color-on-dark.png");
+      expect(m.html).not.toContain("undefined");
+    }
+
+    const { createMemoryStore } = await import("../src/store.js");
+    const store = createMemoryStore();
+    const mail = vi.fn().mockResolvedValue(undefined);
+    const worker = createWorkerApiApp(store, { put: async () => undefined, get: async () => null, list: async () => [], remove: async () => false }, mail, {
+      jwtSecret: SECRET, siteUrl: "https://x.test", adminEmail: "admin@novabloomtech.in", mailConfigured: true, production: true, formRateLimit: 10, loginRateLimit: 10,
+      seedAdminEmail: "a@x.test", seedAdminPassword: "Bootstrap-Password-123",
+    });
+    const post = (path: string, body: unknown, cookie = "") => worker.fetch(new Request(`https://x.test${path}`, { method: "POST", headers: { ...H, "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify(body) }));
+    const row = await store.create("leads", { ...lead, status: "new" });
+    expect((await post(`/api/admin/leads/${row.id}/reply`, { subject: "Re: hi", message: "Hello" })).status).toBe(401);
+    const cookie = ((await post("/api/auth/login", { email: "a@x.test", password: "Bootstrap-Password-123" })).headers.get("set-cookie") ?? "").split(";")[0] ?? "";
+    const res = await post(`/api/admin/leads/${row.id}/reply`, { subject: "Re: hi", message: "Hello" }, cookie);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { status: string }).status).toBe("contacted");
+    expect(mail).toHaveBeenCalledWith(expect.objectContaining({ to: "lee@example.com", bcc: "admin@novabloomtech.in", subject: "Re: hi" }));
   });
 });

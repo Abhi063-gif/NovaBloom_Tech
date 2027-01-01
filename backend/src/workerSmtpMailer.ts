@@ -156,6 +156,7 @@ export function createWorkerSmtpMailer(cfg: WorkerSmtpConfig): Mailer {
 
       await send(`MAIL FROM:<${cleanHeader(cfg.mailFrom)}>`, [250]);
       await send(`RCPT TO:<${cleanHeader(mail.to)}>`, [250, 251]);
+      if (mail.bcc) await send(`RCPT TO:<${cleanHeader(mail.bcc)}>`, [250, 251]);
       await send("DATA", [354]);
 
       const mime = buildMimeMessage(mail, cfg.mailFrom, domain);

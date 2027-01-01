@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { createWorkerSafeFetcher, reportEmail, runAudit, type Fetcher } from "./auditCore.js";
 import type { BinaryUploads } from "./d1Store.js";
-import { auditReportEmail, leadAlertEmail, leadReplyEmail, subscribeConfirmEmail } from "./emailTemplates.js";
 import type { Mailer } from "./mailer.js";
+import { MAIL_OFF, mailProblem, mails } from "./mails.js";
 import { withPageSlug } from "./slug.js";
 import type { Row, Store, Table } from "./store.js";
 import { hashPassword, randomBase64Url, randomHex, sha256Hex, signJwt, verifyJwt, verifyPassword } from "./workerCrypto.js";
@@ -27,6 +27,7 @@ const auditSchema = z.object({
   email: z.string().trim().email().max(190), name: str(120).min(1), hp: z.string().optional(),
 });
 const subscribeSchema = z.object({ email: z.string().trim().email().max(190), hp: z.string().optional() });
+const replySchema = z.object({ subject: str(190).min(1, "Add a subject"), message: str(8000).min(1, "Write your reply") });
 const passwordSchema = z.string().min(10, "Use at least 10 characters").max(200);
 const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(1).max(200) });
 
@@ -165,9 +166,7 @@ export function createWorkerApiApp(
       });
       await mail({
         to: String(row.email),
-        subject: `Your SEO & AEO audit: ${report.score}/100`,
-        text: reportEmail(String(row.name), report),
-        html: auditReportEmail(String(row.name), report, `${cfg.siteUrl}/audit/${String(done?.report_token ?? token)}`),
+        ...mails.auditReport(String(row.name), report, reportEmail(String(row.name), report), `${cfg.siteUrl}/audit/${String(done?.report_token ?? token)}`),
       }).catch(() => undefined);
       return done;
     } catch (e) {
@@ -236,10 +235,10 @@ export function createWorkerApiApp(
       const lead = await store.create("leads", { ...data, status: "new" });
       const settings = await store.getSettings();
       if (settings.notify_leads !== "0") {
-        schedule(ctx, mail({ to: cfg.adminEmail, replyTo: d.email, subject: `New lead: ${d.name}`, text: `${d.name} <${d.email}>\n${d.service} · ${d.budget}\n\n${d.message}`, html: leadAlertEmail(d, cfg.siteUrl) }));
+        schedule(ctx, mail({ to: cfg.adminEmail, replyTo: d.email, ...mails.leadAlert(d, cfg.siteUrl) }));
       }
       if (settings.auto_reply !== "0") {
-        schedule(ctx, mail({ to: d.email, subject: "We got your message", text: `Hi ${d.name}, thanks for contacting NovaBloom. We reply within one business day.`, html: leadReplyEmail(d.name, cfg.siteUrl) }));
+        schedule(ctx, mail({ to: d.email, ...mails.leadReceived(d.name, cfg.siteUrl) }));
       }
       return json({ ok: true, id: lead.id }, 201);
     }
@@ -257,7 +256,7 @@ export function createWorkerApiApp(
       const audit = await store.create("audit_requests", { ...data, status: "queued", report_token: randomHex(24) });
       const settings = await store.getSettings();
       if (settings.notify_audits !== "0") {
-        schedule(ctx, mail({ to: cfg.adminEmail, subject: `New audit request: ${d.website_url}`, text: `${d.name} <${d.email}> asked for an audit of ${d.website_url}` }));
+        schedule(ctx, mail({ to: cfg.adminEmail, ...mails.auditAlert(d, cfg.siteUrl) }));
       }
       schedule(ctx, processAudit(audit.id as number));
       return json({ ok: true, id: audit.id }, 201);
@@ -278,12 +277,12 @@ export function createWorkerApiApp(
         const token = randomHex(24);
         await store.create("newsletter_subscribers", { email, confirmed: 0, token, unsub_token: randomHex(24), status: "active" });
         const confirmUrl = `${cfg.siteUrl}/subscribe/confirm?token=${token}`;
-        schedule(ctx, mail({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) }));
+        schedule(ctx, mail({ to: email, ...mails.subscribeConfirm(confirmUrl) }));
       } else if (Number(existing.confirmed) === 0) {
         const token = randomHex(24);
         await store.update("newsletter_subscribers", existing.id as number, { token });
         const confirmUrl = `${cfg.siteUrl}/subscribe/confirm?token=${token}`;
-        schedule(ctx, mail({ to: email, subject: "Confirm your NovaBloom subscription", text: `Confirm here: ${confirmUrl}`, html: subscribeConfirmEmail(confirmUrl) }));
+        schedule(ctx, mail({ to: email, ...mails.subscribeConfirm(confirmUrl) }));
       }
       return json({ ok: true }, 201);
     }
@@ -421,8 +420,7 @@ export function createWorkerApiApp(
         await store.update("users", user.id as number, { reset_token: await sha256Hex(token), reset_expires: Date.now() + 3600_000 });
         schedule(ctx, mail({
           to: String(user.email),
-          subject: "Reset your NovaBloom admin password",
-          text: `Reset your password (valid for 1 hour): ${cfg.siteUrl}/admin/reset?token=${token}\n\nIf you did not ask for this, ignore this email.`,
+          ...mails.passwordReset(`${cfg.siteUrl}/admin/reset?token=${token}`),
         }));
       }
       return json({ ok: true });
@@ -512,18 +510,14 @@ export function createWorkerApiApp(
 
         if (method === "POST" && pathname === "/api/admin/mail/test") {
           if (auth.role !== "admin") return json({ error: "Forbidden" }, 403);
-          if (!cfg.mailConfigured) return json({ error: "Mail is not configured on the server." }, 400);
+          if (!cfg.mailConfigured) return json({ error: MAIL_OFF }, 400);
           const me = await store.get("users", auth.id);
           const to = String(me?.email || cfg.adminEmail);
           try {
-            await mail({
-              to,
-              subject: "NovaBloom test email",
-              text: `This is a test email from ${cfg.siteUrl} confirming your mail configuration works.`,
-            });
+            await mail({ to, ...mails.test(cfg.siteUrl) });
             return json({ ok: true, to });
           } catch (e) {
-            return json({ error: e instanceof Error ? e.message : "Failed to send test email." }, 502);
+            return json({ error: mailProblem(e) }, 502);
           }
         }
 
@@ -608,6 +602,23 @@ export function createWorkerApiApp(
           return json(await processAudit(id));
         }
 
+        // Answers an enquiry from the panel. Sent from admin@novabloomtech.in, with a copy to that mailbox so the conversation is on record.
+        if (method === "POST" && resource === "leads" && segs.length === 3 && segs[2] === "reply") {
+          const j = await readJson(req);
+          if (!j.ok) return j.res;
+          const p = parse(replySchema, j.data);
+          if (!p.ok) return p.res;
+          const lead = await store.get("leads", Number(segs[1]));
+          if (!lead) return json({ error: "Not found" }, 404);
+          if (!cfg.mailConfigured) return json({ error: MAIL_OFF }, 400);
+          try {
+            await mail({ to: String(lead.email), bcc: cfg.adminEmail, replyTo: cfg.adminEmail, ...mails.leadAnswer(p.data.subject, p.data.message, String(lead.message ?? "")) });
+          } catch (e) {
+            return json({ error: mailProblem(e) }, 502);
+          }
+          return json(lead.status === "new" ? await store.update("leads", lead.id as number, { status: "contacted" }) : lead);
+        }
+
         if (method === "GET" && segs.length === 1) {
           return json((await store.list(def.table)).map((r) => clean(r, def.hidden)));
         }
@@ -640,7 +651,7 @@ export function createWorkerApiApp(
               is_main: 0,
             });
             if (!d.password) {
-              schedule(ctx, mail({ to: email, subject: "You are invited to NovaBloom admin", text: `Sign in at ${cfg.siteUrl}/admin/login with temporary password: ${rawPassword}` }));
+              schedule(ctx, mail({ to: email, ...mails.invite(`${cfg.siteUrl}/admin/login`, rawPassword) }));
             }
             return json(clean(row, def.hidden), 201);
           }

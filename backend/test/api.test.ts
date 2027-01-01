@@ -228,6 +228,30 @@ describe("public content, tracking and settings", () => {
     expect(res.body.topPages[0]).toEqual({ path: "/pricing", views: 2 });
     expect(res.body.series).toHaveLength(7);
   });
+  it("sends a reply to a lead from the panel, with a copy to the admin mailbox", async () => {
+    const lead = await store.create("leads", { name: "Lee", email: "lee@example.com", message: "Need <b>a</b> site", status: "new" });
+    const on = createApp(store, mail, { fetcher, mailConfigured: true });
+    const signIn = async (server: typeof app, email: string) => { const a = request.agent(server); await a.post("/api/auth/login").set(H).send({ email, password: "correct-horse-battery" }); return a; };
+    const agent = await signIn(on, "ada@test.example");
+    const url = `/api/admin/leads/${lead.id}/reply`;
+    expect((await agent.post(url).set(H).send({ subject: "Re: hi", message: "" })).status).toBe(422);
+    expect((await agent.post("/api/admin/leads/9999/reply").set(H).send({ subject: "Re: hi", message: "Hi" })).status).toBe(404);
+    const ok = await agent.post(url).set(H).send({ subject: "Re: hi", message: "Hi Lee,\n<script>x</script>" });
+    expect(ok.status).toBe(200);
+    expect(ok.body.status).toBe("contacted");
+    const m = mail.mock.calls.at(-1)?.[0];
+    expect(m).toMatchObject({ to: "lee@example.com", bcc: "admin@novabloomtech.in", replyTo: "admin@novabloomtech.in", subject: "Re: hi" });
+    expect(m.html).toContain("&lt;script&gt;");
+    expect(m.html).not.toContain("<script>");
+    expect(m.html).toContain("Need &lt;b&gt;a&lt;/b&gt; site");
+    mail.mockRejectedValueOnce(new Error("SMTP AUTH failed (535): bad"));
+    const bad = await agent.post(url).set(H).send({ subject: "Re: hi", message: "Again" });
+    expect(bad.status).toBe(502);
+    expect(bad.body.error).toContain("password");
+    expect((await (await signIn(on, "ed@test.example")).post(url).set(H).send({ subject: "Re: hi", message: "Hi" })).status).toBe(403);
+    const off = createApp(store, mail, { fetcher, mailConfigured: false });
+    expect((await (await signIn(off, "ada@test.example")).post(url).set(H).send({ subject: "Re: hi", message: "Hi" })).status).toBe(400);
+  });
   it("mutes lead emails when settings turn them off", async () => {
     await store.setSettings({ notify_leads: "0", auto_reply: "0" });
     await request(app).post("/api/leads").set(H).send({ name: "Sam", email: "sam@example.com", message: "Hi" });

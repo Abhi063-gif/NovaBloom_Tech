@@ -14,6 +14,7 @@ export function createResendMailer(apiKey: string | undefined, mailFrom: string)
         text: mail.text,
         ...(mail.html ? { html: mail.html } : {}),
         ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+        ...(mail.bcc ? { bcc: [mail.bcc] } : {}),
       }),
     });
     if (!res.ok) {

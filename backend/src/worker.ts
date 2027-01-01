@@ -88,7 +88,7 @@ export default {
         }
         const jwtReady = Boolean(env.JWT_SECRET && env.JWT_SECRET.length >= 16);
         return new Response(
-          JSON.stringify({ ok: schemaReady && jwtReady, db: true, schema: schemaReady, jwt: jwtReady }),
+          JSON.stringify({ ok: schemaReady && jwtReady, db: true, schema: schemaReady, jwt: jwtReady, mail: Boolean((env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) || env.RESEND_API_KEY) }),
           { status: schemaReady && jwtReady ? 200 : 503, headers: { "Content-Type": "application/json; charset=utf-8" } },
         );
       }
@@ -97,11 +97,10 @@ export default {
       const mailFrom = env.MAIL_FROM ?? "admin@novabloomtech.in";
       const smtpPort = Number(env.SMTP_PORT ?? 465);
       const smtpReady = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS && smtpPort !== 25);
-      const mailer = env.RESEND_API_KEY
-        ? createResendMailer(env.RESEND_API_KEY, mailFrom)
-        : smtpReady
-          ? createWorkerSmtpMailer({ host: env.SMTP_HOST!, port: smtpPort, user: env.SMTP_USER!, pass: env.SMTP_PASS!, mailFrom, connectFn: connect })
-          : async () => undefined;
+      // Every email goes out through the admin@novabloomtech.in mailbox; Resend is only the fallback when the mailbox is not set up.
+      const mailer = smtpReady
+        ? createWorkerSmtpMailer({ host: env.SMTP_HOST!, port: smtpPort, user: env.SMTP_USER!, pass: env.SMTP_PASS!, mailFrom, connectFn: connect })
+        : createResendMailer(env.RESEND_API_KEY, mailFrom);
       const app = createWorkerApiApp(store, uploads, mailer, {
         jwtSecret: env.JWT_SECRET,
         siteUrl: (env.SITE_URL ?? url.origin).replace(/\/$/, ""),

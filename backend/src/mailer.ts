@@ -2,13 +2,12 @@ import nodemailer from "nodemailer";
 import { config } from "./config.js";
 import { createResendMailer } from "./resendMailer.js";
 
-export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string };
+export type Mail = { to: string; subject: string; text: string; html?: string; replyTo?: string; bcc?: string };
 export type Mailer = (mail: Mail) => Promise<void>;
 
-/** Resend HTTP API when RESEND_API_KEY is set, otherwise SMTP mailer. With no host/key it no-ops so forms still work in development. */
+/** The admin@novabloomtech.in mailbox over SMTP when it is set up, otherwise the Resend HTTP API. With neither it no-ops so forms still work in development. */
 export function createMailer(): Mailer {
-  if (config.resendApiKey) return createResendMailer(config.resendApiKey, config.mailFrom);
-  if (!config.smtp.host) return async () => undefined;
+  if (!config.smtp.host) return config.resendApiKey ? createResendMailer(config.resendApiKey, config.mailFrom) : async () => undefined;
   const transport = nodemailer.createTransport({
     host: config.smtp.host,
     port: config.smtp.port,
