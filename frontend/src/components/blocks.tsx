@@ -67,7 +67,7 @@ export function PlanNotes({ items = [] }: { items?: string[] }) {
 
 export function PackageCards({ items, plain }: { items: { name: string; d?: string; price?: string; points: string[]; notes?: string[]; cta: string; featured?: boolean; href?: string }[]; plain?: boolean }) {
   return (
-    <div className={`mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 ${items.length === 1 ? "mx-auto max-w-md" : "lg:grid-cols-3"} ${plain ? "items-start" : "items-stretch"}`} data-stagger>
+    <div className={`mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 ${items.length === 1 ? "mx-auto max-w-md" : "lg:grid-cols-3"} items-stretch`} data-stagger>
       {items.map((p) => (
         <div key={p.name} data-tilt className={`card relative flex flex-col ${p.featured ? "!border-2 !border-coral bg-bg shadow-soft" : ""}`}>
           {p.featured && <span className={`t-label rounded-pill bg-coral px-3 py-1 text-navy ${plain ? "mb-4 self-start" : "mb-3 self-start xl:absolute xl:right-6 xl:top-6 xl:mb-0"}`}>Popular</span>}
@@ -75,7 +75,7 @@ export function PackageCards({ items, plain }: { items: { name: string; d?: stri
           {p.d && <p className="t-small mt-2 text-muted">{p.d}</p>}
           {p.price && <p className="mt-4 text-4xl font-bold">{p.price}</p>}
           <div className="my-6"><CheckList items={p.points} /><PlanNotes items={p.notes} /></div>
-          <Button href={p.href ?? "/contact"} variant={p.featured ? "primary" : "ghost"} className={plain ? "self-start" : "mt-auto"}>{p.cta}</Button>
+          <Button href={p.href ?? "/contact"} variant={p.featured ? "primary" : "ghost"} className={plain ? "mt-auto self-start" : "mt-auto"}>{p.cta}</Button>
         </div>
       ))}
     </div>

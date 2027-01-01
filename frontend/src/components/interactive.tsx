@@ -140,7 +140,7 @@ export function PricingTabs({ tiers }: { tiers: Record<string, { name: string; p
       <div className="flex flex-wrap gap-3 max-md:gap-2" role="tablist" aria-label="Service">
         {keys.map((k) => <button key={k} role="tab" type="button" aria-selected={tab === k} className="chip" onClick={() => setTab(k)}>{k}</button>)}
       </div>
-      <div className="mt-9 grid items-start gap-6 max-md:mt-7 max-md:gap-4 lg:grid-cols-3" role="tabpanel">
+      <div className="mt-9 grid items-stretch gap-6 max-md:mt-7 max-md:gap-4 lg:grid-cols-3" role="tabpanel">
         {(tiers[tab] ?? []).map((p) => (
           <div key={p.name} className={`card card-lift relative flex flex-col ${p.featured ? "!border-2 !border-coral shadow-soft" : ""}`}>
             {p.featured && <span className="t-label mb-3 self-start rounded-pill bg-coral px-3 py-1 text-navy">Popular</span>}
