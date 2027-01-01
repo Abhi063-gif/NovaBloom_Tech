@@ -1,5 +1,7 @@
 # NovaBloom
 
+Website of [NovaBloom](https://novabloomtech.in/), a web development, SEO and social media agency in Jalandhar, India.
+
 Marketing website + admin panel. `frontend/` (Next.js), `backend/` (Express + MySQL), `assets/` (Figma exports). Rules for contributors and Claude are in [CLAUDE.md](CLAUDE.md).
 
 ## Run locally (no database needed)

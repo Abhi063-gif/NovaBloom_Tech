@@ -230,7 +230,7 @@ export function ContactLive({ initialSite, initialServices }: { initialSite: { e
 
   return (
     <>
-      <Hero label="Contact" title="Let’s talk" text="We reply within one business day." image={img.wave} actions={false} />
+      <Hero label="Contact" title="Contact *NovaBloom*" text="Let’s talk. Call, WhatsApp or email our team in Jalandhar, India, and we reply within one business day." image={img.wave} actions={false} />
       <Section label="Contact form" className="py-22! max-md:py-14!">
         <div className="grid items-stretch gap-8 lg:grid-cols-[1.35fr_1fr]">
           <div className="card p-6! sm:p-9!" data-reveal>

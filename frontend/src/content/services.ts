@@ -3,7 +3,7 @@ export type Offer = { t: string; d: string; icon: string };
 export type Stat = { value: string; label: string };
 
 export const servicesIndex = {
-  hero: { label: "Services", title: "Everything you need to grow", text: "Pick one service, or combine them for faster, compounding results." },
+  hero: { label: "Services", title: "NovaBloom services to help you *grow*", text: "Web development, SEO & AEO, social media management and brand kit design. Pick one service, or combine them for faster, compounding results." },
   selector: { label: "Find your fit", title: "What do you *need?*", note: "Chips filter the recommended services and packages below in real time.", chips: [
     { label: "Website", match: "web" }, { label: "Rankings", match: "seo" }, { label: "AI visibility", match: "seo" }, { label: "Social growth", match: "social" }, { label: "Brand identity", match: "brand" },
   ] },

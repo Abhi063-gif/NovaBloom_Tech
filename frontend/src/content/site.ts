@@ -3,7 +3,9 @@ export const site = {
   name: "NovaBloom",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   tagline: "Websites that work. Brands that bloom.",
-  description: "NovaBloom is a digital marketing agency for growing businesses: web development, SEO & AEO, social media management and brand kit design in one accountable team.",
+  description: "NovaBloom is a digital marketing agency in Jalandhar, India, for growing businesses: web development, SEO & AEO, social media management and brand kit design in one accountable team.",
+  /** Used in structured data only, to tell this NovaBloom apart from other businesses with the same name. */
+  disambiguation: "Web development and digital marketing agency in Jalandhar, Punjab, India (novabloomtech.in). Not a cosmetics or skincare brand.",
   email: "admin@novabloomtech.in",
   phone: "+91 628 453 3286; +91 708 718 5027",
   whatsapp: "+91 628 453 3286; +91 708 718 5027",

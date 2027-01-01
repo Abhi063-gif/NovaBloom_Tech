@@ -8,7 +8,7 @@ export const pageUrl = (path: string) => `${site.url}${path === "/" ? "/" : `${p
 
 export function pageMetadata({ title, description, path, image = "/og.jpg", noindex, type = "website" }: PageSeo): Metadata {
   const url = pageUrl(path);
-  const full = path === "/" ? title : `${title} | ${site.name}`;
+  const full = path === "/" || title.includes(site.name) ? title : `${title} | ${site.name}`;
   return {
     title: { absolute: full },
     description,
@@ -36,6 +36,7 @@ export const orgJsonLd = {
       logo: { "@type": "ImageObject", url: `${site.url}/brand/symbol-color-512.png`, width: 512, height: 512 },
       image: `${site.url}/og.jpg`,
       description: site.description,
+      disambiguatingDescription: site.disambiguation,
       slogan: site.tagline,
       email: site.email,
       telephone: phones[0],
@@ -52,6 +53,20 @@ export const orgJsonLd = {
     { "@type": "WebSite", "@id": websiteId, name: site.name, alternateName: site.alternateNames, url: site.url, description: site.description, inLanguage: "en-IN", publisher: { "@id": orgId } },
   ],
 };
+
+/** Ties a main page to the one WebSite and Organization entity. */
+export const webPageJsonLd = (type: "WebPage" | "CollectionPage" | "ContactPage", name: string, description: string, path: string, extra: Record<string, unknown> = {}) => ({
+  "@context": "https://schema.org",
+  "@type": type,
+  "@id": `${pageUrl(path)}#webpage`,
+  url: pageUrl(path),
+  name,
+  description,
+  inLanguage: "en-IN",
+  isPartOf: { "@id": websiteId },
+  about: { "@id": orgId },
+  ...extra,
+});
 
 export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
@@ -113,7 +128,9 @@ export const teamJsonLd = (team: { name: string; role: string }[]) => {
   return {
     "@context": "https://schema.org",
     "@type": "AboutPage",
+    "@id": `${pageUrl("/about")}#webpage`,
     url: pageUrl("/about"),
+    isPartOf: { "@id": websiteId },
     name: `About ${site.name}`,
     mainEntity: { "@type": "Organization", "@id": orgId, name: site.name, ...(founders.length ? { founder: founders.map(person) } : {}), ...(others.length ? { employee: others.map(person) } : {}) },
   };

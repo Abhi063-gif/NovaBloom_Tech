@@ -47,6 +47,12 @@ export const services: Row[] = [
 
 const faq = (group_name: string, question: string, answer: string, display_order: number, quick = 0): Row => ({ group_name, question, answer, quick, visible: answer === "TODO(copy)" ? 0 : 1, display_order });
 export const faqs: Row[] = [
+  faq("About NovaBloom", "What is NovaBloom?", "NovaBloom, also written NovaBloom Tech, is a digital marketing and web development agency in Jalandhar, Punjab, India. It builds websites, runs SEO and AEO, manages social media and designs brand kits for growing businesses. Its official website is novabloomtech.in.", 20),
+  faq("About NovaBloom", "What services does NovaBloom offer?", "NovaBloom offers web development from ₹5,000, SEO & AEO from ₹5,000 per month, social media management from ₹5,999 per month and brand kit design from ₹6,999. Bundles that combine them start at ₹14,999. Prices exclude 18% GST.", 21),
+  faq("About NovaBloom", "Where is NovaBloom based?", "NovaBloom is based in Jalandhar, Punjab, India, and works with businesses in India and abroad.", 22),
+  faq("About NovaBloom", "Who founded NovaBloom?", "Abhishek Mishra founded NovaBloom in 2026, with co-founder Ankit, who leads SEO and AEO.", 23),
+  faq("About NovaBloom", "Is NovaBloom a cosmetics or skincare brand?", "No. NovaBloom (NovaBloom Tech) is a web development and digital marketing agency. It does not sell cosmetics or skincare, and it is not connected with other companies that use a similar name.", 24),
+  faq("About NovaBloom", "How do I contact NovaBloom?", "Email admin@novabloomtech.in, call or WhatsApp +91 628 453 3286, or send a message from the Contact page. NovaBloom replies within one business day.", 25),
   faq("Working with us", "How long does a website take?", "Most business websites launch in 4–6 weeks. Larger e-commerce or custom builds take 8–12 weeks, and we agree a timeline before we start.", 1),
   faq("Working with us", "Do I own my website?", "TODO(copy)", 2),
   faq("Working with us", "Do you offer ongoing support?", "TODO(copy)", 3),

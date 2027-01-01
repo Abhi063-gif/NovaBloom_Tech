@@ -3,7 +3,7 @@ import { AboutLive } from "@/components/live/AboutLive";
 import { getList, getTeam } from "@/lib/cms";
 import { breadcrumbJsonLd, pageMetadata, teamJsonLd } from "@/lib/seo";
 
-export const metadata = pageMetadata({ title: "About us: the team behind the bloom", description: "NovaBloom gives small and mid-sized businesses web, search and social firepower from one accountable team. Meet our values and people.", path: "/about" });
+export const metadata = pageMetadata({ title: "About NovaBloom: digital marketing agency in Jalandhar", description: "Meet NovaBloom, the web, SEO and social media agency founded in 2026 in Jalandhar, India. Read our story and values, and see who is on the team.", path: "/about" });
 
 export default async function AboutPage() {
   const [team, tools, values] = await Promise.all([getTeam(), getList("tools"), getList("about-values")]);

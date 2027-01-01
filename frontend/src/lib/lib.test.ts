@@ -14,6 +14,8 @@ describe("pageMetadata", () => {
     expect(m.openGraph?.url).toContain("/pricing");
     expect(m.twitter).toMatchObject({ card: "summary_large_image" });
     expect((m.title as { absolute: string }).absolute).toBe("Pricing | NovaBloom");
+    // The brand name is never written twice.
+    expect((pageMetadata({ title: "About NovaBloom", description: "d", path: "/about" }).title as { absolute: string }).absolute).toBe("About NovaBloom");
   });
   it("marks noindex pages", () => {
     expect(pageMetadata({ title: "T", description: "D", path: "/x", noindex: true }).robots).toMatchObject({ index: false });

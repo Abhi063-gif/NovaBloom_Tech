@@ -3,7 +3,7 @@ import { img } from "./site";
 /** Page copy only. Lists, numbers, services and reviews come from the admin panel (see lib/cms.ts). */
 export const home = {
   hero: { label: "Web · SEO & AEO · Social — one team, one bloom", title: "Websites that work.\n*Brands that bloom.*",
-    text: "We design, build and grow brands across web, search and social — so your business gets found, remembered and chosen." },
+    text: "NovaBloom is a digital marketing agency in Jalandhar, India. We design, build and grow brands across web, search and social — so your business gets found, remembered and chosen." },
   trusted: { label: "Trusted by growing brands" },
   services: {
     label: "What we do", title: "Four services. *One bloom.*", text: "Pick a starting point — every service plugs into the others.",
@@ -19,5 +19,6 @@ export const home = {
   process: { label: "Our process", title: "From first call to *compounding growth*" },
   why: { label: "Why NovaBloom", title: "One team. *Zero finger-pointing.*", image: img.team },
   insights: { label: "Insights", title: "Fresh from the blog" },
+  about: { label: "About NovaBloom", title: "Get to know *NovaBloom*" },
   cta: { title: "Ready to make your\n*brand bloom?*", text: "Book a free 30-minute strategy call. No pressure, no jargon — just a clear plan." },
 };

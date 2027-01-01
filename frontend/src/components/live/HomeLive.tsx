@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/Button";
 import { CtaBand } from "@/components/CtaBand";
+import { Faq } from "@/components/Faq";
 import { Accent, SectionHeader } from "@/components/Heading";
 import { Hero } from "@/components/Hero";
 import { Icon } from "@/components/Icon";
@@ -13,11 +14,12 @@ import { Showcase3D } from "@/components/Showcase3D";
 import { Testimonials } from "@/components/Testimonials";
 import { PostCard, ProjectCard } from "@/components/blocks";
 import type { Post } from "@/content/blog";
+import type { FaqItem } from "@/content/faq";
 import { home } from "@/content/home";
 import type { ServicePageData } from "@/content/services";
 import { img } from "@/content/site";
 import type { Project } from "@/content/work";
-import { mapList, mapPosts, mapProjects, mapReviews, mapServices, mapStats } from "@/lib/cmsTransform";
+import { aboutFaqs, mapFaqGroups, mapList, mapPosts, mapProjects, mapReviews, mapServices, mapStats } from "@/lib/cmsTransform";
 
 const whyIcons = ["person", "sparkle", "chart", "bolt"];
 
@@ -31,6 +33,7 @@ interface HomeLiveProps {
     trusted: { title: string; text: string }[];
     process: { title: string; text: string }[];
     why: { title: string; text: string }[];
+    faqs: FaqItem[];
   };
 }
 
@@ -45,6 +48,7 @@ export function HomeLive({ initial }: HomeLiveProps) {
   const trusted = live ? mapList(live, "trusted") : initial.trusted;
   const process = live ? mapList(live, "process") : initial.process;
   const why = live ? mapList(live, "why") : initial.why;
+  const faqs = live ? aboutFaqs(mapFaqGroups(live)) : initial.faqs;
 
   const [mainService, ...sideServices] = serviceList;
   const moreServices = sideServices.slice(2);
@@ -220,6 +224,13 @@ export function HomeLive({ initial }: HomeLiveProps) {
         <Section label="Latest insights">
           <SectionHeader pill bold label={home.insights.label} title={home.insights.title} />
           <div className="mt-14 grid gap-6 max-md:mt-9 max-md:gap-4 md:grid-cols-3" data-stagger>{posts.slice(0, 3).map((p) => <PostCard key={p.slug} p={p} home />)}</div>
+        </Section>
+      )}
+
+      {faqs.length > 0 && (
+        <Section tone="tint" label="About NovaBloom">
+          <SectionHeader pill bold label={home.about.label} title={home.about.title} />
+          <div className="mt-14 max-md:mt-9"><Faq items={faqs} list defaultOpen={0} /></div>
         </Section>
       )}
 

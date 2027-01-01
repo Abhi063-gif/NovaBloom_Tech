@@ -293,3 +293,19 @@ test("visual snapshots for review", async ({ page }, info) => {
     await page.screenshot({ path: `test-results/shots/${info.project.name}-${name}.png`, fullPage: true });
   }
 });
+
+test("the four main pages name the brand in the title, heading, description and structured data", async ({ page }) => {
+  for (const [path, type] of [["/", "WebPage"], ["/services", "CollectionPage"], ["/about", "AboutPage"], ["/contact", "ContactPage"]] as const) {
+    await page.goto(path);
+    const title = await page.title();
+    expect(title, path).toContain("NovaBloom");
+    expect(title.length, title).toBeLessThanOrEqual(60);
+    const description = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
+    expect(description, path).toContain("NovaBloom");
+    expect(description.length, description).toBeLessThanOrEqual(155);
+    if (path !== "/") await expect(page.locator("h1")).toContainText("NovaBloom");
+    expect((await page.locator('script[type="application/ld+json"]').allTextContents()).join(""), path).toContain(`"@type":"${type}"`);
+  }
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "About NovaBloom" }).getByRole("button", { name: "What is NovaBloom?" })).toHaveAttribute("aria-expanded", "true");
+});
