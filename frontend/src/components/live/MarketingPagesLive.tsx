@@ -80,17 +80,24 @@ export function CaseStudyLive({ slug, initialProject }: { slug: string; initialP
 
   return (
     <>
-      <Hero tags={[p.industry, ...p.services]} title={accentTitle(p.title)} text={p.summary} image={p.cover} actions={false} compact />
-      <Section tone="tint" label="Metrics" className="py-16! max-md:py-12!">
-        <div className="mx-auto grid max-w-278 grid-cols-2 gap-6 lg:grid-cols-4" data-stagger>{stats.map((m) => <div key={m.label} className="flex flex-col justify-center rounded-card bg-bg px-4 py-8"><Stat value={m.value} label={m.label} size={m.fact && !/^\d+$/.test(m.value) ? "text-[1.75rem] font-bold leading-12" : "text-[2.75rem] font-bold leading-12"} /></div>)}</div>
+      <Hero tags={[p.industry, ...p.services]} title={accentTitle(p.title)} text={p.summary} image={img.wave} actions={false} compact>
+        <div className="h-16 md:h-36" aria-hidden="true" />
+      </Hero>
+      {/* The cover keeps its own colours, so it sits whole in a frame instead of behind the text. */}
+      <div className="bg-tint">
+        <div className="container-nb">
+          <div className="relative z-10 mx-auto -mt-20 max-w-6xl rounded-hero bg-bg p-4 shadow-soft max-md:p-2 md:-mt-44">
+            <Image src={p.cover} alt={`${p.client} project showcase`} width={1600} height={900} sizes="(min-width:1200px) 1120px, 100vw" className="h-auto max-h-180 w-full rounded-card object-cover object-top" priority />
+          </div>
+        </div>
+      </div>
+      <Section tone="tint" label="Metrics" className="pb-16! pt-8! max-md:pb-12! max-md:pt-6!">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 max-md:gap-4 lg:grid-cols-4" data-stagger>{stats.map((m) => <div key={m.label} className="flex flex-col justify-center rounded-card bg-bg px-4 py-8"><Stat value={m.value} label={m.label} size={m.fact && !/^\d+$/.test(m.value) ? "text-[1.75rem] font-bold leading-12" : "text-[2.75rem] font-bold leading-12"} /></div>)}</div>
       </Section>
       <Section label="Story" className="py-22! max-md:py-14!">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid items-start gap-8 max-md:gap-4 md:grid-cols-2">
-            <div className="rounded-hero border border-line p-9 max-md:p-6" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">The challenge</h2><p className="t-body-lg mt-3 text-muted">{p.challenge}</p></div>
-            <div className="rounded-hero border border-line p-9 max-md:p-6" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">Our solution</h2><p className="t-body-lg mt-3 text-muted">{p.solution}</p></div>
-          </div>
-          <div className="relative mt-8 aspect-1152/440 overflow-hidden rounded-hero" data-reveal><Image src={p.cover} alt={`${p.client} project showcase`} fill sizes="(min-width:1200px) 1152px, 100vw" className="object-cover" loading="lazy" /></div>
+        <div className="mx-auto grid max-w-6xl gap-8 max-md:gap-4 md:grid-cols-2">
+          <div className="rounded-hero border border-line p-9 max-md:p-6" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">The challenge</h2><p className="t-body-lg mt-3 text-muted">{p.challenge}</p></div>
+          <div className="rounded-hero border border-line p-9 max-md:p-6" data-reveal><h2 className="font-sans! text-2xl font-semibold leading-8">Our solution</h2><p className="t-body-lg mt-3 text-muted">{p.solution}</p></div>
         </div>
       </Section>
       {p.quote && (

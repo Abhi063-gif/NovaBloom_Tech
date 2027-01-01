@@ -191,6 +191,22 @@ test("portfolio filter narrows the grid", async ({ page }) => {
   await expect(page.getByRole("link", { name: /\+212%/ })).toHaveCount(0);
 });
 
+test("a case study shows its cover once, framed, on the site's own hero", async ({ page }) => {
+  await page.route("**/api/public/content", async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    json.projects = [{ id: 1, slug: "live-shell", title: "Test Clinic: Website", client: "Test Clinic", industry: "Healthcare", services_delivered: "Web", headline_result: "Site", metrics: "5 | Pages", challenge: "Short.", strategy: "A much longer solution. ".repeat(20), summary: "Summary.", cover_image: "/assets/service-seo.webp", published: 1 }];
+    await route.fulfill({ response: res, json });
+  });
+  await page.goto("/portfolio/live-shell");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Test Clinic: Website");
+  await expect(page.locator('img[src*="service-seo"]')).toHaveCount(1);
+  await expect(page.getByRole("img", { name: "Test Clinic project showcase" })).toBeVisible();
+  const heights = await page.getByRole("region", { name: "Story" }).locator(".rounded-hero").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  if ((page.viewportSize()?.width ?? 0) >= 768) expect(heights[0]).toBe(heights[1]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test("brand kit design is offered next to the other services", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Services", exact: true }).getByRole("link", { name: /Explore brand identity/ })).toHaveAttribute("href", /\/services\/brand-kit-design/);
