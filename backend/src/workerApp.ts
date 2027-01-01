@@ -3,6 +3,7 @@ import { createWorkerSafeFetcher, reportEmail, runAudit, type Fetcher } from "./
 import type { BinaryUploads } from "./d1Store.js";
 import { auditReportEmail, leadAlertEmail, leadReplyEmail, subscribeConfirmEmail } from "./emailTemplates.js";
 import type { Mailer } from "./mailer.js";
+import { withPageSlug } from "./slug.js";
 import type { Row, Store, Table } from "./store.js";
 import { hashPassword, randomBase64Url, randomHex, sha256Hex, signJwt, verifyJwt, verifyPassword } from "./workerCrypto.js";
 import { WORKER_MAX_UPLOAD_BYTES, WORKER_UPLOAD_MIME, WORKER_UPLOAD_NAME, saveWorkerImage, workerMimeFor } from "./workerUploads.js";
@@ -646,7 +647,7 @@ export function createWorkerApiApp(
           if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) {
             return json({ error: "Invalid status", fields: { status: "Invalid status" } }, 422);
           }
-          return json(clean(await store.create(def.table, data), def.hidden), 201);
+          return json(clean(await store.create(def.table, await withPageSlug(store, def.table, data)), def.hidden), 201);
         }
 
         if (method === "PATCH" && segs.length === 2) {
@@ -696,7 +697,7 @@ export function createWorkerApiApp(
           if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) {
             return json({ error: "Invalid status", fields: { status: "Invalid status" } }, 422);
           }
-          const row = await store.update(def.table, id, data);
+          const row = await store.update(def.table, id, await withPageSlug(store, def.table, data, id));
           if (!row) return json({ error: "Not found" }, 404);
           return json(clean(row, def.hidden));
         }

@@ -14,7 +14,7 @@ export function pageMetadata({ title, description, path, image = "/og.jpg", noin
     description,
     alternates: { canonical: path },
     robots: noindex ? { index: false, follow: true } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    openGraph: { title: { absolute: full }, description, url, siteName: site.name, type, locale: "en_IN", images: [{ url: image, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` }] },
+    openGraph: { title: { absolute: full }, description, url, siteName: site.name, type, locale: "en_IN", images: [image === "/og.jpg" ? { url: image, width: 1200, height: 630, alt: `${site.name}: ${site.tagline}` } : { url: image, alt: title }] },
     twitter: { card: "summary_large_image", title: { absolute: full }, description, images: [image] },
   };
 }
@@ -57,6 +57,20 @@ export const breadcrumbJsonLd = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: pageUrl(it.path) })),
+});
+
+/** A case study as an article by NovaBloom about the client's project. */
+export const caseStudyJsonLd = (p: { title: string; summary: string; cover: string; client: string }, path: string) => ({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: p.title,
+  description: p.summary,
+  image: new URL(p.cover, `${site.url}/`).toString(),
+  inLanguage: "en-IN",
+  author: { "@id": orgId },
+  publisher: { "@id": orgId },
+  mainEntityOfPage: pageUrl(path),
+  ...(p.client ? { about: { "@type": "Organization", name: p.client } } : {}),
 });
 
 export const faqJsonLd = (items: { q: string; a: string }[]) => ({

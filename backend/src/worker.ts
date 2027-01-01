@@ -1,6 +1,7 @@
 import { connect } from "cloudflare:sockets";
 import { canonicalRedirect, permanentSlash } from "./canonical.js";
 import { checkD1RateLimit, createD1Store, d1Uploads, type D1Like } from "./d1Store.js";
+import { serveLiveIndex, serveLivePage } from "./livePages.js";
 import { createResendMailer } from "./resendMailer.js";
 import { createWorkerApiApp, type WorkerContextLike } from "./workerApp.js";
 import { createWorkerSmtpMailer } from "./workerSmtpMailer.js";
@@ -126,7 +127,18 @@ export default {
       return withSecurityHeaders(shell, url.hostname);
     }
 
-    const assetRes = permanentSlash(await env.ASSETS.fetch(request), url);
+    // Case studies, articles, the sitemap and llms.txt follow the database, so publishing in the admin never needs a rebuild.
+    let missing = false;
+    if (env.DB && (request.method === "GET" || request.method === "HEAD")) {
+      const siteUrl = (env.SITE_URL ?? url.origin).replace(/\/$/, "");
+      const index = await serveLiveIndex(url, env.DB, env.ASSETS, siteUrl);
+      if (index) return index;
+      const page = await serveLivePage(url, env.DB, env.ASSETS, siteUrl);
+      if (page === "missing") missing = url.pathname !== "/blog/category/" && url.pathname !== "/blog/category";
+      else if (page) return withSecurityHeaders(page, url.hostname);
+    }
+
+    const assetRes = missing ? new Response(null, { status: 404 }) : permanentSlash(await env.ASSETS.fetch(request), url);
     if (assetRes.status === 404) {
       const notFound = await env.ASSETS.fetch(new Request(new URL("/404/", url.origin).toString(), request));
       if (notFound.status === 200) {

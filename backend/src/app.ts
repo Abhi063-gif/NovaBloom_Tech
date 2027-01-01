@@ -13,6 +13,7 @@ import { createSafeFetcher, reportEmail, runAudit, type Fetcher } from "./audit.
 import type { Mailer } from "./mailer.js";
 import { auditReportEmail, leadAlertEmail, leadReplyEmail, subscribeConfirmEmail } from "./emailTemplates.js";
 import { MAX_UPLOAD_BYTES, UPLOAD_MIME, UPLOAD_NAME, folderUploads, mimeFor, saveImage, type Uploads } from "./uploads.js";
+import { withPageSlug } from "./slug.js";
 import type { Row, Store, Table } from "./store.js";
 
 type Role = "admin" | "editor" | "viewer";
@@ -409,7 +410,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
       return void res.status(201).json(clean(row, def.hidden));
     }
     if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) return void res.status(422).json({ error: "Invalid status", fields: { status: "Invalid status" } });
-    res.status(201).json(clean(await store.create(def.table, data), def.hidden));
+    res.status(201).json(clean(await store.create(def.table, await withPageSlug(store, def.table, data)), def.hidden));
   });
   admin.patch("/:resource/:id", async (req: AuthedRequest, res) => {
     const def = res.locals.def as (typeof RESOURCES)[string];
@@ -448,7 +449,7 @@ export function createApp(store: Store, mail: Mailer, opts: AppOptions = {}) {
     delete data.reset_expires;
     delete data.is_main;
     if (def.status && data.status !== undefined && !def.status.includes(String(data.status))) return void res.status(422).json({ error: "Invalid status", fields: { status: "Invalid status" } });
-    const row = await store.update(def.table, id, data);
+    const row = await store.update(def.table, id, await withPageSlug(store, def.table, data, id));
     if (!row) return void res.status(404).json({ error: "Not found" });
     res.json(clean(row, def.hidden));
   });

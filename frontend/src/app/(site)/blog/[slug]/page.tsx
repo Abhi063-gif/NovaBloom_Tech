@@ -1,14 +1,17 @@
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
+import { LiveShell } from "@/components/live/LiveShell";
 import { ArticleLive } from "@/components/live/MarketingPagesLive";
 import { getPosts, getSite } from "@/lib/cms";
+import { SHELL_SLUG, shellSeo } from "@/lib/liveShell";
 import { breadcrumbJsonLd, faqJsonLd, orgId, pageMetadata, pageUrl } from "@/lib/seo";
 
 type Params = { params: Promise<{ slug: string }> };
-export const generateStaticParams = async () => (await getPosts()).map((p) => ({ slug: p.slug }));
+export const generateStaticParams = async () => [...(await getPosts()).map((p) => ({ slug: p.slug })), { slug: SHELL_SLUG }];
 
 export async function generateMetadata({ params }: Params) {
   const { slug } = await params;
+  if (slug === SHELL_SLUG) return pageMetadata({ ...shellSeo, path: `/blog/${shellSeo.slug}`, type: "article" });
   const p = (await getPosts()).find((x) => x.slug === slug);
   if (!p) return {};
   return pageMetadata({ title: p.metaTitle, description: p.ready ? p.excerpt : `${p.title}: a NovaBloom guide.`, path: `/blog/${p.slug}`, type: "article", noindex: !p.ready });
@@ -16,6 +19,7 @@ export async function generateMetadata({ params }: Params) {
 
 export default async function ArticlePage({ params }: Params) {
   const { slug } = await params;
+  if (slug === SHELL_SLUG) return <LiveShell kind="blog" />;
   const p = (await getPosts()).find((x) => x.slug === slug);
   if (!p) notFound();
   const site = await getSite();
