@@ -71,7 +71,7 @@ Audience targeting and campaign optimisation
 Community management
 Monthly promotional strategy
 Performance analytics and reporting
-Not included: advertising budget, paid separately to Meta', 'Choose Growth', 0, 1, 1) ON CONFLICT("slug") DO NOTHING;
+Not included: advertising budget, paid separately to Meta', 'Choose Growth', 1, 1, 8) ON CONFLICT("slug") DO NOTHING;
 INSERT INTO "packages" ("group_name", "name", "slug", "price", "period", "points", "cta", "featured", "visible", "display_order") VALUES ('Social Media Management', 'Scale', 'social-media-management-scale', '₹14,999', 'Brand Growth · Per month', '20 posts per month
 8 reels per month
 3 platforms
